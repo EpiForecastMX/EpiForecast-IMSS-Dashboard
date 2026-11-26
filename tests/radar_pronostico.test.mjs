@@ -294,10 +294,10 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   }
   // La foto vigente trae su boletin.txt: reagregarlo reproduce el mismo documento (idempotente).
   const txt = leer(`${actual.carpeta}/boletin.txt`);
-  assert.deepEqual(agregar(notas, txt, '2026_sem44'), notas);
-  const f44 = leerBoletin(txt, '2026_sem44').falciparum;
-  assert.equal(f44.acumulado, 6);
-  assert.match(f44.frase, /en seis la especie Plasmodium falciparum/);
+  assert.deepEqual(agregar(notas, txt, '2026_sem45'), notas);
+  const f45 = leerBoletin(txt, '2026_sem45').falciparum;
+  assert.equal(f45.acumulado, 6);
+  assert.match(f45.frase, /en seis la especie Plasmodium falciparum/);
   // Tramo: corta en el cambio de año, en un boletín faltante y si el acumulado baja (falla cerrado).
   const P = (anio, semana, acumulado) => ({ boletin: `${anio}_sem${String(semana).padStart(2, '0')}`, anio, semana, acumulado, se_impresa: semana });
   assert.deepEqual(tramoNotas([P(2025, 52, 7), P(2026, 1, 1), P(2026, 2, 3)]).semanales, [{ y: 2026, w: 2, valor: 2 }]);
@@ -326,7 +326,7 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   // Sarampión: el tramo termina en 2025-W53 (las notas no imprimen el acumulado en 2026) y se declara.
   assert.match(doc.categorias.p10b2.nota_base, /por última vez en el boletín 2025_sem53/);
   assert.match(doc.categorias.p10b2.nota_base, /2025_sem36 la frase dice semana 35/);
-  // P. falciparum: tramo 2026-W25..W44 (cambio de año antes) en lugar del nivel 0 de los guiones de 2024.
+  // P. falciparum: tramo 2026-W25..W45 (cambio de año antes) en lugar del nivel 0 de los guiones de 2024.
   assert.equal(doc.categorias.p33b1.fuente_notas.tramo[0].boletin, '2026_sem25');
   assert.ok(doc.categorias.p33b1.nivel > 0);
   // La activación semanal agrega el boletín de la foto antes de generar el exploratorio.

@@ -100,7 +100,7 @@ test('no_modelables.html: tablas generadas de la foto vigente, 32 filas con cifr
     assert.ok(fila.includes(e.reason.replace(/&/g, '&amp;')), id);
     assert.ok(fila.includes(`>${e.code}<`), id);
   }
-  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 44 de 2026/);
+  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 45 de 2026/);
   assert.match(html, /<div class="v">152<\/div><div class="l">Padecimientos con pronóstico publicado/);
   assert.doesNotMatch(html, /\s--\s|—[^<]*—/, 'sin guiones para incisos');
   for (const g of ['solo_nacional', 'sin_casos', 'sem_menos_uno', 'sin_pliegues']) assert.match(html, new RegExp(`id="grupo-${g}"`));

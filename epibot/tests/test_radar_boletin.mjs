@@ -84,7 +84,7 @@ test('rubéola: el guion sigue la simbología impresa del boletín, campo por ca
   const r = await conversa('casos de rubeola');
   assert.equal(r.handler, 'answerRadarBoletin');
   assert.match(r.md, /Casos de la semana: \*\*– \(sin casos\)\*\*/);
-  assert.match(r.md, /simbología \(p\. 9 y 10\) lo define como «no se presentaron casos»/);
+  assert.match(r.md, /simbología \(p\. 4 y 5\) lo define como «no se presentaron casos»/);
   assert.doesNotMatch(r.md, /\*\*0\*\*|no publicada/);
 });
 
