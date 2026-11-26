@@ -65,6 +65,8 @@ test('foto vigente 2026-w45: digest del PDF, páginas y simbología verificados'
   assert.equal(data.meta.week, 45);
   assert.equal(data.meta.pdf_sha256, '285d5450a6e828dac9ff119516a8ed2eb6b3a2d1ce120ffd76b6ac653d32ea7a');
   assert.equal(data.meta.platform_published, 152);
+  assert.equal(data.meta.publication, '24 de noviembre de 2026');
+  assert.equal(data.meta.publication_date_basis, 'first_verified_availability', 'fecha de primera disponibilidad comprobada, no de publicación');
   assert.equal(data.meta.symbols.simbolos['-'], 'no se presentaron casos');
   // El boletín 45 imprime su simbología (p. 4 y 5): no se hereda de la foto anterior.
   assert.deepEqual(data.meta.symbols.paginas, [4, 5]);
