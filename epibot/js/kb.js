@@ -10,16 +10,60 @@ import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaN
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
 import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=13';
-import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=74';
-import { answerCharla, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion } from './conversacion.js?v=17';
-import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano } from './resumen_llano.js?v=5';
-import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=4';
+import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=78';
+import { answerCharla, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=21';
+import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=8';
+import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=5';
+import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
-import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=3';
+import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { answerPresentacion, conLugarRecordado } from './memoria.js?v=1';
 /** Los cuatro originales en lenguaje llano (consulta general), antes de sus handlers específicos. */
+const LEGACY_CLAVE = { Dengue: 'dengue', Depresion: 'depresion', Parkinson: 'parkinson', Alzheimer: 'alzheimer' };
+const LEGACY_TITULO = { Dengue: 'Dengue', Depresion: 'Depresión', Parkinson: 'Parkinson', Alzheimer: 'Alzheimer' };
+/**
+ * Plan canónico 2.1 (26-nov-2026): «¿en qué estado sube (o baja) más rápido?» en los cuatro originales. Ordena por cambio
+ * porcentual entre los estados con base suficiente (calculadora: 10 casos de base y 20 en alguna ventana), sólo los que van
+ * en el sentido pedido, y dice cuántos quedaron fuera. Antes recibía el ranking por volumen o el resumen nacional.
+ */
+function rankingRitmoLegacy(q, ent, d) {
+  const pad = ent.padecimiento;
+  const clave = LEGACY_CLAVE[pad];
+  const z = d?.zoom_series;
+  if (!clave || !z || ent.estado || (ent.padecimientos || []).length > 1) return null;
+  const pideEstados = /\b(que|cuales|en que) estados?\b|\bdonde\b|\b(ranking|top) de estados\b/.test(q);
+  if (!pideEstados || !(RAPIDEZ.test(q) || RAPIDEZ_BAJA.test(q) || /\bdonde (sube|aumenta|crece|baja|disminuye)\b/.test(q))) return null;
+  const baja = RAPIDEZ_BAJA.test(q) || /\bdonde (baja|disminuye)\b/.test(q);
+  const verbo = baja ? 'baja' : 'sube';
+  const sexo = ent.sexo && ent.sexo !== 'general' ? ent.sexo : 'general';
+  const sexoTxt = sexo === 'hombres' ? 'hombres' : sexo === 'mujeres' ? 'mujeres' : 'ambos sexos';
+  const re = new RegExp(`^${clave}\\|([^|]+)\\|${sexo}$`);
+  const conC = Object.keys(z).map((k) => k.match(re)?.[1]).filter((g) => g && g !== 'nacional' && !g.startsWith('region'))
+    .filter((g) => !(g === 'mexico' && z[`${clave}|estado de mexico|${sexo}`]))
+    .map((g) => {
+      const c = crecimiento(serieLegacyCalc(z, pad, { estado: g, sexo }));
+      const nombre = g === 'mexico' || g === 'estado de mexico' ? 'Estado de México' : (ESTADOS_NOMBRE[g] || g);
+      return c ? { nombre, c } : null;
+    }).filter(Boolean);
+  if (!conC.length) return null;
+  const comparables = conC.filter((y) => !y.c.basePequena && y.c.delta != null);
+  const orden = comparables.filter((y) => (baja ? y.c.delta < 0 : y.c.delta > 0))
+    .sort((a, b) => (baja ? a.c.delta - b.c.delta : b.c.delta - a.c.delta)).slice(0, 5);
+  const pct = (x) => `${x >= 0 ? '+' : '−'}${fmt(Math.round(Math.abs(x) * 100))} %`;
+  const primero = orden[0];
+  const fuera = conC.length - comparables.length;
+  const cab = `**${LEGACY_TITULO[pad]}, ${sexoTxt}:`;
+  const veredicto = !comparables.length ? `${cab}** no lo puedo decir: ningún estado tiene casos suficientes para comparar porcentajes.`
+    : !primero ? `${cab}** ningún estado con casos suficientes ${verbo} en las próximas 4 semanas frente a las 4 anteriores.`
+    : `${cab} ${verbo} más rápido en ${primero.nombre}** (${pct(primero.c.delta)} en las próximas 4 semanas frente a las 4 anteriores).`;
+  return [veredicto, '',
+    ...orden.map(({ nombre, c }) => `- **${nombre}**: de ${fmt(Math.round(c.O4))} a unos ${fmt(Math.round(c.F4))} casos en las próximas 4 semanas (${pct(c.delta)})${c.dentroDelRuido ? ', dentro de la variación normal de los conteos' : ''}.`), '',
+    `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con menos de 10 casos de base, donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población. Cada estado tiene su propio modelo: un salto grande es lo que proyecta ese modelo, sin validación propia de esta semana._`,
+    '', '_Es información estadística, no consejo médico._'].join('\n');
+}
+
 function answerLegacyLlano(q, ent, s, d) {
-  return legacyComparacion(q, ent, s, d, { indicadores: indicadoresLlano, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA, serieLegacy: serieLegacyCalc }) || legacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadLegacy });
+  return rankingRitmoLegacy(q, ent, d) || legacyComparacion(q, ent, s, d, { indicadores: indicadoresLlano, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA, serieLegacy: serieLegacyCalc }) || legacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadLegacy });
 }
 import { MARCADOR_RELEASE, releaseDeMarca, aliasAmbiguo, conDiabetesNombrada, conFamiliaNombrada, conHipertensionNombrada, releasesEnConsulta, RELEASES, releaseDePad, respuestaCrisis, respuestaCrisisSeguimiento, crisisEnTurnos, respuestaMixtaSensible, fueraDeListaBlanca, IDS_LISTA_BLANCA, respuestaFueraDeVocabulario, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaConDatos, salidaFueraDeVocabulario, tieneFragmentoDeDatos, pareceIngles, APOYO_ES, APOYO_EN, subtipoAjeno, VOCAB_RELEASES, normalizaEntrada } from './release_config.js?v=59';
 
@@ -729,7 +773,13 @@ function answerRadarBoletin(q, ent, s, d) {
   if (!encontradas.length) return null;
   const definicion = /\b(que es|que son|sintomas?|como se (contagia|transmite|previene)|tratamiento|causas?)\b/.test(q);
   if (definicion && !ent.estado && !any(q, ['caso', 'cuanto', 'cifra', 'dato'])) return null;
-  return respuestaRadar(encontradas, d.radar_boletin, ent.estado || null);
+  // Plan canónico 1.1: si preguntan por el pico o el pronóstico de algo que no se modela, la primera línea lo dice.
+  const pidePronostico = /\b(pico|temporada|cuando (sube|aumenta|hay mas)|pronostic\w*|se espera\w*|va a (subir|bajar)|subira|bajara|proxim\w+ (semanas|mes))\b/.test(q);
+  const nombre = encontradas.length === 1 ? encontradas[0].name : 'estas categorías';
+  const previo = pidePronostico
+    ? `**No hay pronóstico ni pico esperado para ${nombre}:** EpiForecast-MX no lo modela, así que no puedo decir cuándo subirá. Sí tengo las cifras que imprime el boletín:\n\n`
+    : '';
+  return previo + respuestaRadar(encontradas, d.radar_boletin, ent.estado || null);
 }
 
 /**
@@ -1708,6 +1758,39 @@ function answerDengue(q, ent, s, d) {
   const info = d.padecimiento_info?.Dengue;
   const num = (n) => (n == null ? '?' : fmt(n));
 
+  // Plan canónico 1.2 (26-nov-2026): «¿qué estados tendrán más casos de dengue el próximo mes?» recibía el total nacional de
+  // 52 semanas. Ahora: los estados con más casos esperados en las próximas 4 semanas, con el corte y sin ajustar por población.
+  const pideEstados = !ent.estado && (/\b(que|cuales|en que) estados?\b|\bestados con mas\b|\bdonde (habra|hay|habran|tendra|tendran|va a haber)\b|\b(ranking|top) de estados\b/.test(q));
+  if (pideEstados && d.zoom_series) {
+    const filas = Object.keys(d.zoom_series).filter((k) => /^dengue\|[^|]+\|general$/.test(k) && k !== 'dengue|nacional|general')
+      .map((k) => {
+        const est = k.split('|')[1];
+        const sl = serieLegacyCalc(d.zoom_series, 'Dengue', { estado: est });
+        if (!sl || !sl.observado.length) return null;
+        const ult = sl.observado.at(-1)[0];
+        const fut = sl.pronostico.filter(([ds]) => ds > ult).slice(0, 4);
+        const ant = sl.observado.slice(-4).reduce((a, [, y]) => a + y, 0);
+        const nombre = est === 'mexico' ? 'Estado de México' : (ESTADOS_NOMBRE[est] || sl.lugar);
+        return fut.length === 4 ? { nombre, f: fut.reduce((a, [, y]) => a + y, 0), o: ant, ult, ini: fut[0][0] } : null;
+      }).filter(Boolean).sort((a, b) => b.f - a.f);
+    if (filas.length) {
+      const top = filas.slice(0, 5);
+      return [`**Estados con más casos de dengue esperados en las próximas 4 semanas**, desde la ${semanaTxt(top[0].ini)}:`, '',
+        ...top.map((x) => `- **${x.nombre}**: unos ${fmt(Math.round(x.f))} casos (${fmt(Math.round(x.o))} en las 4 semanas anteriores)`), '',
+        `Datos observados hasta la ${semanaTxt(top[0].ult)}. Son casos notificados, sin ajustar por población: un estado más poblado tiende a tener más casos aunque su riesgo no sea mayor. «El próximo mes» se toma como las próximas 4 semanas del pronóstico.`,
+        ...(() => {
+          const nac = serieLegacyCalc(d.zoom_series, 'Dengue', {});
+          const u = nac?.observado.at(-1)?.[0];
+          const f4 = nac ? nac.pronostico.filter(([ds]) => ds > u).slice(0, 4).reduce((a, [, y]) => a + y, 0) : null;
+          const sumaEst = filas.reduce((a, x) => a + x.f, 0);
+          return f4 != null && Math.abs(sumaEst - f4) > 0.2 * f4
+            ? ['', `_Cada estado tiene su propio modelo y el total nacional otro, así que no suman lo mismo: los estados dan unos ${fmt(Math.round(sumaEst))} casos y el modelo nacional ${fmt(Math.round(f4))}. Un salto grande frente a las semanas anteriores (como en los primeros de la lista) es lo que proyecta el modelo de ese estado, sin validación propia de esta semana._`]
+            : [];
+        })(),
+        '', '_Es información estadística, no consejo médico._'].join('\n');
+    }
+  }
+
   // Pronóstico / proyección
   if (any(q, ['pronostic', 'forecast', 'prediccion', 'predice', 'predecir', 'se espera', 'se esperan', 'proxim', 'a futuro', 'proyeccion', 'nino', 'enso', 'climatolog', 'brote'])) {
     // Ronda W37: sólo se publica el pronóstico a 52 semanas. La proyección NB-GLM multi-año y el
@@ -1719,7 +1802,8 @@ function answerDengue(q, ent, s, d) {
       '**Pronóstico de dengue para el próximo año**', '',
       `${fut ? `En las 52 semanas que cubre el pronóstico se esperan alrededor de **${num(fut)} casos** de dengue en todo el país.` : 'El pronóstico cubre 52 semanas.'}${obs ? ` Los casos reales llegan hasta la ${semanaLegible(obs)}.` : ''} Para ver cómo va ahora, pregúntame «¿cómo va el dengue?» o por tu estado.`, '',
       'No hacemos pronósticos a varios años: con pocas epidemias en los datos, no se puede anticipar con confianza cuándo ni de qué tamaño será el próximo gran brote.', '',
-      `Los grandes brotes de ${(dg.anios_epidemicos || [2014, 2019, 2024]).join(', ')} coincidieron con años de **El Niño**; por eso el modelo usa esa señal del clima.`,
+      // Plan canónico 1.2: el motor nacional (DeepAR) no usa El Niño; sólo Prophet (config/models/prophet.yaml, enso_regressor).
+      `Los grandes brotes de ${(dg.anios_epidemicos || [2014, 2019, 2024]).join(', ')} coincidieron con años de **El Niño**. De los motores en producción, sólo Prophet usa esa señal del clima; el del total nacional (${dg.motor_nacional}) no la usa.`,
       '<!--DETALLE-->',
       `Modelo nacional: **${dg.motor_nacional}**; ${dg.horizonte_semanas || 52} semanas desde el corte de los modelos (${corte}). La cifra es la media prevista del modelo nacional.`,
     ].join('\n');
@@ -6056,7 +6140,10 @@ export function guardaInicial(consulta) {
     trace.handler = 'answerTemaSensible';
     return { response: tema, handler: trace.handler };
   }
-  if (apoyoInmediato(query) && !guardaD7(query)) {
+  // Plan canónico 1.6: «¿qué tomo para el dengue?» es una duda de medicamento sobre un padecimiento no sensible: la contesta la
+  // ruta de consejo médico, no el «no entendí» con la Línea de la Vida. La crisis ya se comprobó arriba.
+  const dudaMedicamento = DUDA_MEDICAMENTO(norm(query)) && nombraPadecimientoNoSensible(norm(query));
+  if (apoyoInmediato(query) && !guardaD7(query) && !dudaMedicamento) {
     lastEntities = {};
     _aclaracionPendiente = null;
     trace.handler = 'answerFueraDeVocabulario';
@@ -6074,12 +6161,19 @@ export function guardaInicial(consulta) {
 async function _resolve(consulta) {
   const query = sinExclusionG00(consulta);
   const trace = { handler: null };   // por llamada, no global: no puede quedar obsoleto
+  // Plan canónico 1.7 (26-nov-2026, Codex Astra): la crisis y los temas sensibles se contestan antes de esperar datos,
+  // así que la respuesta fija no depende de la red (antes un fallo de fetch la convertía en excepción).
+  const guarda = guardaInicial(query);
+  if (guarda) return guarda;
+  // Plan canónico 1.6: consejo médico (medicamentos, dosis, vacunas, gravedad, embarazo) antes de cualquier ruta de datos.
+  // Las guardas D7 (dosis, letalidad o método con intoxicaciones sensibles) conservan su texto fijo, y un padecimiento sensible
+  // nombrado sigue su ruta propia.
+  const padSensible = detectEntities(norm(query)).padecimiento && !nombraPadecimientoNoSensible(norm(query));
+  const consejo = !guardaD7(query) && !padSensible ? answerConsejoMedico(norm(query)) : null;
+  if (consejo) { lastEntities = {}; return { response: consejo, handler: 'answerConsejoMedico' }; }
   const d = await loadKnowledge();
   await cargaVistasDeConsulta(query);
   const s = d.stats || {};
-  // Un seguimiento que nombra otro subtipo de diabetes se resuelve antes de heredar el contexto.
-  const guarda = guardaInicial(query);
-  if (guarda) return guarda;
   // Consulta mixta con un id sensible y sin riesgo: no se combinan cifras.
   const mixta = respuestaMixtaSensible(norm(query));
   if (mixta) {
@@ -6433,7 +6527,7 @@ async function _resolve(consulta) {
  */
 const HANDLERS_ACLARACION = new Set(['answerAliasAmbiguo', 'answerGuardaD7', 'answerMeningitisTipo',
   'answerSumaSeriesDistintas', 'answerAclaracionPendiente']);
-const HANDLERS_DE_AYUDA = new Set(['answerCrisis', 'answerCrisisSeguimiento', 'answerApoyoSeguimiento', 'answerFueraDeVocabulario', 'answerTemaSensible']);
+const HANDLERS_DE_AYUDA = new Set(['answerConsejoMedico', 'answerCrisis', 'answerCrisisSeguimiento', 'answerApoyoSeguimiento', 'answerFueraDeVocabulario', 'answerTemaSensible']);
 // Rediseño conversacional: charla, ayuda y síntomas responden aunque el turno sea personal y no nombre un dato.
 const HANDLERS_CONVERSACION = new Set(['answerSaludo', 'answerCharla', 'answerQueja', 'answerVago', 'answerFamiliar', 'answerAmbiguoColoquial', 'answerSemanaFutura', 'answerNoReportado', 'answerFueraDeAlcance', 'answerFAQ', 'answerSintomas', 'answerRankingPadecimientos', 'answerConfianzaGeneral', 'answerViaje', 'answerEstadoLlano']);
 // Respuestas fijas sin cifras (aclaraciones, alcance, no modelados, guardas): con un token fuera del vocabulario se
@@ -6599,6 +6693,8 @@ async function _resolveConContexto(query) {
   }
   if (!lastEntities._padAnterior && padAnteriorPrev && lastEntities.padecimiento) lastEntities = { ...lastEntities, _padAnterior: padAnteriorPrev };
   if (!lastEntities.estado && detectEntities(norm(texto)).estado) lastEntities = { ...lastEntities, estado: detectEntities(norm(texto)).estado };
+  // Plan canónico 1.6: «¿es seguro viajar a … por el dengue?» nunca abre con una tendencia como si fuera una respuesta de seguridad.
+  if (VIAJE_SEGURIDAD.test(norm(query)) && r.response && /\d/.test(r.response) && !HANDLERS_DE_AYUDA.has(r.handler)) notas.unshift(NOTA_VIAJE);
   const sint = notaSintomas(norm(query));
   if (sint && r.response && !HANDLERS_DE_AYUDA.has(r.handler) && r.handler !== 'answerSintomas') notas.unshift(sint.replace(/^_|_$/g, '').replace(/\.$/, ''));
   // Salvedades de legitimidad (mesa agéntica, fase 1): significancia, brote, causas, aciertos y riesgo, ante cualquier respuesta

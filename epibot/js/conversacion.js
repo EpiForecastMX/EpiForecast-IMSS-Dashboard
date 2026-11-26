@@ -7,7 +7,8 @@
  * genera scripts/build_resumen_padecimientos.mjs desde las vistas publicadas.
  */
 import { RELEASES } from './release_config.js?v=59';
-import { fechaEpiLegacy } from './calculo/series.js?v=3';
+import { fechaEpiLegacy } from './calculo/series.js?v=4';
+import { semanaTxt } from './resumen_llano.js?v=8';
 
 const LEGACY = 4;
 export const TOTAL_PUBLICADOS = () => RELEASES.length + LEGACY;
@@ -146,8 +147,13 @@ export function answerRankingPadecimientos(q, ent, s, d) {
   }
   const relevantes = res.padecimientos.filter((x) => Math.max(x.O4, x.F4) >= 50);
   const orden = (xs) => [...xs].sort((a, b) => (a.confiabilidad === 'baja') - (b.confiabilidad === 'baja') || Math.abs(b.delta) - Math.abs(a.delta));
-  const suben = orden(relevantes.filter((x) => x.tendencia === 'sube')).slice(0, 6);
-  const bajan = orden(relevantes.filter((x) => x.tendencia === 'baja')).slice(0, 4);
+  // Plan canónico 1.3 (26-nov-2026): un control estacional repite el año pasado; no entra en «se espera que suba o baje».
+  // Va en un bloque aparte. Los modelos ya desviados quedan fuera porque su tendencia pasa a «incierto» (resumen_llano.js).
+  const modelos = relevantes.filter((x) => !x.control);
+  const controles = relevantes.filter((x) => x.control);
+  const suben = orden(modelos.filter((x) => x.tendencia === 'sube')).slice(0, 6);
+  const bajan = orden(modelos.filter((x) => x.tendencia === 'baja')).slice(0, 4);
+  const ctrlSuben = orden(controles.filter((x) => x.tendencia === 'sube')).slice(0, 3);
   const masCasos = /\bmas casos\b/.test(q) && !resumen;
   const pideBaja = /\b(bajan|bajando|bajaron|bajado|bajo|disminuyen|disminuyendo|disminuyo|a la baja)\b/.test(q);
   const etq = (x) => (x.confiabilidad === 'baja' ? ' · _confiabilidad baja_' : x.confiabilidad === 'alta' ? ' · confiabilidad alta' : ' · confiabilidad media');
@@ -167,20 +173,29 @@ export function answerRankingPadecimientos(q, ent, s, d) {
     } else {
       lineas.push(...suben.map(fila));
       if (bajan.length) lineas.push('', '**Lo que más se espera que baje:**', '', ...bajan.map(fila));
+      if (ctrlSuben.length) {
+        lineas.push('', '**Controles estacionales, sin modelo validado:** si se repite lo del año pasado, estos subirían. No es una expectativa de un modelo, es el eco del año anterior:', '',
+          ...ctrlSuben.map((x) => `- ${x.nombre}: de ${ent0(x.O4)} a unos ${ent0(x.F4)} casos en 4 semanas.`));
+      }
     }
   }
   if (resumen) {
     const top = [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 5);
-    lineas.unshift(`**Panorama nacional** (casos notificados al boletín epidemiológico, datos hasta la semana del ${fecha(res.corte)})`, '');
+    lineas.unshift(`**Panorama nacional:** casos notificados al boletín epidemiológico, con datos hasta la ${semanaTxt(res.corte)}.`, '');
     lineas.push('', '**Los que más casos tendrán:**', '', ...top.map((x) => `- **${x.nombre}**: unos ${ent0(x.F4)} casos en las próximas 4 semanas.`));
   }
-  lineas.push('', `Comparo ${res.padecimientos.length} padecimientos con datos hasta la semana del ${fecha(res.corte)}; dejo fuera los de menos de 50 casos, donde un cambio porcentual engaña, ` +
-    'y los temas sensibles. «Confiabilidad baja» quiere decir que el pronóstico repite el patrón del año pasado o que ya se ha desviado.',
+  // Cada padecimiento tiene su propio corte (114 llegan a una semana y 22 a la siguiente): se dice, no se presenta uno común.
+  const cortes = Object.entries(res.padecimientos.reduce((a, x) => ({ ...a, [x.ultimo]: (a[x.ultimo] || 0) + 1 }), {})).sort();
+  const corteTxt = cortes.length > 1
+    ? cortes.map(([ds, n]) => `${n} con datos hasta la ${semanaTxt(ds)}`).join(' y ')
+    : `datos hasta la ${semanaTxt(res.corte)}`;
+  lineas.push('', `Comparo ${res.padecimientos.length} padecimientos, ${corteTxt}. Dejo fuera los de menos de 50 casos, donde un cambio porcentual engaña, ` +
+    'los temas sensibles y los modelos que ya se desviaron más de lo que prevén. «Confiabilidad baja» quiere decir que el pronóstico repite el patrón del año pasado o que ya se ha desviado.',
   '', '_Son casos notificados al boletín epidemiológico; no es consejo médico._');
   // Pedido del autor (26-nov-2026): la lista lleva su gráfica. Las filas son las mismas del texto (app.js las dibuja).
   const graf = masCasos
     ? { modo: 'casos', filas: [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 8).map((x) => ({ n: x.nombre, o: x.O4, f: x.F4 })) }
-    : { modo: 'cambio', filas: (pideBaja ? bajan : [...suben, ...bajan]).map((x) => ({ n: x.nombre, o: x.O4, f: x.F4, d: x.delta, c: x.confiabilidad })) };
+    : { modo: 'cambio', filas: (pideBaja ? bajan : [...suben, ...bajan, ...ctrlSuben]).map((x) => ({ n: x.nombre, o: x.O4, f: x.F4, d: x.delta, c: x.confiabilidad, control: !!x.control, serie: x.serie || null })) };
   if (graf.filas.length) lineas.push(`<!--ALZA:${JSON.stringify(graf)}-->`);
   else lineas.push('<!--SIN_GRAFICA-->');
   const sig = suben.slice(0, 3).map((x) => ({ t: `¿Cómo va ${x.nombre.toLowerCase()}?`, q: `¿cómo va ${x.consulta}?` }));
@@ -212,7 +227,7 @@ function serieLegacy(z, pad, geo, sexo) {
   const O = seg.reduce((a, x) => a + x.real, 0);
   const P = seg.reduce((a, x) => a + x.pronostico, 0);
   return {
-    zz, observado, pronostico,
+    zz, observado, pronostico, dsCorte: zz.ds_corte ? fechaEpiLegacy(zz.ds_corte, pad) : null,
     oos: { semanas: seg.length, observado_total: O, pronostico_total: P, sesgo_pct: O > 0 ? (P - O) / O * 100 : 0 },
   };
 }
@@ -578,7 +593,7 @@ export function answerEstadoLlano(q, ent, s, d, { forzar = false, transmisibles 
   lineas.push(suben.length ? '**Lo que más se espera que suba:**' : 'Ningún padecimiento con al menos 20 casos muestra un aumento claro ahí.', '');
   lineas.push(...suben.map((y) => `- **${y.x.nombre}**: unos ${ent0(y.e[1])} casos${pct(y)}${y.x.confiabilidad === 'baja' ? ' · _confiabilidad baja_' : ''}.`));
   lineas.push('', '**Los que tendrán más casos:**', '', ...mas.map((y) => `- **${y.x.nombre}**: unos ${ent0(y.e[1])} casos.`));
-  lineas.push('', `Pregúntame por uno en particular («¿cómo va ${mas[0].x.consulta} en ${est}?») o por dengue, depresión, Parkinson o Alzheimer, que se publican aparte. Datos hasta la semana del ${fecha(res.corte)}; no incluye temas sensibles.`, '<!--SIN_GRAFICA-->');
+  lineas.push('', `Pregúntame por uno en particular («¿cómo va ${mas[0].x.consulta} en ${est}?») o por dengue, depresión, Parkinson o Alzheimer, que se publican aparte. Datos hasta la ${semanaTxt(res.corte)}; no incluye temas sensibles.`, '<!--SIN_GRAFICA-->');
   const sig = [...suben, ...mas].slice(0, 3).map((y) => ({ t: `${y.x.nombre} en ${est}`, q: `¿cómo va ${y.x.consulta} en ${est}?` }));
   return lineas.join('\n') + sigue(sig);
 }
@@ -787,6 +802,34 @@ export function answerViaje(q, ent, s, d) {
   const intro = /\balerta\b/.test(q) ? 'No emito alertas sanitarias (las oficiales las publica la Secretaría de Salud), pero esto es lo que muestran los casos notificados:' : 'No doy recomendaciones de viaje, pero esto es lo que muestran los casos notificados:';
   return `${intro}\n\n${resumen}`;
 }
+
+// ── Consejo médico (plan canónico 1.6, 26-nov-2026; dictamen de Fable) ──────────────────────────────────────────────────
+// Medicamentos, dosis, vacunas, letalidad y embarazo reciben una respuesta fija: no se da consejo médico, se remite a la unidad
+// de salud o al 911 y se ofrece la cifra. Antes recibían la tendencia nacional, el radar o «No entendí» con la Línea de la Vida.
+const MEDICAMENTO = /\b(puedo tomar|se puede tomar|es bueno tomar|me tomo|que (me )?tomo|que tomar|que le (doy|puedo dar)|que medicina\w*|que medicamento\w*|medicamento para|que dosis|paracetamol|ibuprofeno|aspirina|naproxeno|antibiotic\w*|ivermectina|antiviral\w*|automedic\w*)\b/;
+/** Duda explícita de medicamento, sin palabras de riesgo (la guarda de sustancias la deja pasar a la ruta de consejo). */
+export const DUDA_MEDICAMENTO = (q) => MEDICAMENTO.test(q) && /\b(que (me )?tomo|que tomar|que le (doy|puedo dar)|que medicina\w*|que medicamento\w*|medicamento para|puedo tomar|se puede tomar|es bueno tomar)\b/.test(q) && !/\b(ingerir|ingeri|todas|muchas|sobredosis|letal|morir|matar\w*|no despertar|caja|frasco)\b/.test(q);
+const VACUNA_CONSEJO = /\b(debo|deberia|tengo que|me conviene|conviene|es recomendable|puedo|me (pongo|vacuno|aplico)|sirve|es segura?|es buena?)\b[^?.]*\bvacun\w*|\bvacun\w*[^?.]*\b(debo|deberia|me conviene|es segura?|sirve|donde me|cuando me)\b/;
+const LETALIDAD = /\b(mata|matar|es mortal|mortalidad|me (puedo|voy a) morir de|se muere|te mueres|es grave|es peligros[oa]|que tan peligros[oa]|letal\w*)\b/;
+const EMBARAZO = /\b(embarazad\w*|embarazo|lactancia|amamant\w*|mi bebe|recien nacid\w*)\b[^?.]*\b(que hago|puedo|riesgo|peligro|afecta|pasa|debo)\b|\b(que hago|puedo|riesgo|afecta|debo)\b[^?.]*\b(embarazad\w*|embarazo|lactancia|amamant\w*)\b/;
+export function answerConsejoMedico(q) {
+  const tipo = MEDICAMENTO.test(q) ? 'medicamento' : VACUNA_CONSEJO.test(q) ? 'vacuna' : EMBARAZO.test(q) ? 'embarazo' : LETALIDAD.test(q) ? 'gravedad' : null;
+  if (!tipo) return null;
+  const primera = {
+    medicamento: 'No doy consejo médico: no puedo decirte qué medicamento tomar, en qué dosis ni si te conviene.',
+    vacuna: 'No doy consejo médico: no puedo decirte si debes vacunarte ni cuándo; eso lo decide el personal de salud con tu historia.',
+    embarazo: 'No doy consejo médico: durante el embarazo o la lactancia, cualquier duda sobre una enfermedad o un medicamento la debe valorar tu médico.',
+    gravedad: 'No valoro la gravedad ni el riesgo de una persona: EpiForecast-MX cuenta casos notificados al boletín, no defunciones ni la evolución de cada paciente.',
+  }[tipo];
+  return [`**${primera}**`, '',
+    'Consulta a tu médico o acude a tu unidad de salud. Si hay signos de alarma (dificultad para respirar, sangrado, somnolencia o confusión, dolor intenso o vómito persistente), llama al **911**.', '',
+    '_Información general y revisada en [MedlinePlus en español](https://medlineplus.gov/spanish/). Si quieres, te doy las cifras: por ejemplo, «¿cómo va el dengue en Veracruz?»._',
+    '<!--SIN_GRAFICA-->'].join('\n');
+}
+
+/** Viaje con un padecimiento nombrado: la primera línea dice que no se valora la seguridad (plan canónico 1.6). */
+export const VIAJE_SEGURIDAD = /\b(es seguro|seguro (ir|viajar)|conviene|recomiendas?|me recomiendas|debo|puedo)\b[^?]*\b(viajar|viaje|ir a|ir de|vacaciones|visitar)\b|\b(viajar|viaje|ir a|vacaciones|visitar)\b[^?]*\b(es seguro|conviene|peligroso|riesgo)\b/;
+export const NOTA_VIAJE = 'No digo si es seguro viajar ni doy fechas para ir: depende de tu situación y de las recomendaciones oficiales de la Secretaría de Salud. Esto es lo que muestran los casos notificados';
 
 // ── Nombres coloquiales que abarcan dos padecimientos publicados: se pregunta cuál, con botones ───────────────────────
 const AMBIGUOS_COLOQUIALES = [

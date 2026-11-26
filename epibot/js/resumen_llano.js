@@ -34,6 +34,40 @@ export function fechaLarga(ds) {
 }
 const norm = (q) => String(q || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
+/* Semana epidemiológica (domingo a sábado, regla del 4 de enero) de una fecha de la serie: las vistas fechan el lunes y los
+ * originales el domingo; ambos caen en la misma semana. */
+const inicioAnioEpi = (y) => { const j4 = Date.UTC(y, 0, 4); return j4 - new Date(j4).getUTCDay() * DIA; };
+export function semanaEpi(ds) {
+  const t = Date.parse(`${ds}T00:00:00Z`);
+  const dom = t - new Date(t).getUTCDay() * DIA;
+  let y = new Date(dom).getUTCFullYear() + 1;
+  while (inicioAnioEpi(y) > dom) y--;
+  return [y, Math.floor((dom - inicioAnioEpi(y)) / (7 * DIA)) + 1];
+}
+
+const isoDe = (t) => new Date(t).toISOString().slice(0, 10);
+/** «25 al 31 de octubre de 2026», «29 de noviembre al 5 de diciembre de 2026» o «27 de diciembre de 2026 al 2 de enero de 2027». */
+export function rangoSemana(d0, d6) {
+  if (d0.slice(0, 7) === d6.slice(0, 7)) return `${Number(d0.slice(8))} al ${fechaLarga(d6)}`;
+  if (d0.slice(0, 4) === d6.slice(0, 4)) return `${fechaLarga(d0).replace(/ de \d{4}$/, '')} al ${fechaLarga(d6)}`;
+  return `${fechaLarga(d0)} al ${fechaLarga(d6)}`;
+}
+/**
+ * Plan canónico 2.3 (26-nov-2026): un solo formato de semana en el texto, «semana 43 (25 al 31 de octubre de 2026)», para la
+ * semana epidemiológica que contiene `ds`. El año epidemiológico se dice sólo si no es el del último día de la semana.
+ */
+export function semanaTxt(ds) {
+  const [y, n] = semanaEpi(ds);
+  const ini = inicioAnioEpi(y) + (n - 1) * 7 * DIA;
+  const d0 = isoDe(ini), d6 = isoDe(ini + 6 * DIA);
+  return `semana ${n}${Number(d6.slice(0, 4)) === y ? '' : ` de ${y}`} (${rangoSemana(d0, d6)})`;
+}
+/** «2026-W42» (etiqueta interna MMWR) → «semana 42 (18 al 24 de octubre de 2026)»; otra cosa queda igual. */
+export function semanaDeEtiqueta(et) {
+  const m = String(et).match(/^(\d{4})-W(\d{1,2})$/);
+  return m ? semanaTxt(isoDe(inicioAnioEpi(Number(m[1])) + (Number(m[2]) - 1) * 7 * DIA)) : String(et);
+}
+
 /** Indicadores de una serie de la vista. */
 export function indicadores(v, x) {
   const obs = x.observado || [];
@@ -42,16 +76,20 @@ export function indicadores(v, x) {
   const mapa = new Map(obs);
   const ult4 = obs.slice(-4);
   const O4 = suma(ult4);
-  const previas = ult4.map(([ds]) => mapa.get(isoMenos(ds, 364)));
+  // Plan canónico 1.4 (26-nov-2026, Codex Sol): el año anterior se compara por semana epidemiológica homóloga, no restando
+  // 364 días (2025 tuvo 53 semanas y la resta comparaba W40–W43 de 2026 con W41–W44 de 2025).
+  const porSemana = new Map(obs.map(([ds, y]) => [semanaEpi(ds).join('-'), y]));
+  const previas = ult4.map(([ds]) => { const [a, w] = semanaEpi(ds); return porSemana.get(`${a - 1}-${w}`); });
   const O4py = previas.every((y) => y != null) ? previas.reduce((a, y) => a + y, 0) : null;
   const fut = (x.pronostico || []).filter(([ds]) => ds > ultimo);
   const F4 = fut.length >= 4 ? suma(fut.slice(0, 4)) : null;
-  const anio = ultimo.slice(0, 4);
-  const ytd = suma(obs.filter(([ds]) => ds.startsWith(anio)));
-  const inicioPrevio = `${Number(anio) - 1}-01-01`;
-  const finPrevio = isoMenos(ultimo, 364);
-  const enRangoPrevio = obs.filter(([ds]) => ds >= inicioPrevio && ds <= finPrevio);
-  const ytdPrevio = obs[0][0] <= `${Number(anio) - 1}-01-07` ? suma(enRangoPrevio) : null;
+  const [anioEpi, semUlt] = semanaEpi(ultimo);
+  const anio = String(anioEpi);
+  const ytd = suma(obs.filter(([ds]) => semanaEpi(ds)[0] === anioEpi));
+  const tienePrevioCompleto = porSemana.has(`${anioEpi - 1}-1`);
+  const ytdPrevio = tienePrevioCompleto
+    ? suma(obs.filter(([ds]) => { const [a, w] = semanaEpi(ds); return a === anioEpi - 1 && w <= semUlt; }))
+    : null;
   let tendencia = 'estable';
   let delta = null;
   if (F4 != null) {
@@ -63,7 +101,10 @@ export function indicadores(v, x) {
     } else if (F4 >= 5) {
       tendencia = 'sube';
     }
-    const s = x.oos?.semanas >= 2 ? x.oos.sesgo_pct : null;
+    // Plan canónico 1.5: con una sola semana comprobada también cuenta, si suma al menos 20 casos (hepatitis A se pasó 136 % en
+    // su única semana y su +68 % previsto no es una señal confiable).
+    const o1 = x.oos || {};
+    const s = o1.semanas >= 2 || (o1.semanas === 1 && (o1.observado_total || 0) + (o1.pronostico_total || 0) >= 20) ? o1.sesgo_pct : null;
     if (tendencia !== 'estable' && s != null && delta != null && Math.sign(s) === Math.sign(delta) && Math.abs(s) >= Math.abs(delta * 100)) {
       tendencia = 'incierto';
     }
@@ -82,7 +123,7 @@ export function indicadores(v, x) {
 }
 
 /** Confiabilidad en tres niveles, con su explicación en lenguaje llano. */
-export function confiabilidad(v, x, esControl) {
+export function confiabilidad(v, x, esControl, r = null) {
   const o = x.oos || {};
   const comprobado = o.semanas
     ? ` En ${o.semanas === 1 ? 'la semana ya comprobada' : `las ${o.semanas} semanas ya comprobadas`} esperaba ${casos(o.pronostico_total)} y llegaron ${ent0(o.observado_total)}` +
@@ -99,18 +140,25 @@ export function confiabilidad(v, x, esControl) {
   if (v.verdict === 'FAIL') {
     return { nivel: 'baja', texto: `**Confiabilidad: baja.** No superó la comprobación con datos reales posteriores a su emisión.${comprobado}${sinRango}` };
   }
-  if (o.semanas >= 2 && Math.abs(o.sesgo_pct) > 20 && Math.max(o.observado_total, o.pronostico_total) >= 10) {
+  // Plan canónico 1.5: también con una sola semana, si el desvío es grande (más de 50 %) y hay al menos 20 casos.
+  const desvio2 = o.semanas >= 2 && Math.abs(o.sesgo_pct) > 20 && Math.max(o.observado_total, o.pronostico_total) >= 10;
+  const desvio1 = o.semanas === 1 && Math.abs(o.sesgo_pct) > 50 && (o.observado_total || 0) + (o.pronostico_total || 0) >= 20;
+  if (desvio2 || desvio1) {
     return {
       nivel: 'baja',
       texto: `**Confiabilidad: baja aquí.** El modelo superó su prueba de aceptación, pero en esta serie se ha desviado.${comprobado}${sinRango}`,
     };
   }
   if (v.verdict === 'PASS') {
-    return { nivel: 'alta', texto: `**Confiabilidad: alta.** Superó su prueba de aceptación y acertó en las ${v.weeks_required} semanas reales que siguieron a su emisión.${comprobado}${sinRango}` };
+    // PASS significa que no fue peor que el control en las 4 semanas, no que acertara (dictamen de Fable).
+    return { nivel: 'alta', texto: `**Confiabilidad: alta.** Superó su prueba de aceptación y, en las ${v.weeks_required} semanas reales que siguieron a su emisión, no fue peor que el control estacional.${comprobado}${sinRango}` };
   }
+  const np = r?.no_prospectivas?.length
+    ? ` De ellas, la ${r.no_prospectivas.map(semanaDeEtiqueta).join(', la ')} ${r.no_prospectivas.length === 1 ? 'ya era pública al emitir y no cuenta como prospectiva' : 'ya eran públicas al emitir y no cuentan como prospectivas'}.`
+    : '';
   return {
     nivel: 'media',
-    texto: `**Confiabilidad: media.** Superó su prueba de aceptación con datos que no vio; la comprobación con datos reales va en ${v.weeks_available} de ${v.weeks_required} semanas.${comprobado}${sinRango}`,
+    texto: `**Confiabilidad: media.** Superó su prueba de aceptación con datos que no vio; la comprobación con datos reales va en ${v.weeks_available} de ${v.weeks_required} semanas.${np}${comprobado}${sinRango}`,
   };
 }
 
@@ -146,11 +194,11 @@ function respuestaPeriodo(p, ind, x, lugar0) {
   if (p.tipo === 'pico') {
     if (!ind.pico) return null;
     if (ind.pico[1] < 0.5) return `**No se espera un pico:** el pronóstico no anticipa casos${lugar} en los próximos 12 meses.`;
-    return `**El pico esperado en los próximos 12 meses** es la semana del ${fechaLarga(ind.pico[0])}, con unos **${casos(ind.pico[1])}**${lugar}.`;
+    return `**El pico esperado en los próximos 12 meses** es la ${semanaTxt(ind.pico[0])}, con unos **${casos(ind.pico[1])}**${lugar}.`;
   }
   if (p.tipo === 'semana') {
     const [ds, y] = x.observado.at(-1);
-    return `**En la última semana con datos** (la del ${fechaLarga(ds)}) se notificaron **${casos(y)}**${lugar}.`;
+    return `**En la última semana con datos** (la ${semanaTxt(ds)}) se notificaron **${casos(y)}**${lugar}.`;
   }
   if (p.tipo === 'semana_n') {
     // Semana epidemiológica de domingo a sábado (regla del 4 de enero); las fechas de la serie caen dentro de ella.
@@ -158,20 +206,20 @@ function respuestaPeriodo(p, ind, x, lugar0) {
     const j4 = Date.UTC(a, 0, 4), ini = j4 - new Date(j4).getUTCDay() * DIA + (p.semana - 1) * 7 * DIA;
     const d0 = new Date(ini).toISOString().slice(0, 10), d6 = new Date(ini + 6 * DIA).toISOString().slice(0, 10);
     const enSemana = ([ds]) => ds >= d0 && ds <= d6;
-    const mismoMes = d0.slice(0, 7) === d6.slice(0, 7);
-    const rango = mismoMes ? `del ${Number(d0.slice(8))} al ${fechaLarga(d6)}` : `del ${fechaLarga(d0).replace(/ de \d{4}$/, '')} al ${fechaLarga(d6)}`;
+    const rango = rangoSemana(d0, d6);
     const o = (x.observado || []).find(enSemana);
     if (o && o[1] != null) return `**En la semana ${p.semana} de ${a}** (${rango}) se notificaron **${casos(o[1])}**${lugar}.`;
     const f = (x.pronostico || []).find(enSemana);
     const ultimo = x.observado.at(-1)[0];
-    if (f && f[0] > ultimo) return `**La semana ${p.semana} de ${a}** (${rango}) **aún no tiene dato** en el boletín: la última con datos es la del ${fechaLarga(ultimo)}. Para esa semana se esperan unos **${casos(f[1])}**${lugar}.`;
+    if (f && f[0] > ultimo) return `**La semana ${p.semana} de ${a}** (${rango}) **aún no tiene dato** en el boletín: la última con datos es la ${semanaTxt(ultimo)}. Para esa semana se esperan unos **${casos(f[1])}**${lugar}.`;
     return null;
   }
   if (p.tipo === 'horizonte') {
-    const pr = x.pronostico || [];
+    // Originales: sólo el horizonte posterior al corte del modelo (antes es el ajuste histórico, no pronóstico).
+    const pr = (x.pronostico || []).filter(([ds]) => !x.dsCorte || ds > x.dsCorte);
     if (!pr.length) return null;
     const total = Number.isFinite(x.pronostico_52_total) ? x.pronostico_52_total : suma(pr);
-    return `**En las ${pr.length} semanas del pronóstico** (de la semana del ${fechaLarga(pr[0][0])} a la del ${fechaLarga(pr.at(-1)[0])}) se esperan unos **${casos(total)}**${lugar}.`;
+    return `**En las ${pr.length} semanas del pronóstico**, de la ${semanaTxt(pr[0][0])} a la ${semanaTxt(pr.at(-1)[0])}, se esperan unos **${casos(total)}**${lugar}.`;
   }
   // «El próximo mes» lo responde la línea de tendencia, que ya da las próximas 4 semanas.
   // Mesa de la plataforma (Codex Sol): es la suma de las semanas de la serie publicada, no el acumulado impreso del boletín
@@ -235,10 +283,14 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
     estable: `${si}se espera que **se mantenga estable**: unos ${casos(ind.F4)} en las próximas 4 semanas, frente a ${ent0(ind.O4)} en las 4 anteriores.`,
     pocos: `hay **muy pocos casos**: ${casos(ind.O4)} en las últimas 4 semanas y ${Math.round(ind.F4) === 0 ? 'ninguno esperado' : `unos ${casos(ind.F4)} esperados`} en las próximas 4; con números tan pequeños no se puede hablar de una tendencia.`,
     atipico: `las últimas 4 semanas vienen **muy por debajo de lo habitual** (${ent0(ind.O4)} casos frente a unos ${ent0(ind.habitual)} en las 4 semanas típicas previas); puede deberse a un retraso o a un cambio en la notificación, así que no afirmo una tendencia. El pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas, más cerca de lo habitual.`,
-    incierto: `no hay una señal clara de cambio: el pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas (${d >= 0 ? '+' : '−'}${pct0((d ?? 0) * 100)} frente a las 4 anteriores), pero en las semanas ya comprobadas se ha ${x.oos.sesgo_pct > 0 ? 'pasado' : 'quedado corto'} por ${pct0(x.oos.sesgo_pct)}, una diferencia de ese mismo tamaño.`,
+    incierto: `no hay una señal clara de cambio: el pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas (${d >= 0 ? '+' : '−'}${pct0((d ?? 0) * 100)} frente a las 4 anteriores), pero en ${x.oos.semanas === 1 ? 'la semana ya comprobada' : 'las semanas ya comprobadas'} se ha ${x.oos.sesgo_pct > 0 ? 'pasado' : 'quedado corto'} por ${pct0(x.oos.sesgo_pct)}, una diferencia de ese mismo tamaño.`,
   }[ind.tendencia];
   let sino = '';
-  if (pidio && !preguntaPorBrote(norm(q)) && !/^\W*por ?que\b/.test(norm(q)) && !['incierto', 'atipico', 'pocos'].includes(ind.tendencia)) sino = ind.tendencia === pidio ? 'Sí. ' : 'No. ';
+  // Plan canónico 1.1 (26-nov-2026): «Sí.» o «No.» sólo contesta una pregunta de sí o no («¿sube…?»), nunca «¿dónde…?»,
+  // «¿cuántos…?» o «¿qué estados…?», y nunca con un control estacional ni con confiabilidad baja (no hay certeza que dar).
+  const abierta = /\b(donde|cuantos?|cuantas?|cuales?|que estados?|en que|cuando|como|por ?que|que tan)\b/.test(norm(q));
+  const certeza = !c && confiabilidad(v, x, esControl).nivel !== 'baja';
+  if (pidio && !abierta && certeza && !preguntaPorBrote(norm(q)) && !['incierto', 'atipico', 'pocos'].includes(ind.tendencia)) sino = ind.tendencia === pidio ? 'Sí. ' : 'No. ';
   if (x.nivel === 'nacional' && /\bmi (estado|ciudad|municipio|entidad|region|zona)\b/.test(norm(q))) {
     lineas.push('No sé en qué estado estás: dime cuál (por ejemplo, «en Jalisco») y te digo cómo va ahí. Mientras, así va en todo el país:', '');
   }
@@ -250,18 +302,18 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
   if (periodo) lineas.push(`**${sujeto}**`, '', periodo, '');
   if (ind.F4 != null) lineas.push(`${sino}${periodo ? 'En cuanto a la tendencia, ' : `**${sujeto}:** `}${frase}${['sube', 'baja', 'estable'].includes(ind.tendencia) ? sesgoControl : ''}`);
   lineas.push('');
-  const semanaTxt = v.observation_cutoff && v.observation_cutoff[1] >= 4
+  const ventanaTxt = v.observation_cutoff && v.observation_cutoff[1] >= 4
     ? `semanas ${v.observation_cutoff[1] - 3} a ${v.observation_cutoff[1]} de ${v.observation_cutoff[0]}`
-    : `últimas 4 semanas con datos (hasta la del ${fechaLarga(ind.ultimo)})`;
+    : `últimas 4 semanas con datos (hasta la ${semanaTxt(ind.ultimo)})`;
   const vsPrevio = ind.O4py != null && ind.O4py > 0
     ? (Math.abs(ind.O4 / ind.O4py - 1) < 0.005 ? `, igual que en las mismas semanas de ${Number(ind.anio) - 1}`
       : `, ${ind.O4 >= ind.O4py ? `${pct0((ind.O4 / ind.O4py - 1) * 100)} más` : `${pct0((1 - ind.O4 / ind.O4py) * 100)} menos`} que en las mismas semanas de ${Number(ind.anio) - 1} (${ent0(ind.O4py)})`)
     : '';
-  lineas.push(`- **Ahora:** ${casos(ind.O4)} en las ${semanaTxt}${vsPrevio}.`);
+  lineas.push(`- **Ahora:** ${casos(ind.O4)} en las ${ventanaTxt}${vsPrevio}.`);
   const vsYtd = ind.ytdPrevio ? `, ${ind.ytd >= ind.ytdPrevio ? `${pct0((ind.ytd / ind.ytdPrevio - 1) * 100)} más` : `${pct0((1 - ind.ytd / ind.ytdPrevio) * 100)} menos`} que a la misma fecha de ${Number(ind.anio) - 1}` : '';
   lineas.push(`- **En lo que va de ${ind.anio}:** ${casos(ind.ytd)}${vsYtd} (suma de las semanas de la serie).`);
   if (ind.pico && ind.promedioFut > 0 && ind.pico[1] >= 1.25 * ind.promedioFut && ind.pico[1] >= 10 && ind.pico[0] > isoMenos(ind.fut[Math.min(4, ind.fut.length - 1)][0], 0)) {
-    lineas.push(`- **Pico esperado en los próximos 12 meses:** la semana del ${fechaLarga(ind.pico[0])}, con unos ${casos(ind.pico[1])}.`);
+    lineas.push(`- **Pico esperado en los próximos 12 meses:** la ${semanaTxt(ind.pico[0])}, con unos ${casos(ind.pico[1])}.`);
   }
   if (estados && estados.length) {
     const conF4 = estados.map((e) => ({ e, f: suma((e.pronostico || []).filter(([ds]) => ds > ind.ultimo).slice(0, 4)) }))
@@ -274,7 +326,7 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
       if (top.length) lineas.push(`- **Dónde hay más:** ${top.map((y) => `${nombreEstado(y.e.nombre)} (${ent0(y.f)})`).join(', ')}; casos esperados en 4 semanas, sin ajustar por población.`);
     }
   }
-  lineas.push('', confianzaTexto || confiabilidad(v, x, esControl).texto, '',
+  lineas.push('', confianzaTexto || confiabilidad(v, x, esControl, r).texto, '',
     '_Son casos notificados al boletín epidemiológico (no todos los enfermos se diagnostican ni se reportan) y las últimas semanas pueden corregirse. Es información estadística, no consejo médico._');
   return lineas;
 }
