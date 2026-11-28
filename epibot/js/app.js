@@ -7,9 +7,9 @@ import { graficoRondas } from './comparacion_rondas.js?v=4';
  * y fallback a Gemini via Netlify Function.
  */
 
-import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=219';
+import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=230';
 import { detectEntities, norm } from './entities.js?v=88';
-import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=1';
+import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=3';
 import { fechaEpiLegacy, REZAGO_LEGACY } from './calculo/series.js?v=4';
 import { dn, DISPLAY_NAMES } from './display.js?v=1';
 import { renderMexicoMap } from './mexico-map.js?v=6';
@@ -17,10 +17,10 @@ import { renderTimelapse } from './timelapse.js?v=6';
 import { renderSemaforo } from './semaforo.js?v=3';
 import { renderComparador } from './comparador.js?v=4';
 import { buildComparadorState } from './comparador_data.js?v=1';
-import { graficaObesidad } from './obesidad_charts.js?v=61';
+import { graficaObesidad } from './obesidad_charts.js?v=64';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
-import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=59';
-import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz } from './voice.js?v=6';
+import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
+import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz } from './voice.js?v=7';
 
 // ---------------------------------------------------------------------------
 // DOM refs
@@ -907,8 +907,10 @@ function setSendBusy(value) {
 
 async function handleSend() {
   desbloqueaVoz();
-  const text = inputField.value.trim();
-  if (!text || busy) return;
+  // Deuda del detector, rondas 15 y 16 (Codex Sol): sólo se recortan espacios y saltos; un invisible o un tabulador al borde
+  // llegan a la guarda, que los trata igual que el KB y la función RAG.
+  const text = inputField.value.replace(/^[ \n\r]+|[ \n\r]+$/g, '');
+  if (!text.trim() || busy) return;
   setSendBusy(true);
   inputField.value = '';
   addUserMessage(text);
@@ -986,7 +988,7 @@ async function routeQuery(text, typingEl) {
     if (consultaNlu) {
       let r2 = null;
       try { r2 = await answer(consultaNlu); } catch (err) { console.error('KB error:', err); }
-      if (r2 && !/No entendí bien|Lamento que estés|Sigo aquí contigo/.test(r2)) result = `_Entendí: «${consultaNlu}»._\n\n${r2}`;
+      if (r2 && !/No entendí bien|Lamento que estés|Sigo aquí contigo|Es un tema delicado|Por el tema que tocamos|Gracias por contármelo|Está bien. Aquí sigo si|All right. I am here if|I did not quite understand|I am sorry you are|I am still here|This is a sensitive topic|Because of the topic|Thank you for telling me/.test(r2)) result = `_Entendí: «${consultaNlu}»._\n\n${r2}`;
       else consultaNlu = null;
     }
   }
@@ -1307,7 +1309,7 @@ function addBotMessage(markdown, source, suggestions, chartData, sources) {
 
   // Normalizar acentos antes de comentarios y render
   const polished = polishSpanish(markdown);
-  const conDetalle = polished.replace(new RegExp(MARCADOR_RELEASE.source, 'g'), '').replace(/<!--SIN_GRAFICA-->/g, '').replace(/<!--COMPARE:.*?-->/g, '').replace(/<!--DISTRIB:.*?-->/g, '').replace(/<!--ALZA:.*?-->/g, '').replace(/<!--GENCHART:.*?-->/g, '').replace(/\n?<!--SIGUE:.*?-->/g, '');
+  const conDetalle = polished.replace(new RegExp(MARCADOR_RELEASE.source, 'g'), '').replace(/<!--SIN_GRAFICA-->/g, '').replace(/<!--COMPARE:.*?-->/g, '').replace(/<!--DISTRIB:.*?-->/g, '').replace(/<!--ALZA:.*?-->/g, '').replace(/<!--ESTADOS:.*?-->/g, '').replace(/<!--ZOOM_SEGUIMIENTO:.*?-->/g, '').replace(/<!--GENCHART:.*?-->/g, '').replace(/\n?<!--SIGUE:.*?-->/g, '');
   // Rediseño conversacional (24-nov-2026): lo que sigue a <!--DETALLE--> es la ficha técnica; se pliega en «Cómo se
   // calculó» y la voz no la lee. Cada mitad pasa por el saneador por separado; el envoltorio es fijo.
   const [cleanMarkdown, detalleMd = ''] = conDetalle.split('<!--DETALLE-->');
@@ -2231,7 +2233,10 @@ function buildErrorHeatmap(data, qn) {
  */
 // Chart de zoom para UNA serie (estado × sexo) desde data.zoom_series: real vs pronostico
 // solapados hasta la semana vigente + pronostico al futuro.
-function buildSeriesZoom(s, pad, estado, sexo) {
+function buildSeriesZoom(s0, pad, estado, sexo, ventana = null) {
+  // Plan canónico 2.2 (originales): con `ventana: 'seguimiento'`, sólo de 13 semanas antes del corte a 7 después de la última
+  // observada, como el zoom de seguimiento de los releases.
+  const s = ventana === 'seguimiento' ? ventanaSeguimiento(s0) : s0;
   const padColors = { Depresion: '#17644d', Parkinson: '#2DD4BF', Alzheimer: '#F472B6', Dengue: '#F59E0B' };
   const color = padColors[pad] || '#17644d';
   const estadoLbl = norm(estado) === 'mexico' ? 'Estado de México' : dn(estado);
@@ -2278,10 +2283,21 @@ function buildSeriesZoom(s, pad, estado, sexo) {
   );
   return {
     type: 'line',
-    title: `${dn(pad)} — ${estadoLbl} (${sexoLbl})  ·  observado y pronóstico${s.corte ? ' con corte ' + String(s.corte).replace(/^\d{4}-/, '') : ''}${wk != null ? ' (última observada: sem ' + wk + ')' : ''}${conIntervalo ? '' : '  ·  ' + UNCERTAINTY_LABEL}`,
+    title: `${dn(pad)} — ${estadoLbl} (${sexoLbl})  ·  ${ventana === 'seguimiento' ? 'zoom semanal: observado frente al pronóstico' : 'observado y pronóstico'}${s.corte ? ' con corte ' + String(s.corte).replace(/^\d{4}-/, '') : ''}${wk != null ? ' (última observada: sem ' + wk + ')' : ''}${conIntervalo ? '' : '  ·  ' + UNCERTAINTY_LABEL}`,
     labels, datasets,
     options: { scales: { x: { ticks: { maxRotation: 90, font: { size: 9 }, autoSkip: true, maxTicksLimit: 18 } }, y: { beginAtZero: true } } },
   };
+}
+
+/** Recorta una serie de zoom_series a la ventana de seguimiento: 13 semanas antes del corte y 7 después de la última observada. */
+export function ventanaSeguimiento(s) {
+  const i0 = s.ds_corte ? s.d.findIndex((iso) => iso > s.ds_corte) : -1;
+  if (i0 < 0) return s;
+  const ultima = s.r.reduce((acc, v, i) => (v != null ? i : acc), -1);
+  const a = Math.max(0, i0 - 13);
+  const b = Math.min(s.d.length, Math.max(ultima, i0) + 8);
+  const corta = (xs) => (Array.isArray(xs) && xs.length === s.d.length ? xs.slice(a, b) : xs);
+  return { ...s, d: corta(s.d), r: corta(s.r), y: corta(s.y), lo: corta(s.lo), hi: corta(s.hi) };
 }
 
 function buildZoomChart(data, qn, ent) {
@@ -3029,6 +3045,47 @@ function buildDengueAnual(data) {
  * premiaban las series pequeñas y los controles (+221 % sobre 53 casos era la barra más larga). Alzas en ocre, bajas en verde
  * y controles en gris («Control, no validado»). «Más casos» sigue en barras de casos esperados.
  */
+/**
+ * Plan canónico 2.2 (26-nov-2026): la gráfica de un ranking o comparación de estados de los originales dibuja las mismas filas,
+ * en el mismo orden y con la misma ventana que el texto. Modos: «ritmo» (cambio porcentual), «f4» (casos de las próximas 4
+ * semanas, con los que nombra el texto en color y el resto en gris) y «comparacion» (últimas 4 frente a próximas 4).
+ */
+export function graficaEstadosTexto(m) {
+  const filas = Array.isArray(m?.filas) ? m.filas : [];
+  if (!filas.length) return null;
+  const labels = filas.map(([n]) => n);
+  const ejeY = { ticks: { autoSkip: false } };
+  if (m.modo === 'comparacion') {
+    return {
+      type: 'bar', title: m.titulo, labels,
+      datasets: [
+        { label: 'Últimas 4 semanas (observado)', data: filas.map((f) => f[1]), backgroundColor: '#8a9690', borderWidth: 0, borderRadius: 4 },
+        { label: 'Próximas 4 semanas (pronóstico)', data: filas.map((f) => f[2]), backgroundColor: '#17644d', borderWidth: 0, borderRadius: 4 },
+      ],
+      options: { plugins: { title: { display: true, text: [m.titulo, 'Casos notificados, sin ajustar por población'] } },
+        scales: { y: { beginAtZero: true, title: { display: true, text: 'Casos' } } } },
+    };
+  }
+  if (m.modo === 'ritmo') {
+    const etq = 'Cambio esperado (%)';
+    return {
+      type: 'bar', horizontal: true, title: m.titulo, labels, altura: filas.length * 28 + 110,
+      datasets: [{ label: etq, data: filas.map(([, p]) => p), backgroundColor: m.baja ? '#17644d' : '#b4541e', borderWidth: 0, borderRadius: 4 }],
+      options: { plugins: { title: { display: true, text: [m.titulo, 'Próximas 4 semanas frente a las 4 anteriores; sólo estados con al menos 10 casos de base'] } },
+        scales: { y: ejeY, x: { title: { display: true, text: etq } } } },
+    };
+  }
+  const n = m.destacados || 5;
+  const top = filas.slice(0, Math.max(10, n));
+  const etq = 'Casos esperados en las próximas 4 semanas';
+  return {
+    type: 'bar', horizontal: true, title: m.titulo, labels: top.map(([x]) => x), altura: top.length * 26 + 110,
+    datasets: [{ label: etq, data: top.map(([, y]) => y), backgroundColor: top.map((_, i) => (i < n ? '#17644d' : '#c9d1cd')), borderWidth: 0, borderRadius: 4 }],
+    options: { plugins: { title: { display: true, text: [m.titulo, `Los ${top.length} con más casos; en color, los ${n} que nombra el texto. Casos notificados, sin ajustar por población`] } },
+      scales: { y: ejeY, x: { title: { display: true, text: etq } } } },
+  };
+}
+
 export function graficaAlza(g) {
   const filas = (g?.filas || []).filter((x) => x && x.n);
   if (!filas.length) return null;
@@ -3150,6 +3207,21 @@ function extractChartData(markdown, query) {
   const alza = markdown.match(/<!--ALZA:(.*?)-->/);
   if (alza) {
     try { return graficaAlza(JSON.parse(alza[1])); } catch (e) { console.warn('Gráfica de alzas no disponible', e); }
+  }
+
+  // Plan canónico 2.2: rankings y comparaciones de estados de los originales, con las filas del texto.
+  // Plan canónico 2.2 (originales): una pregunta por el error lleva el zoom de seguimiento de la serie de la respuesta.
+  const segM = markdown.match(/<!--ZOOM_SEGUIMIENTO:(.*?)-->/);
+  if (segM) {
+    try {
+      const o = JSON.parse(segM[1]);
+      const serie = data.zoom_series?.[o.clave];
+      return serie?.d?.length ? buildSeriesZoom(serie, o.pad, o.estado, o.sexo, 'seguimiento') : null;
+    } catch (e) { console.warn('Zoom de seguimiento no disponible', e); return null; }
+  }
+  const estadosM = markdown.match(/<!--ESTADOS:(.*?)-->/);
+  if (estadosM) {
+    try { return graficaEstadosTexto(JSON.parse(estadosM[1])); } catch (e) { console.warn('Gráfica de estados no disponible', e); return null; }
   }
 
   // Obesidad (E66) tampoco vive en prod_models/weekly_comparison: sus gráficas salen de su vista

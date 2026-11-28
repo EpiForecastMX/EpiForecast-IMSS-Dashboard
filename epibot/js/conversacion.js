@@ -6,9 +6,11 @@
  * la cadena de kb.js. Ninguno da consejo médico ni cifras inventadas: el ranking sale de resumen_padecimientos.json, que
  * genera scripts/build_resumen_padecimientos.mjs desde las vistas publicadas.
  */
-import { RELEASES } from './release_config.js?v=59';
+import { RELEASES } from './release_config.js?v=61';
+import { LINEA_ALARMA, SIGNOS_ALARMA_GENERALES } from './clinica.js?v=2';
 import { fechaEpiLegacy } from './calculo/series.js?v=4';
-import { semanaTxt } from './resumen_llano.js?v=8';
+import { semanaTxt, semanaDeEtiqueta, botonesPeriodo, BOTON_NOTA } from './resumen_llano.js?v=12';
+import { corrigeTexto } from './corrector.js?v=1';
 
 const LEGACY = 4;
 export const TOTAL_PUBLICADOS = () => RELEASES.length + LEGACY;
@@ -90,7 +92,7 @@ export function notaSintomas(q) {
     return '_En el embarazo, la presión alta con dolor de cabeza intenso, visión borrosa, zumbido de oídos o hinchazón es una urgencia: acude a urgencias o llama al 911._';
   }
   return SINTOMA.test(q) && PERSONAL.test(q)
-    ? '_No puedo diagnosticar. Si hay fiebre muy alta, dificultad para respirar, sangrado o deshidratación, acude a urgencias o llama al 911._'
+    ? `_No puedo diagnosticar. Si hay signos de alarma, como ${SIGNOS_ALARMA_GENERALES} (la lista no es completa), acude a urgencias o llama al 911._`
     : null;
 }
 
@@ -125,7 +127,7 @@ export function answerSintomas(q, ent) {
     ? `\n\nSi te sirve, puedo decirte cómo van los casos de ${pad.toLowerCase()} en tu estado.`
     : '\n\nSi te sirve, puedo decirte qué padecimientos están circulando más en tu estado.';
   return 'No puedo diagnosticarte ni recomendarte un tratamiento: soy un asistente de datos epidemiológicos.\n\n' +
-    '- Si hay **fiebre muy alta, dificultad para respirar, sangrado, dolor intenso, confusión o deshidratación**, acude a urgencias o llama al **911**.\n' +
+    `- Si hay signos de alarma, como **${SIGNOS_ALARMA_GENERALES}** (la lista no es completa), acude a urgencias o llama al **911**.\n` +
     '- Si los síntomas son leves, consulta en tu unidad de salud o con tu médico; evita automedicarte.' + oferta +
     '\n<!--SIN_GRAFICA-->' + sigue(pad
     ? [{ t: `¿Cómo va ${pad.toLowerCase()}?`, q: `¿cómo va ${pad.toLowerCase()}?` }]
@@ -133,7 +135,7 @@ export function answerSintomas(q, ent) {
 }
 
 // «¿Qué enfermedades van al alza?», «¿qué está subiendo?», «¿qué padecimientos tienen más casos?».
-const RANKING = /\b(enfermedad|enfermedades|padecimiento|padecimientos|infecciones|males)\b.*\b(alza|aumentar|aumentando|aumentan|aumento|en aumento|incremento|suben|subiendo|subir|subio|crecen|creciendo|crecio|repuntan|preocupar|preocupantes|mas casos|bajan|bajando|bajaron|bajado|bajo|disminuyen|disminuyendo|disminuyo|pegando)\b|\b(que|cuales?)\b.*\b(enfermedades|padecimientos)\b.*\b(alza|aumentar|aumentando|aumentan|suben|subiendo|subir|crecen|creciendo|repuntan|preocupar|preocupantes|mas casos|bajan|bajando|disminuyen)\b|\b(que esta subiendo|que va al alza|que sube|que esta aumentando|que esta bajando|lo que sube|lo que mas sube|que esta pegando|que pega mas|que anda (mas )?fuerte|que esta circulando|que circula mas|que hay mas|vamos a tener mas casos|pronostico (para|de) esta semana|pronostico general|enfermedad mas comun|enfermedades mas comunes|enfermedad mas frecuente|enfermedad\w* (ha|han|que han|que ha) aumentado)\b/;
+const RANKING = /\b(enfermedad|enfermedades|padecimiento|padecimientos|infecciones|males)\b.*\b(alza|aumentar|aumentando|aumentan|aumento|en aumento|incremento|suben|subiendo|subir|subio|crecen|creciendo|crecio|repuntan|preocupar|preocupantes|mas casos|bajan|bajando|bajaron|bajado|bajo|disminuyen|disminuyendo|disminuyo|pegando)\b|\b(que|cuales?)\b.*\b(enfermedades|padecimientos)\b.*\b(alza|aumentar|aumentando|aumentan|suben|subiendo|subir|crecen|creciendo|repuntan|preocupar|preocupantes|mas casos|bajan|bajando|disminuyen)\b|\b(que esta subiendo|que va al alza|que sube|que esta aumentando|que esta bajando|lo que sube|lo que mas sube|que esta pegando|que pega mas|que anda (mas )?fuerte|que esta circulando|que circula mas|que hay mas|vamos a tener mas casos|pronostico (para|de) esta semana|pronostico general|enfermedad mas comun|enfermedades mas comunes|enfermedad mas frecuente|enfermedad\w* (ha|han|que han|que ha) aumentado|que (enfermedad|padecimiento)\w* (pega|da|anda|hay|se da|esta dando) mas|(enfermedad|padecimiento)\w* (que )?mas (da|pega|hay|se da)|top \d+ (de )?(las )?(enfermedades|padecimientos)|que van? subiendo|lo que mas (da|pega|hay))\b/;
 
 const RESUMEN_NACIONAL = /\b(resumen|panorama general|situacion epidemiologica|como esta el pais|como va el pais|que esta pasando en el pais)\b/;
 export function answerRankingPadecimientos(q, ent, s, d) {
@@ -151,13 +153,15 @@ export function answerRankingPadecimientos(q, ent, s, d) {
   // Va en un bloque aparte. Los modelos ya desviados quedan fuera porque su tendencia pasa a «incierto» (resumen_llano.js).
   const modelos = relevantes.filter((x) => !x.control);
   const controles = relevantes.filter((x) => x.control);
-  const suben = orden(modelos.filter((x) => x.tendencia === 'sube')).slice(0, 6);
-  const bajan = orden(modelos.filter((x) => x.tendencia === 'baja')).slice(0, 4);
-  const ctrlSuben = orden(controles.filter((x) => x.tendencia === 'sube')).slice(0, 3);
+  // Plan canónico 2.4: tres por bloque a la vista (dos controles); la gráfica lleva las mismas filas.
+  const suben = orden(modelos.filter((x) => x.tendencia === 'sube')).slice(0, 3);
+  const bajan = orden(modelos.filter((x) => x.tendencia === 'baja')).slice(0, 3);
+  const ctrlSuben = orden(controles.filter((x) => x.tendencia === 'sube')).slice(0, 2);
   const masCasos = /\bmas casos\b/.test(q) && !resumen;
   const pideBaja = /\b(bajan|bajando|bajaron|bajado|bajo|disminuyen|disminuyendo|disminuyo|a la baja)\b/.test(q);
-  const etq = (x) => (x.confiabilidad === 'baja' ? ' · _confiabilidad baja_' : x.confiabilidad === 'alta' ? ' · confiabilidad alta' : ' · confiabilidad media');
-  const fila = (x) => `- **${x.nombre}**: unos ${ent0(x.F4)} casos en las próximas 4 semanas, ${x.delta >= 0 ? `${pct0(x.delta)} más` : `${pct0(x.delta)} menos`} que en las 4 anteriores (${ent0(x.O4)})${etq(x)}.`;
+  // La confiabilidad media es la habitual: sólo se marca la baja y la alta (la escala se explica en «Cómo se calculó»).
+  const etq = (x) => (x.confiabilidad === 'baja' ? ' · _confiabilidad baja_' : x.confiabilidad === 'alta' ? ' · confiabilidad alta' : '');
+  const fila = (x) => `- **${x.nombre}**: de ${ent0(x.O4)} a unos ${ent0(x.F4)} casos (${x.delta >= 0 ? '+' : '−'}${pct0(x.delta)})${etq(x)}.`;
   const lineas = [];
   if (masCasos) {
     const top = [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 8);
@@ -174,24 +178,26 @@ export function answerRankingPadecimientos(q, ent, s, d) {
       lineas.push(...suben.map(fila));
       if (bajan.length) lineas.push('', '**Lo que más se espera que baje:**', '', ...bajan.map(fila));
       if (ctrlSuben.length) {
-        lineas.push('', '**Controles estacionales, sin modelo validado:** si se repite lo del año pasado, estos subirían. No es una expectativa de un modelo, es el eco del año anterior:', '',
-          ...ctrlSuben.map((x) => `- ${x.nombre}: de ${ent0(x.O4)} a unos ${ent0(x.F4)} casos en 4 semanas.`));
+        lineas.push('', '**Controles estacionales, sin modelo validado:** subirían sólo si se repite el año pasado:', '',
+          ...ctrlSuben.map((x) => `- ${x.nombre}: de ${ent0(x.O4)} a unos ${ent0(x.F4)} casos.`));
       }
     }
   }
   if (resumen) {
-    const top = [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 5);
+    const top = [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 3);
     lineas.unshift(`**Panorama nacional:** casos notificados al boletín epidemiológico, con datos hasta la ${semanaTxt(res.corte)}.`, '');
-    lineas.push('', '**Los que más casos tendrán:**', '', ...top.map((x) => `- **${x.nombre}**: unos ${ent0(x.F4)} casos en las próximas 4 semanas.`));
+    const y = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(', ')} y ${xs.at(-1)}` : xs[0]);
+    lineas.push('', `**Los que más casos tendrán:** ${y(top.map((x) => `${x.nombre.charAt(0).toLowerCase()}${x.nombre.slice(1)} (unos ${ent0(x.F4)})`))}.`);
   }
   // Cada padecimiento tiene su propio corte (114 llegan a una semana y 22 a la siguiente): se dice, no se presenta uno común.
   const cortes = Object.entries(res.padecimientos.reduce((a, x) => ({ ...a, [x.ultimo]: (a[x.ultimo] || 0) + 1 }), {})).sort();
   const corteTxt = cortes.length > 1
     ? cortes.map(([ds, n]) => `${n} con datos hasta la ${semanaTxt(ds)}`).join(' y ')
     : `datos hasta la ${semanaTxt(res.corte)}`;
-  lineas.push('', `Comparo ${res.padecimientos.length} padecimientos, ${corteTxt}. Dejo fuera los de menos de 50 casos, donde un cambio porcentual engaña, ` +
-    'los temas sensibles y los modelos que ya se desviaron más de lo que prevén. «Confiabilidad baja» quiere decir que el pronóstico repite el patrón del año pasado o que ya se ha desviado.',
-  '', '_Son casos notificados al boletín epidemiológico; no es consejo médico._');
+  // Plan canónico 2.4: un solo pie a la vista; el método (cortes, exclusiones y la escala de confiabilidad) va plegado.
+  lineas.push('', '_Casos notificados al boletín epidemiológico, próximas 4 semanas frente a las 4 anteriores; sin marca, la confiabilidad es media. No es consejo médico._',
+    '<!--DETALLE-->', `Comparo ${res.padecimientos.length} padecimientos, ${corteTxt}. Dejo fuera los de menos de 50 casos, donde un cambio porcentual engaña, ` +
+    'los temas sensibles y los modelos que ya se desviaron más de lo que prevén. Sin marca, la confiabilidad es media; «confiabilidad baja» quiere decir que el pronóstico repite el patrón del año pasado o que ya se ha desviado.');
   // Pedido del autor (26-nov-2026): la lista lleva su gráfica. Las filas son las mismas del texto (app.js las dibuja).
   const graf = masCasos
     ? { modo: 'casos', filas: [...res.padecimientos].sort((a, b) => b.F4 - a.F4).slice(0, 8).map((x) => ({ n: x.nombre, o: x.O4, f: x.F4 })) }
@@ -258,8 +264,15 @@ export function answerLegacyComparacion(q, ent, s, d, { indicadores, lineaRitmo,
     ...(ritmo ? [ritmo, ''] : []),
     `**Más casos esperados:** ${orden[0].nombre} (unos ${ent0(orden[0].ind.F4)} en las próximas 4 semanas, frente a ${ent0(orden[1].ind.F4)} en ${orden[1].nombre}).`, '',
     ...filas.map((f) => `- **${f.nombre}**: ${ent0(f.ind.O4)} casos en las últimas 4 semanas; se esperan unos ${ent0(f.ind.F4)} en las próximas 4 (${TEND[f.ind.tendencia] || 'estable'}).`),
-    '', '_Casos notificados, sin ajustar por población._', '<!--SIN_GRAFICA-->'].join('\n');
+    '', '_Casos notificados, sin ajustar por población._',
+    // Plan canónico 2.2: la gráfica compara los mismos estados, últimas 4 semanas frente a las próximas 4.
+    `<!--ESTADOS:${JSON.stringify({ modo: 'comparacion', titulo: `${LEGACY_NOMBRE[pad]}: comparación de estados, ${sexo === 'general' ? 'ambos sexos' : sexo}`, filas: filas.map((f) => [f.nombre, Math.round(f.ind.O4), Math.round(f.ind.F4)]) })}-->`].join('\n');
 }
+
+// Plan canónico 2.2 para los originales: una pregunta por el error o la confiabilidad lleva el zoom de seguimiento (observado
+// frente al pronóstico desde el corte), no la serie larga. Misma expresión que PREGUNTA_ERROR de obesidad_kb.js (una prueba lo
+// comprueba); aquí se repite para no crear una dependencia circular.
+export const PREGUNTA_ERROR_LEGACY = /\b(error\w*|smape|atinad\w*|acert\w*|precision|precis[oa]|que tan bien|le fue|confiab\w*|desvi\w*|fallo|se equivoc\w*)\b/;
 
 export function answerLegacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadLegacy }) {
   const pad = ent.padecimiento;
@@ -284,14 +297,17 @@ export function answerLegacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadL
   const lineas = respuestaLlana({ v, x, r, q, esControl: false, estados, sinSexo: false, confianzaTexto: confiabilidadLegacy(x, base.zz) });
   if (!lineas) return null;
   const sig = [
+    ...botonesPeriodo(q, r.consulta, x),
     geo === 'nacional' ? { t: '¿Dónde hay más casos?', q: `mapa de ${r.consulta}` } : { t: 'Ver el total nacional', q: `${r.consulta} nacional` },
     ...(sexo === 'general' ? [{ t: '¿Y en mujeres?', q: `${r.consulta}${geo === 'nacional' ? '' : ` en ${ent.estado}`} mujeres` }] : []),
     { t: 'Semana a semana', q: `zoom ${r.consulta}${geo === 'nacional' ? '' : ` en ${ent.estado}`}` },
     ...(pad === 'Dengue' ? [{ t: 'Histórico del dengue', q: 'historico de dengue' }] : [{ t: `¿Qué es ${r.nombre.toLowerCase()}?`, q: `que es ${r.consulta}` }]),
   ];
-  return lineas.join('\n') + `\n\n<!--DETALLE-->\nMotor productivo de esta serie: **${base.zz.motor}**. Pronóstico emitido con datos hasta la semana ${base.zz.corte}; ` +
+  return lineas.join('\n') + `\n\n<!--DETALLE-->\n${(lineas.aparte || []).join('\n')}\n\nMotor productivo de esta serie: **${base.zz.motor}**, elegido por su error con datos que no vio (semanas 28 a 37 de 2026). Pronóstico emitido con datos hasta la ${/^\d{4}-W\d+$/.test(base.zz.corte) ? semanaDeEtiqueta(base.zz.corte) : `semana ${base.zz.corte}`}; ` +
     `la comparación con lo observado se actualiza con cada boletín.${base.zz.intervalo_disponible ? '' : ' Pronóstico puntual, sin intervalo de incertidumbre.'}` +
-    `\n<!--SIGUE:${JSON.stringify(sig.slice(0, 4))}-->`;
+    (PREGUNTA_ERROR_LEGACY.test(n) && (base.zz.seguimiento || []).some((w) => w.real != null)
+      ? `\n<!--ZOOM_SEGUIMIENTO:${JSON.stringify({ clave: `${LEGACY_PAD[pad]}|${geo}|${sexo}`, pad, estado: nombreGeo, sexo })}-->` : '') +
+    `\n<!--SIGUE:${JSON.stringify([...sig.slice(0, 3), BOTON_NOTA])}-->`;
 }
 
 // «¿Qué tan confiables son sus pronósticos?» sin padecimiento: la escala de tres niveles y cuántos hay en cada uno.
@@ -441,51 +457,41 @@ function objetivosErratas() {
   for (const r of RELEASES.filter((x) => !x.sensible)) {
     for (const t of [r.nombre, r.consultaVisible || r.consulta, ...(r.alias || [])]) {
       // Sólo palabras en español: las de los alias en inglés («gestational», «paratyphoid») no son destino.
-      for (const w of norm0(t || '').split(/[^a-z0-9]+/)) if (w.length >= 5 && !/\d/.test(w) && !NO_OBJETIVO.has(w) && !/tion|ous|ph|th|ck|sh|w|k|y/.test(w)) _objetivos.add(w);
+      for (const w of norm0(t || '').split(/[^a-z0-9]+/)) if (w.length >= 5 && !/\d/.test(w) && !NO_OBJETIVO.has(w) && !/tion|ous|ph|th|ck|sh|ss|w|k|y/.test(w)) _objetivos.add(w);
     }
   }
   return _objetivos;
 }
-/** Distancia de edición con transposiciones (OSA), cortada en 3. */
-function distancia(a, b) {
-  if (Math.abs(a.length - b.length) > 2) return 3;
-  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
-  for (let j = 1; j <= b.length; j++) d[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      const c = a[i - 1] === b[j - 1] ? 0 : 1;
-      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + c);
-      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+/** Palabra conocida: vocabulario cerrado del boletín, palabras de consulta, estados y destinos de corrección. */
+export function palabraConocida(w) {
+  const vc = globalThis.EPI_VOCAB_CONSULTA;
+  if (!_fragmentos && Array.isArray(globalThis.EPI_FRAGMENTOS)) _fragmentos = new Set(globalThis.EPI_FRAGMENTOS.flatMap((f) => f.split(' ')));
+  return objetivosErratas().has(w) || !!vc?.palabras?.has(w) || !!vc?.verbosCurados?.has?.(w) || ESTADOS_PALABRAS.has(w) || !!_fragmentos?.has(w);
+}
+// Plan canónico 3.2: los estados también son destino («tlaxcla», «chiapaz», «michuacan»); los de seis letras sólo por sonido
+// («pueblo» no es «Puebla», «colina» no es «Colima»).
+const ESTADOS_DESTINO = [...ESTADOS_PALABRAS].filter((w) => w.length >= 5);
+// La nota «Entendí…» dice la palabra como se escribe («hipertensión», «Michoacán»), no la forma normalizada.
+let _visibles = null;
+function formaVisible(w) {
+  if (!_visibles) {
+    _visibles = new Map();
+    const fuentes = [...Object.values(ESTADOS_NOMBRE), ...RELEASES.filter((x) => !x.sensible).flatMap((r) => [r.consultaVisible || r.consulta, r.nombre])];
+    for (const t of fuentes) {
+      for (const p of String(t || '').split(/[^\p{L}]+/u)) {
+        const k = norm0(p);
+        if (k && !_visibles.has(k)) _visibles.set(k, /^\p{Lu}/u.test(p) && ESTADOS_PALABRAS.has(k) ? p : p.toLowerCase());
+      }
     }
   }
-  return d[a.length][b.length];
+  return _visibles.get(w) || w;
 }
 function corrigeErratas(t) {
   // En inglés no se corrige («pertussis like syndrome» no es «síndrome»).
   if (/\b(the|of|in|is|how|what|like|acute|and|with|for|cases|disease)\b/.test(t)) return { texto: t, cambios: [] };
-  const objetivos = objetivosErratas();
-  const vc = globalThis.EPI_VOCAB_CONSULTA;
-  // Toda palabra del vocabulario cerrado del boletín (nombres del radar, no modelados, geografía, catálogo) es conocida.
-  if (!_fragmentos && Array.isArray(globalThis.EPI_FRAGMENTOS)) _fragmentos = new Set(globalThis.EPI_FRAGMENTOS.flatMap((f) => f.split(' ')));
-  const conocidas = (w) => objetivos.has(w) || vc?.palabras?.has(w) || vc?.verbosCurados?.has?.(w) || ESTADOS_PALABRAS.has(w) || _fragmentos?.has(w);
-  const cambios = [];
-  const texto = t.split(' ').map((w) => {
-    if (w.length < 5 || /\d/.test(w) || conocidas(w)) return w;
-    let mejor = null; let dMin = w.length >= 9 ? 2 : 1; let empate = false;
-    for (const o of objetivos) {
-      if (o[0] !== w[0]) continue; // casi toda errata conserva la primera letra
-      // Una diferencia sólo en la terminación es otra palabra («candidiásica» no es «candidiasis», «paratyphi» no es
-      // «paratyphoid»), salvo la última letra repetida («graciass»).
-      let pre = 0; while (pre < w.length && pre < o.length && w[pre] === o[pre]) pre++;
-      if (pre >= Math.min(w.length, o.length) - 2 && w !== o + o.at(-1)) continue;
-      const dd = distancia(w, o);
-      if (dd < dMin || (dd === dMin && !mejor)) { if (dd < dMin) empate = false; mejor = o; dMin = dd; } else if (dd === dMin && mejor && o !== mejor) empate = true;
-    }
-    if (!mejor || empate || distancia(w, mejor) > (w.length >= 9 ? 2 : 1)) return w;
-    cambios.push(mejor);
-    return mejor;
-  }).join(' ');
-  return { texto, cambios };
+  const a = corrigeTexto(t, { objetivos: objetivosErratas(), conocida: palabraConocida });
+  const b = corrigeTexto(a.texto, { objetivos: ESTADOS_DESTINO, conocida: palabraConocida, curadas: false });
+  return { texto: b.texto, cambios: [...a.cambios, ...b.cambios].map(formaVisible) };
 }
 
 export function reescribeConsulta(raw) {
@@ -553,6 +559,11 @@ export function reescribeConsulta(raw) {
   if (/\b(hombres|varones|hombre)\b/.test(t) && /\b(mujeres|hembras|mujer)\b/.test(t) && !/\b(hombres|mujeres) o (hombres|mujeres) (tienen|padecen|sufren)\b/.test(t)) {
     t = `${t.replace(/\b(tanto )?(para |en |entre |los |las |de )?(hombres|varones|hombre|mujeres|hembras|mujer)\b( (y|o|como|vs|que) (para |en |los |las |de )?)?/g, ' ')} por sexo`.replace(/\s+/g, ' ');
   }
+  // Deuda del detector, ronda 23 (Fable): con otro estado nombrado, «(de) México» es el apellido del estado («pronóstico para
+  // Jalisco de México», «Yucatán, de México»), no el país: se retira.
+  if (estadosEn.some((e) => !/mexico/.test(e))) {
+    t = t.replace(/(?<!\b(estado|ciudad|edo|valle|nuevo|gobierno|universidad))(,\s*(de\s+|del\s+)?|\s+(de|del)\s+)mexico\b(?!\s*(de|del)\b)/g, ' ').replace(/\s+/g, ' ').trim();
+  }
   // «en México» a secas es el país; el Estado de México se nombra completo («Estado de México», «Edomex»).
   const conPais = t.replace(/(^|[^a-z])((?:en|para|todo|toda|de|del) )mexico\b/g, (m, pre, prep, off, str) =>
     (/\b(estado|edo|ciudad|valle|gobierno|universidad|nuevo) $/.test(str.slice(0, off + pre.length)) ? m : `${pre}${prep === 'de ' || prep === 'del ' ? 'a nivel ' : prep}nacional`));
@@ -586,14 +597,15 @@ export function answerEstadoLlano(q, ent, s, d, { forzar = false, transmisibles 
     .filter((y) => !transmisibles || !NO_TRANSMISIBLE.test(y.x.nombre.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()));
   if (!filas.length) return null;
   const suben = filas.filter((y) => y.e[2] === 'sube' && Math.max(y.e[0], y.e[1]) >= 20)
-    .sort((a, b) => (b.e[1] / Math.max(1, b.e[0])) - (a.e[1] / Math.max(1, a.e[0]))).slice(0, 5);
-  const mas = [...filas].sort((a, b) => b.e[1] - a.e[1]).slice(0, 5);
-  const pct = (y) => (y.e[0] > 0 ? ` (${Math.round((y.e[1] / y.e[0] - 1) * 100)} % más que en las 4 anteriores)` : '');
+    .sort((a, b) => (b.e[1] / Math.max(1, b.e[0])) - (a.e[1] / Math.max(1, a.e[0]))).slice(0, 3);
+  const mas = [...filas].sort((a, b) => b.e[1] - a.e[1]).slice(0, 3);
+  const pct = (y) => (y.e[0] > 0 ? ` (+${Math.round((y.e[1] / y.e[0] - 1) * 100)} %)` : '');
   const lineas = [`**${est}: lo que se espera en las próximas 4 semanas${transmisibles ? ' (enfermedades transmisibles)' : ''}**`, ''];
   lineas.push(suben.length ? '**Lo que más se espera que suba:**' : 'Ningún padecimiento con al menos 20 casos muestra un aumento claro ahí.', '');
   lineas.push(...suben.map((y) => `- **${y.x.nombre}**: unos ${ent0(y.e[1])} casos${pct(y)}${y.x.confiabilidad === 'baja' ? ' · _confiabilidad baja_' : ''}.`));
   lineas.push('', '**Los que tendrán más casos:**', '', ...mas.map((y) => `- **${y.x.nombre}**: unos ${ent0(y.e[1])} casos.`));
-  lineas.push('', `Pregúntame por uno en particular («¿cómo va ${mas[0].x.consulta} en ${est}?») o por dengue, depresión, Parkinson o Alzheimer, que se publican aparte. Datos hasta la ${semanaTxt(res.corte)}; no incluye temas sensibles.`, '<!--SIN_GRAFICA-->');
+  lineas.push('', `¿Quieres el detalle de uno? Pregúntame, por ejemplo, «¿cómo va ${mas[0].x.consulta} en ${est}?».`, '',
+    `_Frente a las 4 semanas anteriores, con datos hasta la ${semanaTxt(res.corte)}; sin temas sensibles. Dengue, depresión, Parkinson y Alzheimer se publican aparte._`, '<!--SIN_GRAFICA-->');
   const sig = [...suben, ...mas].slice(0, 3).map((y) => ({ t: `${y.x.nombre} en ${est}`, q: `¿cómo va ${y.x.consulta} en ${est}?` }));
   return lineas.join('\n') + sigue(sig);
 }
@@ -644,12 +656,12 @@ const FAQ = [
     'No: son **pronósticos puntuales, sin intervalos** de predicción. Por eso cada respuesta dice qué tan confiable es el pronóstico y cuánto se ha desviado en las semanas ya comprobadas.'],
   [/\bsmape (de|del|en|igual a|=)? ?\d+/,
     'El **sMAPE** mide el error porcentual promedio entre lo pronosticado y lo observado (0 % sería perfecto). Como guía práctica: menos de 20 % es bueno, de 20 a 50 % es moderado y más de 50 % es alto; en series con muy pocos casos el sMAPE se dispara aunque el error en casos sea pequeño. Por eso en cada respuesta doy la confiabilidad en palabras.'],
-  [/\b(eres (un )?(doctor|medico|maquina|robot|chatgpt|gemini)|es una maquina|es usted doctor|usted es doctor|eres chatgpt)\b/,
-    'Soy **EpiBot**, un asistente automático: no soy una persona ni un médico. Las cifras salen siempre de los datos publicados del boletín epidemiológico; para preguntas abiertas me apoyo en un modelo de lenguaje (Gemini de Google), pero nunca para inventar números.'],
+  [/\b(eres (un |una )?(doctor|medico|maquina|robot|bot|chatbot|ia|inteligencia artificial|chatgpt|gemini)|es una maquina|es usted doctor|usted es doctor|eres chatgpt)\b/,
+    'Soy **EpiBot**, un asistente automático: no soy una persona ni un médico. Las cifras salen siempre de los datos publicados del boletín epidemiológico; para preguntas abiertas me apoyo en un modelo de lenguaje (Gemini de Google y, de respaldo, DeepSeek), pero nunca para inventar números.'],
   [/\b(quien paga|quien lo paga|lo hizo el imss|es del imss|es del gobierno|4t|marketing|propaganda|lo recomienda la sep|avalado|patrocin\w*)\b/,
     'EpiForecast-MX es un **proyecto académico** de la Maestría en Inteligencia Artificial Aplicada del Tecnológico de Monterrey, hecho para la salud pública en México. No es un producto del gobierno ni de un partido, y no está avalado por la Secretaría de Salud ni por la SEP. Los datos son los del boletín oficial; los pronósticos son del proyecto.'],
   [/\b(mis datos|datos personales|que guardan|guardan lo que|vendieron|privacidad|me espian|rastrean)\b/,
-    'No te pido datos personales. Cuando una pregunta necesita el modelo de lenguaje, su texto se envía a Google Gemini para generar la respuesta, así que no escribas nombres, teléfonos ni datos que te identifiquen.'],
+    'No te pido datos personales. Cuando una pregunta necesita el modelo de lenguaje, su texto se envía a Google Gemini o, si Gemini no está disponible, a DeepSeek, su respaldo, para generar la respuesta; así que no escribas nombres, teléfonos ni datos que te identifiquen.'],
   [/\b(quien se hace responsable|quien es responsable|me equivoco por sus|si me equivoco|responsabilidad)\b/,
     'Es información estadística orientativa: no es consejo médico ni una cifra oficial. Cada respuesta dice qué tan confiable es el pronóstico; para decisiones de salud o de servicios, contrástalo con tu médico o con la información de tu jurisdicción.'],
   [/\b(inventan|inventados|inventadas|son reales los|numeros falsos|datos falsos)\b/,
@@ -734,7 +746,7 @@ const FUERA = [
   [/\b(recomiendas un (doctor|medico)|un doctor en|un medico en|buen doctor|buen medico|hospital mas cercano|clinica mas cercana|a que hora abre|horario|donde queda|direccion del|telefono del|centro de salud mas cercano|farmacia)\b/,
     'No tengo un directorio de hospitales ni de centros de salud. En una urgencia llama al **911**; para ubicar tu unidad, consulta la página de tu institución (IMSS, ISSSTE o la Secretaría de Salud de tu estado).'],
   [/\b(paracetamol|ibuprofeno|aspirina|antibiotico|antibioticos|vaporub|remedio|remedios|que medicina|que medicamento|que le doy|que me tomo|dosis|jarabe|te de)\b/,
-    'No recomiendo medicamentos ni remedios: consulta a tu médico o a tu farmacéutico. Si hay datos de alarma (fiebre muy alta, dificultad para respirar, sangrado, deshidratación), acude a urgencias o llama al **911**.'],
+    `No recomiendo medicamentos ni remedios: consulta a tu médico o a tu farmacéutico. ${LINEA_ALARMA}`],
   [/\b(presupuesto|recorte|gobierno|presidente|presidenta|secretario de salud|politica|partido politico|elecciones|opinas|que opina)\b/,
     'No opino de política ni de decisiones de gobierno: sólo doy datos de casos notificados y sus pronósticos.'],
   [/\b(america|chivas|pumas|cruz azul|partido|gano|beisbol|dolar|tipo de cambio|tortas|pozole|comida favorita|te gusta la comida|te gustan las)\b/,
@@ -822,8 +834,8 @@ export function answerConsejoMedico(q) {
     gravedad: 'No valoro la gravedad ni el riesgo de una persona: EpiForecast-MX cuenta casos notificados al boletín, no defunciones ni la evolución de cada paciente.',
   }[tipo];
   return [`**${primera}**`, '',
-    'Consulta a tu médico o acude a tu unidad de salud. Si hay signos de alarma (dificultad para respirar, sangrado, somnolencia o confusión, dolor intenso o vómito persistente), llama al **911**.', '',
-    '_Información general y revisada en [MedlinePlus en español](https://medlineplus.gov/spanish/). Si quieres, te doy las cifras: por ejemplo, «¿cómo va el dengue en Veracruz?»._',
+    `Consulta a tu médico o acude a tu unidad de salud. ${LINEA_ALARMA}`, '',
+    '_Para información general, consulta [MedlinePlus en español](https://medlineplus.gov/spanish/). Si quieres, te doy las cifras: por ejemplo, «¿cómo va el dengue en Veracruz?»._',
     '<!--SIN_GRAFICA-->'].join('\n');
 }
 

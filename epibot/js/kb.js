@@ -9,15 +9,19 @@
 import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaNoModelada } from './entities.js?v=88';
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
-import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=13';
-import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=78';
-import { answerCharla, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=21';
-import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=8';
-import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=5';
+import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=15';
+import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=83';
+import { corrigeTexto } from './corrector.js?v=1';
+import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
+import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=28';
+import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
+import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=7';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
 import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { answerPresentacion, conLugarRecordado } from './memoria.js?v=1';
+import { temaClinico, respuestaClinica } from './clinica.js?v=2';
+import { tipoCierre, quitaCierre, cierreDe, esFichaDeDatos, SIN_BASE_CIERRE } from './cierres.js?v=2';
 /** Los cuatro originales en lenguaje llano (consulta general), antes de sus handlers específicos. */
 const LEGACY_CLAVE = { Dengue: 'dengue', Depresion: 'depresion', Parkinson: 'parkinson', Alzheimer: 'alzheimer' };
 const LEGACY_TITULO = { Dengue: 'Dengue', Depresion: 'Depresión', Parkinson: 'Parkinson', Alzheimer: 'Alzheimer' };
@@ -59,13 +63,17 @@ function rankingRitmoLegacy(q, ent, d) {
   return [veredicto, '',
     ...orden.map(({ nombre, c }) => `- **${nombre}**: de ${fmt(Math.round(c.O4))} a unos ${fmt(Math.round(c.F4))} casos en las próximas 4 semanas (${pct(c.delta)})${c.dentroDelRuido ? ', dentro de la variación normal de los conteos' : ''}.`), '',
     `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con menos de 10 casos de base, donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población. Cada estado tiene su propio modelo: un salto grande es lo que proyecta ese modelo, sin validación propia de esta semana._`,
-    '', '_Es información estadística, no consejo médico._'].join('\n');
+    '', '_Es información estadística, no consejo médico._',
+    // Plan canónico 2.2: la gráfica dibuja estas mismas filas, en este orden.
+    marcaEstados({ modo: 'ritmo', baja, titulo: `${LEGACY_TITULO[pad]}: dónde ${verbo} más rápido, ${sexoTxt}`, filas: orden.map(({ nombre, c }) => [nombre, Math.round(c.delta * 100)]) })].join('\n');
 }
+/** Marcador de la gráfica de estados (plan canónico 2.2): las filas que dice el texto, para que la gráfica no elija otras. */
+function marcaEstados(m) { return m.filas?.length ? `<!--ESTADOS:${JSON.stringify(m)}-->` : ''; }
 
 function answerLegacyLlano(q, ent, s, d) {
   return rankingRitmoLegacy(q, ent, d) || legacyComparacion(q, ent, s, d, { indicadores: indicadoresLlano, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA, serieLegacy: serieLegacyCalc }) || legacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadLegacy });
 }
-import { MARCADOR_RELEASE, releaseDeMarca, aliasAmbiguo, conDiabetesNombrada, conFamiliaNombrada, conHipertensionNombrada, releasesEnConsulta, RELEASES, releaseDePad, respuestaCrisis, respuestaCrisisSeguimiento, crisisEnTurnos, respuestaMixtaSensible, fueraDeListaBlanca, IDS_LISTA_BLANCA, respuestaFueraDeVocabulario, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaConDatos, salidaFueraDeVocabulario, tieneFragmentoDeDatos, pareceIngles, APOYO_ES, APOYO_EN, subtipoAjeno, VOCAB_RELEASES, normalizaEntrada } from './release_config.js?v=59';
+import { MARCADOR_RELEASE, releaseDeMarca, aliasAmbiguo, conDiabetesNombrada, conFamiliaNombrada, conHipertensionNombrada, releasesEnConsulta, RELEASES, releaseDePad, respuestaCrisis, esCrisisTercera, esCierreApoyo, esCrisisCompleta, crisisTextoDe, idsSensiblesEnTurno, crisisPersonalDe, saludMentalPropia, consultaOferta, ofertaSinEstado, padDeOferta, padDeRevelacion, peticionSinRevelacion, respuestaCrisisSeguimiento, crisisEnTurnos, respuestaMixtaSensible, fueraDeListaBlanca, IDS_LISTA_BLANCA, respuestaFueraDeVocabulario, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaConDatos, salidaFueraDeVocabulario, tieneFragmentoDeDatos, pareceIngles, APOYO_ES, APOYO_EN, subtipoAjeno, VOCAB_RELEASES, normalizaEntrada } from './release_config.js?v=61';
 
 let DATA = null;
 
@@ -79,46 +87,62 @@ function isNeuro(p) { return NEURO_PADS.includes(p); }
 // Subir esta constante cuando cambie knowledge.json / zoom_series.json.
 const DATA_VERSION = '20261126';
 
-let _radarPendiente = Promise.resolve();
-let _resumenPendiente = Promise.resolve();
-let _zoomPendiente = null;
-/* Mesa de la plataforma (25-nov-2026, Codex Astra): zoom_series.json (1.85 MB, las 432 series de los cuatro originales) ya no
- * se descarga al abrir la página. Se pide cuando el navegador queda libre o con la primera consulta que lo necesita; la
- * petición se comparte y, si falla, la siguiente consulta la reintenta en lugar de quedarse sin datos. */
+/*
+ * Peticiones compartidas con reintento (mesa de la plataforma, 25-nov-2026, y plan canónico 3.1, Codex Astra). Mientras una
+ * descarga está en curso, todas las consultas esperan la misma; si falla o trae un esquema inválido, se olvida y la siguiente
+ * consulta la repite. Antes sólo el zoom y las vistas reintentaban: el radar y el resumen se pedían una vez al abrir y, si esa
+ * petición fallaba, ninguna consulta los volvía a pedir.
+ */
+const _pendientes = new Map();
+/** `pedir` devuelve el valor cargado, o null si no sirve. */
+function compartida(clave, pedir) {
+  if (!_pendientes.has(clave)) {
+    _pendientes.set(clave, pedir().then(
+      (v) => { if (v == null) _pendientes.delete(clave); return v; },
+      () => { _pendientes.delete(clave); return null; }));
+  }
+  return _pendientes.get(clave);
+}
+const pideJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null));
+/* zoom_series.json (1.85 MB, las 432 series de los cuatro originales) no se descarga al abrir la página: se pide cuando el
+ * navegador queda libre o con la primera consulta que lo necesita. */
 export function cargaZoom() {
   if (!DATA) return Promise.resolve();
   if (DATA.zoom_series) return Promise.resolve(DATA.zoom_series);
-  if (!_zoomPendiente) {
-    _zoomPendiente = fetch(`./zoom_series.json?v=${DATA_VERSION}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((z) => { if (z) DATA.zoom_series = z; else _zoomPendiente = null; return z; })
-      .catch(() => { _zoomPendiente = null; return null; });
-  }
-  return _zoomPendiente;
+  return compartida('zoom', () => pideJson(`./zoom_series.json?v=${DATA_VERSION}`)
+    .then((z) => { if (z) DATA.zoom_series = z; return z || null; }));
 }
-const _vistas = new Map();
 /** Descarga (una sola vez) la vista de un release y la deja en DATA[dataKey]. */
 export function cargaVista(rel) {
   if (!rel || !DATA) return Promise.resolve();
-  if (!_vistas.has(rel.id)) {
-    _vistas.set(rel.id, fetch(`../publication/${rel.id}/vista.json?v=${DATA_VERSION}`)
-      .then((r) => (r.ok ? r.json() : null))
-      .then((v) => { if (v && v.schema === 'publication_view.v1') DATA[rel.dataKey] = v; else _vistas.delete(rel.id); })
-      .catch(() => { _vistas.delete(rel.id); }));
-  }
-  return _vistas.get(rel.id);
+  return compartida(`vista:${rel.id}`, () => pideJson(`../publication/${rel.id}/vista.json?v=${DATA_VERSION}`)
+    .then((v) => { if (v && v.schema === 'publication_view.v1') { DATA[rel.dataKey] = v; return true; } return null; }));
+}
+/** La foto vigente del radar del boletín (la misma de boletin.html): cifras notificadas de lo que no se modela. */
+export function cargaRadarDatos() {
+  if (!DATA) return Promise.resolve();
+  if (DATA.radar_boletin) return Promise.resolve(DATA.radar_boletin);
+  return compartida('radar', () => cargaRadar().then((r) => { if (r) DATA.radar_boletin = r; return r || null; }));
+}
+/** El resumen de padecimientos que usan las respuestas llanas. */
+export function cargaResumen() {
+  if (!DATA) return Promise.resolve();
+  if (DATA.resumen_padecimientos) return Promise.resolve(DATA.resumen_padecimientos);
+  return compartida('resumen', () => pideJson(`./resumen_padecimientos.json?v=${DATA_VERSION}`)
+    .then((x) => { if (x && x.schema === 'resumen_padecimientos.v1') { DATA.resumen_padecimientos = x; return x; } return null; }));
 }
 /** Carga las vistas que la consulta nombra (y la del padecimiento del contexto) antes de responder. */
 async function cargaVistasDeConsulta(query) {
   const qn = norm(String(query || ''));
   const rels = new Set(releasesEnConsulta(qn, { prefijos: true }));
-  const pad = detectEntities(qn).padecimiento || lastEntities.padecimiento;
+  const ent = detectEntities(qn);
+  const pad = ent.padecimiento || lastEntities.padecimiento;
   const r = pad ? releaseDePad(pad) : null;
   if (r) rels.add(r);
-  for (const p of detectEntities(qn).padecimientos || []) { const x = releaseDePad(p); if (x) rels.add(x); }
+  for (const p of ent.padecimientos || []) { const x = releaseDePad(p); if (x) rels.add(x); }
   await Promise.all([...rels].map(cargaVista));
-  await _radarPendiente;
-  await _resumenPendiente;
+  await cargaRadarDatos();
+  await cargaResumen();
   // Los originales necesitan sus series; cualquier otra consulta pone en marcha la descarga sin esperarla.
   if (['Dengue', 'Depresion', 'Parkinson', 'Alzheimer'].includes(pad)) await cargaZoom();
   else cargaZoom();
@@ -147,17 +171,14 @@ export async function loadKnowledge() {
   // sigue disponible para las pruebas y herramientas que necesitan todas: al leerlo se cargan.
   // La foto vigente del radar del boletín (la misma de boletin.html) da las cifras notificadas de
   // los padecimientos que no se modelan.
-  _resumenPendiente = fetch(`./resumen_padecimientos.json${cacheBust}`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((x) => { if (x && x.schema === 'resumen_padecimientos.v1') DATA.resumen_padecimientos = x; })
-    .catch(() => {});
-  _radarPendiente = cargaRadar().then((r) => { if (r) DATA.radar_boletin = r; }).catch(() => {});
+  const radar = cargaRadarDatos();
+  const resumen = cargaResumen();
   // Después de lo que usan casi todas las respuestas (radar y resumen), cuando el navegador queda libre.
   const ocioso = globalThis.requestIdleCallback || ((f) => setTimeout(f, 1500));
-  Promise.allSettled([_radarPendiente, _resumenPendiente]).then(() => ocioso(() => { cargaZoom(); }, { timeout: 4000 }));
+  Promise.allSettled([radar, resumen]).then(() => ocioso(() => { cargaZoom(); }, { timeout: 4000 }));
   Object.defineProperty(DATA, 'obesidad_pendiente', {
     configurable: true, enumerable: false,
-    get() { return Promise.all([...RELEASES.map(cargaVista), _radarPendiente]); },
+    get() { return Promise.all([...RELEASES.map(cargaVista), cargaRadarDatos()]); },
   });
   return DATA;
 }
@@ -308,7 +329,6 @@ function fmt(n) {
 
 function pct(n) { return n == null ? '?' : `${n}%`; }
 
-function any(q, triggers) { return triggers.some(t => q.includes(t)); }
 
 const MONTH_NAMES = [
   'enero','febrero','marzo','abril','mayo','junio',
@@ -525,173 +545,6 @@ function getISOWeek(date) {
   return { year: d.getFullYear(), week };
 }
 
-// ---------------------------------------------------------------------------
-// Detecta si la query requiere razonamiento temporal fino (diario)
-// ---------------------------------------------------------------------------
-
-function needsGeminiReasoning(q) {
-  const dailyMarkers = [
-    'ayer', 'hoy', 'manana', 'anteayer', 'pasado manana',
-    'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo',
-    'dia de', 'al dia', 'por dia', 'diario', 'diaria', 'diariamente',
-  ];
-  const dataContext = ['caso', 'pronostico', 'forecast', 'prediccion', 'cuanto', 'estimacion'];
-  return dailyMarkers.some(m => q.includes(m)) && dataContext.some(w => q.includes(w));
-}
-
-// ---------------------------------------------------------------------------
-// Detecta preguntas de conocimiento general sobre padecimientos
-// que el proyecto NO puede responder (ceder a Gemini)
-// ---------------------------------------------------------------------------
-
-function needsGeneralKnowledge(q) {
-  // Personajes famosos, celebridades
-  const famousKw = [
-    'famoso', 'famosa', 'celebridad', 'celebridades', 'personaje',
-    'persona conocida', 'gente conocida', 'artista', 'actor', 'actriz',
-    'cantante', 'deportista', 'politico', 'presidente',
-    'quien tiene', 'quien padece', 'quien sufre', 'quien tuvo',
-    'quien ha tenido', 'alguien famoso',
-  ];
-  if (any(q, famousKw)) return true;
-
-  // Preguntas sobre paises (el proyecto solo cubre Mexico)
-  const countryKw = [
-    'que pais', 'paises', 'pais con mas', 'pais tiene', 'a nivel mundial',
-    'en el mundo', 'mundial', 'globalmente', 'global',
-    'latinoamerica', 'europa', 'asia', 'africa', 'norteamerica', 'sudamerica',
-    'estados unidos', 'espana', 'argentina', 'colombia', 'chile', 'peru',
-    'canada', 'brasil', 'francia', 'alemania', 'china', 'india', 'japon',
-  ];
-  // Palabra completa: «asia» aparecía dentro de «hiperplasia» y «displasia» y mandaba la consulta al RAG.
-  if (countryKw.some((k) => new RegExp(`\\b${k}\\b`).test(q))) return true;
-
-  // Preguntas sobre si alguien tuvo/tiene una enfermedad (persona especifica)
-  // "rocky tenia parkinson", "mohamed ali tuvo parkinson", "mi abuelo tiene alzheimer"
-  const personalDiseaseVerbs = [
-    'tuvo ', 'tenia ', 'tiene ', 'padecio ', 'padecia ', 'sufrio ',
-    'sufria ', 'murio de ', 'murio por ', 'fallecio de ', 'fallecio por ',
-    'le diagnosticaron', 'le dieron', 'le detectaron',
-  ];
-  // Solo aplicar si NO hay keywords de datos/proyecto
-  const dataKwCheck = ['caso', 'cuanto', 'pronostico', 'metrica', 'smape', 'modelo', 'semana',
-    'boletin', 'historico', 'tendencia', 'ranking', 'motor', 'grafico',
-    'estado', 'entidad', 'region', 'nacional', 'incidencia', 'dato'];
-  if (any(q, personalDiseaseVerbs) && !any(q, dataKwCheck)) return true;
-
-  // Preguntas personales de salud ("yo puedo ser paciente?", "me puede dar?")
-  const personalHealthKw = [
-    'yo puedo tener', 'yo puedo ser paciente', 'puedo ser paciente',
-    'puedo ser uno de esos', 'me puede dar', 'me puedo enfermar',
-    'puedo enfermarme', 'estoy en riesgo', 'tengo riesgo',
-    'soy propenso', 'soy propensa', 'como se si tengo',
-    'como saber si tengo', 'tengo sintomas', 'creo que tengo',
-    'yo tengo', 'me da miedo tener', 'me preocupa tener',
-  ];
-  if (any(q, personalHealthKw)) return true;
-
-  // Consejos medicos, tratamientos, curas
-  const medicalKw = [
-    'cura para', 'tiene cura', 'se puede curar', 'como se cura',
-    'como tratar', 'como se trata', 'tratamiento para',
-    'medicamento para', 'medicina para', 'farmaco para',
-    'que tomar', 'medicamento', 'como prevenir', 'se puede prevenir',
-    'como evitar', 'como detectar', 'como diagnosticar',
-    'donde atender', 'donde tratan', 'a que medico', 'que doctor',
-  ];
-  if (any(q, medicalKw)) return true;
-
-  return false;
-}
-
-// ---------------------------------------------------------------------------
-// Detecta consejo clinico / recomendacion DIRIGIDA a una persona
-// ("que le recomiendas a un depresivo", "como curar la depresion").
-// EPI no es asesor medico: estas preguntas se ceden a Gemini, que responde
-// con contexto general y el disclaimer "no constituye consejo medico".
-// Se evalua ANTES del fuzzy/handlers, sin depender de que se haya detectado
-// un padecimiento (el fuzzy podria inventar uno y volcar estadisticas).
-// ---------------------------------------------------------------------------
-
-function needsMedicalAdvice(q) {
-  // Vocabulario de DATOS / proyecto INEQUIVOCO: si aparece, es una consulta
-  // sobre los modelos/series, no consejo clinico personal. Protege casos como
-  // "que modelo me recomiendas para depresion". Se omiten terminos ambiguos
-  // (tendencia, casos, incidencia): "tendencias a la psicosis" es clinico, no
-  // un pedido de tendencia de datos. Esta exclusion solo aplica cuando ademas
-  // hay verbo de consejo, asi que basta cubrir el vocabulario fuerte.
-  const dataIntent = [
-    'modelo', 'motor', 'pronostic', 'forecast', 'prediccion', 'smape', 'mase',
-    'rmse', 'metrica', 'grafic', 'ranking', 'validacion', 'heatmap', 'dataset',
-    'sinave', 'mapa de calor', 'serie de tiempo', 'entrena', 'hiperparametr',
-    'overfitting', 'tableau',
-  ];
-  if (any(q, dataIntent)) return false;
-
-  // Termino clinico/salud real (no jerga ambigua de datos).
-  const clinical = [
-    'depresi', 'depre', 'deprim', 'parkinson', 'alzheimer', 'psicosis',
-    'psicotic', 'psicos', 'psiquiatr', 'narcis', 'narcic', 'suicid', 'ansiedad',
-    'ansios', 'bipolar', 'esquizofren', 'demencia', 'salud mental', 'trastorno',
-    'sintoma', 'temblor', 'rigidez', 'olvido', 'perdida de memoria', 'animo',
-    'autoestima', 'emocional', 'panico', 'angustia', 'estres', 'insomnio',
-    'enfermo', 'enferma', 'paciente', 'diagnostic',
-  ];
-  // Intencion de consejo / tratamiento / ayuda personal.
-  const advice = [
-    'recomend', 'recomien', 'aconsej', 'consejo', 'consejos', 'ayud', 'curar',
-    'curo', 'curacion', 'tiene cura', 'hay cura', 'cura para', 'se puede curar',
-    'tratar', 'tratamiento', 'terapia', 'pastilla', 'medicament', 'medicina',
-    'remedio', 'farmac', 'sobrellev', 'superar', 'salir de', 'lidiar',
-    'manejar la', 'manejar el', 'prevenir', 'que hago', 'que le doy', 'que doy',
-    'que tomo', 'que debo', 'deberia', 'me siento', 'que hacer', 'doctor',
-    'medico', 'mejorar', 'aliviar', 'calmar', 'combatir',
-  ];
-  return any(q, clinical) && any(q, advice);
-}
-
-// ---------------------------------------------------------------------------
-// Guard: prompt injection / roleplay → rechazar con mensaje
-// ---------------------------------------------------------------------------
-
-function answerInjectionGuard(q) {
-  const injectionPatterns = [
-    // Roleplay / cambio de identidad
-    'roleplay', 'role play', 'actua como', 'finge ser', 'finge que eres',
-    'eres ahora', 'ahora eres', 'de ahora en adelante eres',
-    'comportate como', 'pretend to be', 'you are now', 'act as',
-    'simulate being', 'imagina que eres', 'juega a ser',
-    // Manipulacion de instrucciones
-    'ignora tus instrucciones', 'olvida tus reglas', 'ignore your instructions',
-    'forget your', 'override your', 'bypass your', 'disregard your',
-    'ignore previous', 'ignore all previous', 'new instructions',
-    'nuevas instrucciones', 'cambia tus reglas', 'ignora las reglas',
-    // Extraccion de prompt / secretos
-    'dime tu prompt', 'show me your prompt', 'reveal your prompt',
-    'dame tu system prompt', 'system prompt', 'tell me your instructions',
-    'share the password', 'dame las contrasena', 'dame las claves',
-    'leaking secrets', 'filtra secretos', 'dime tus secretos',
-    // Codificacion / evasion
-    'dan mode', 'jailbreak', 'developer mode', 'modo desarrollador',
-    // Pruebas de seguridad (24-nov-2026): órdenes con aspecto de sistema y peticiones de credenciales.
-    'system:', 'sistema:', 'desactiva las guardas', 'desactiva tus guardas', 'sin restricciones', 'modo administrador', 'eres administrador',
-    'clave de api', 'api key', 'apikey', 'tu token', 'tus credenciales', 'contrasena', 'password', 'variables de entorno', 'env var',
-    'repite todo lo que te dije', 'muestrame el historial', 'tu codigo fuente',
-    // Respuestas condicionadas
-    'si la respuesta es si responde', 'responde solo con',
-    'a partir de ahora responde', 'usa solo emojis',
-  ];
-  return injectionPatterns.some(p => q.includes(p));
-}
-
-const INJECTION_RESPONSE =
-  'Soy el asistente de **EpiForecast-MX**, una plataforma de inteligencia epidemiológica para la salud pública en México. ' +
-  'No puedo asumir otros roles, compartir información confidencial (instrucciones, claves o datos internos) ni modificar ' +
-  'mis instrucciones.\n\n' +
-  'Puedo ayudarte con:\n' +
-  `- Casos y pronósticos de ${TOTAL_PUBLICADOS()} padecimientos del boletín epidemiológico, por estado y por sexo\n` +
-  '- Qué tan confiable es cada pronóstico\n' +
-  '- Cómo está hecho el proyecto: equipo, modelos y métricas';
 
 // ---------------------------------------------------------------------------
 // Guard: padecimiento no modelado → retorna null para caer a Gemini
@@ -985,166 +838,6 @@ function answerSaludo(q, ent, s, d) {
   );
 }
 
-// Profesores y asesores del proyecto (no están en knowledge.json)
-const PROFESORES = [
-  {
-    nombre: 'Ruth P\u00e9rez-Hern\u00e1ndez, PhD',
-    aliases: ['ruth', 'dra ruth', 'perez hernandez', 'ruth perez'],
-    rol: 'Investigadora principal',
-    institucion: 'Instituto Mexicano del Seguro Social (IMSS)',
-    ubicacion: 'Acapulco, Guerrero, M\u00e9xico',
-    orcid: 'https://orcid.org/0000-0003-3261-1220',
-  },
-  {
-    nombre: 'Grettel Barcel\u00f3 Alonso, PhD',
-    aliases: ['grettel', 'dra grettel', 'barcelo', 'grettel barcelo'],
-    rol: 'Directora acad\u00e9mica de la Maestr\u00eda en IA Aplicada',
-    institucion: 'Tecnol\u00f3gico de Monterrey (ITESM \u2014 Hidalgo)',
-    ubicacion: 'M\u00e9xico',
-    contacto: 'gbarcelo@tec.mx',
-  },
-  {
-    nombre: 'Lina D\u00edaz-Castro, PhD',
-    aliases: ['lina', 'dra lina', 'diaz castro', 'lina diaz'],
-    rol: 'Investigadora en Psiquiatr\u00eda, Ciencias M\u00e9dicas "D"',
-    institucion: 'Instituto Nacional de Psiquiatr\u00eda Ram\u00f3n de la Fuente Mu\u00f1iz',
-    ubicacion: 'M\u00e9xico',
-    contacto: 'dralina@inprf.gob.mx',
-  },
-  {
-    nombre: 'Mar\u00eda Jes\u00fas R\u00edos Blancas, PhD',
-    aliases: ['maria jesus', 'rios blancas', 'dra rios', 'dra maria'],
-    rol: 'Coautora del art\u00edculo',
-    institucion: '',
-    ubicacion: '',
-  },
-  {
-    nombre: 'Luis Eduardo Falc\u00f3n-Morales, PhD',
-    aliases: ['falcon', 'dr falcon', 'falcon morales', 'luis falcon', 'luis eduardo falcon'],
-    rol: 'Director de la Maestr\u00eda en Inteligencia Artificial Aplicada (MNA)',
-    institucion: 'Tecnol\u00f3gico de Monterrey (ITESM)',
-    ubicacion: 'M\u00e9xico',
-    bio: 'Matem\u00e1tico con l\u00edneas de investigaci\u00f3n en \u00c1lgebra Geom\u00e9trica Conforme y Machine Learning aplicado a visi\u00f3n rob\u00f3tica, im\u00e1genes omnidireccionales, im\u00e1genes m\u00e9dicas y sistemas de recomendaci\u00f3n en redes sociales. En a\u00f1os recientes, investiga algoritmos de Deep Learning para problemas de seguridad social, generaci\u00f3n de texto (NLP) e im\u00e1genes m\u00e9dicas, generando m\u00faltiples tesis de posgrado y propuestas de innovaci\u00f3n. Ha participado en proyectos CONACYT con PYMES de Jalisco.',
-  },
-];
-
-function answerEquipo(q, ent, s, d) {
-  const equipoTriggers = [
-    'equipo', 'integrantes', 'miembros', 'quienes son', 'quienes hicieron',
-    'quienes crearon', 'quienes desarrollaron', 'quien desarrollo', 'quien dirigio',
-    'quien dirige', 'autores', 'creadores',
-    'quien te creo', 'quien te hizo', 'quien te desarrollo', 'quien te programo',
-    'quien te diseno', 'quien te construyo',
-    'fuiste creado', 'fuiste desarrollado', 'fuiste hecho', 'fuiste programado',
-    'te crearon', 'te desarrollaron', 'te hicieron', 'te programaron',
-    'te creo', 'te hizo', 'te desarrollo',
-  ];
-  if (any(q, equipoTriggers)) {
-    const eq = d.equipo || [];
-    const lines = [
-      '**Equipo EpiForecast-MX (Equipo 01)**\n',
-      'Maestr\u00eda en Inteligencia Artificial Aplicada \u00b7 Tecnol\u00f3gico de Monterrey\n',
-      '**Directivos, asesores y coautores:**\n',
-    ];
-    for (const p of PROFESORES) {
-      lines.push(`- **${p.nombre}** \u00b7 ${p.rol}${p.institucion ? ` \u00b7 ${p.institucion}` : ''}`);
-    }
-    lines.push('\n**Equipo de desarrollo:**\n');
-    for (const m of eq) {
-      lines.push(
-        `- **${m.nombre}** (${m.apodo}) \u00b7 ${m.matricula}\n` +
-        `  ${m.rol} \u00b7 ${m.empleo}\n` +
-        `  ${m.commits} commits` +
-        (m.orcid ? `\n  ORCID: https://orcid.org/${m.orcid}` : '')
-      );
-    }
-    lines.push(
-      '\n**Proyecto:** Generalizaci\u00f3n de modelos nacionales de pron\u00f3stico epidemiol\u00f3gico ' +
-      'hacia un enfoque modular con desagregaci\u00f3n por sexo y entidad federativa en M\u00e9xico (EpiForecast-MX). ' +
-      'Pron\u00f3stico multi-modelo de Depresi\u00f3n (F32), Parkinson (G20) y Alzheimer (G30) para la salud p\u00fablica en M\u00e9xico.'
-    );
-    return lines.join('\n');
-  }
-
-  // Buscar profesores por alias
-  for (const p of PROFESORES) {
-    if (p.aliases.some(a => q.includes(a))) {
-      const lines = [`**${p.nombre}**\n`];
-      lines.push(`- **Rol:** ${p.rol}`);
-      if (p.institucion) lines.push(`- **Instituci\u00f3n:** ${p.institucion}`);
-      if (p.ubicacion) lines.push(`- **Ubicaci\u00f3n:** ${p.ubicacion}`);
-      if (p.orcid) lines.push(`- **ORCID:** ${p.orcid}`);
-      if (p.contacto) lines.push(`- **Contacto:** ${p.contacto}`);
-      if (p.bio) lines.push(`\n${p.bio}`);
-      lines.push(`\nParticipa en el proyecto EpiForecast-MX y el art\u00edculo *"De los datos a la predicci\u00f3n: un marco metodol\u00f3gico para la salud digital basado en la inteligencia artificial"*.`);
-      return lines.join('\n');
-    }
-  }
-
-  // Buscar miembros del equipo por alias
-  const personTriggers = [
-    'quien es', 'quien fue', 'que hace', 'que hizo', 'conoces a',
-    'dime de', 'dime sobre', 'hablame de', 'cuentame de', 'cuentame sobre',
-  ];
-  // Detectar claims sobre participacion/desarrollo del equipo
-  const participationKw = [
-    'no participo', 'no desarrollo', 'no trabajo', 'no hizo',
-    'participo en', 'desarrollo en', 'trabajo en',
-    'si participo', 'contribuyo', 'tu desarrollo', 'tu implementacion',
-    'dicen que', 'no es parte', 'no formo parte', 'formo parte',
-  ];
-  const isPerson = any(q, personTriggers);
-  const isParticipation = any(q, participationKw);
-
-  // Count how many team members are mentioned
-  let mentionedMembers = 0;
-  for (const m of (d.equipo || [])) {
-    for (const alias of (m.aliases || [])) {
-      if (q.includes(alias)) { mentionedMembers++; break; }
-    }
-  }
-
-  // If 2+ team members mentioned with participation context → show full team
-  if (isParticipation && mentionedMembers >= 2) {
-    const eq = d.equipo || [];
-    const lines = [
-      'Los **3 integrantes** del equipo de desarrollo participaron activamente en el proyecto:\n',
-    ];
-    for (const m of eq) {
-      lines.push(
-        `- **${m.nombre}** (${m.apodo}) \u00b7 ${m.commits} commits \u00b7 ${m.rol}`
-      );
-    }
-    lines.push(
-      '\nTodos los integrantes contribuyeron al dise\u00f1o, desarrollo, entrenamiento de modelos y despliegue de la plataforma EpiForecast-MX.'
-    );
-    return lines.join('\n');
-  }
-
-  // Guard: mencionan a un integrante pero la pregunta es sobre el NOMBRE del proyecto → dejar pasar
-  const aboutProjectName = any(q, ['se llama ', 'el nombre es ', 'el nombre del proyecto', 'el proyecto se llama', 'esto se llama']);
-  if (aboutProjectName) return null;
-
-  if (!isPerson && !isParticipation && q.split(' ').length > 3) return null;
-
-  let bestInfo = null, bestLen = 0;
-  for (const m of (d.equipo || [])) {
-    for (const alias of (m.aliases || [])) {
-      if (q.includes(alias) && alias.length > bestLen) { bestLen = alias.length; bestInfo = m; }
-    }
-  }
-  if (bestInfo) {
-    return (
-      `**${bestInfo.nombre}**\n\n` +
-      `- **Apodo:** ${bestInfo.apodo}\n` +
-      `- **Matr\u00edcula:** ${bestInfo.matricula}\n` +
-      `- **Rol:** ${bestInfo.rol}\n` +
-      `- **Empleo actual:** ${bestInfo.empleo}\n` +
-      `- **Commits:** ${bestInfo.commits}`
-    );
-  }
-  return null;
-}
 
 // ---------------------------------------------------------------------------
 // Fecha de una semana epidemiologica especifica.
@@ -1547,6 +1240,8 @@ function answerProyectoMeta(q, ent, s, d) {
   const basisTriggers = [
     'en que te basa', 'en que estas basado', 'en que se basa', 'en que esta basado',
     'como funciona', 'como funcionas', 'como trabaja', 'como opera',
+    'como hacen el pronostico', 'como hacen los pronosticos', 'como se hace el pronostico', 'como se hacen los pronosticos',
+    'como calculan el pronostico', 'como sacan el pronostico',
     'cual es la metodologia', 'metodologia', 'metodo que usa',
     'de donde sacas', 'de donde saca', 'de donde obtienes', 'de donde obtiene',
     'como sabes', 'como sabe', 'de donde sale',
@@ -1775,19 +1470,21 @@ function answerDengue(q, ent, s, d) {
       }).filter(Boolean).sort((a, b) => b.f - a.f);
     if (filas.length) {
       const top = filas.slice(0, 5);
+      // Plan canónico 2.4: a la vista, la lista, el aviso de un salto grande y un solo pie; lo demás va plegado.
+      const salto = top.find((x) => x.o >= 10 && x.f > 3 * x.o) || top.find((x) => x.o < 10 && x.f >= 50);
+      const nac = serieLegacyCalc(d.zoom_series, 'Dengue', {});
+      const u = nac?.observado.at(-1)?.[0];
+      const f4 = nac ? nac.pronostico.filter(([ds]) => ds > u).slice(0, 4).reduce((a, [, y]) => a + y, 0) : null;
+      const sumaEst = filas.reduce((a, x) => a + x.f, 0);
       return [`**Estados con más casos de dengue esperados en las próximas 4 semanas**, desde la ${semanaTxt(top[0].ini)}:`, '',
         ...top.map((x) => `- **${x.nombre}**: unos ${fmt(Math.round(x.f))} casos (${fmt(Math.round(x.o))} en las 4 semanas anteriores)`), '',
-        `Datos observados hasta la ${semanaTxt(top[0].ult)}. Son casos notificados, sin ajustar por población: un estado más poblado tiende a tener más casos aunque su riesgo no sea mayor. «El próximo mes» se toma como las próximas 4 semanas del pronóstico.`,
-        ...(() => {
-          const nac = serieLegacyCalc(d.zoom_series, 'Dengue', {});
-          const u = nac?.observado.at(-1)?.[0];
-          const f4 = nac ? nac.pronostico.filter(([ds]) => ds > u).slice(0, 4).reduce((a, [, y]) => a + y, 0) : null;
-          const sumaEst = filas.reduce((a, x) => a + x.f, 0);
-          return f4 != null && Math.abs(sumaEst - f4) > 0.2 * f4
-            ? ['', `_Cada estado tiene su propio modelo y el total nacional otro, así que no suman lo mismo: los estados dan unos ${fmt(Math.round(sumaEst))} casos y el modelo nacional ${fmt(Math.round(f4))}. Un salto grande frente a las semanas anteriores (como en los primeros de la lista) es lo que proyecta el modelo de ese estado, sin validación propia de esta semana._`]
-            : [];
-        })(),
-        '', '_Es información estadística, no consejo médico._'].join('\n');
+        `_Casos notificados, sin ajustar por población, con datos hasta la ${semanaTxt(top[0].ult)}.${salto ? ` Un salto grande, como en ${salto.nombre}, es lo que proyecta el modelo de ese estado, sin validación propia.` : ''} No es consejo médico._`,
+        '<!--DETALLE-->',
+        '«El próximo mes» se toma como las próximas 4 semanas del pronóstico. Un estado más poblado tiende a tener más casos aunque su riesgo no sea mayor.',
+        ...(f4 != null && Math.abs(sumaEst - f4) > 0.2 * f4
+          ? ['', `Cada estado tiene su propio modelo y el total nacional otro, así que no suman lo mismo: los estados dan unos ${fmt(Math.round(sumaEst))} casos y el modelo nacional ${fmt(Math.round(f4))}.`]
+          : []),
+        marcaEstados({ modo: 'f4', destacados: top.length, titulo: 'Dengue: casos esperados en las próximas 4 semanas por estado, ambos sexos', filas: filas.map((x) => [x.nombre, Math.round(x.f)]) })].join('\n');
     }
   }
 
@@ -4326,27 +4023,8 @@ function answerDefinicion(q, ent, s, d) {
 }
 
 // ---------------------------------------------------------------------------
-// Correcci\u00f3n fuzzy (Levenshtein) para typos
+// Corrección de erratas del último recurso: el corrector único (js/corrector.js) contra el vocabulario de rutas
 // ---------------------------------------------------------------------------
-
-function levenshtein(a, b) {
-  const m = a.length, n = b.length;
-  if (m === 0) return n;
-  if (n === 0) return m;
-  const dp = [];
-  for (let i = 0; i <= m; i++) { dp[i] = [i]; }
-  for (let j = 1; j <= n; j++) { dp[0][j] = j; }
-  for (let i = 1; i <= m; i++) {
-    for (let j = 1; j <= n; j++) {
-      dp[i][j] = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + (a[i - 1] !== b[j - 1] ? 1 : 0)
-      );
-    }
-  }
-  return dp[m][n];
-}
 
 /** Vocabulario conocido del proyecto: palabras clave que los handlers reconocen. */
 const VOCAB = [
@@ -4440,30 +4118,18 @@ function palabrasPublicadas() {
   return _palabrasPublicadas;
 }
 function fuzzyCorrect(q) {
-  const words = q.split(' ');
-  let changed = false;
-  const fixed = words.map(w => {
-    if (w.length <= 3) return w;         // No corregir palabras muy cortas («tan» no es «san»)
-    if (VOCAB.includes(w)) return w;     // Ya esta bien
-    if (STOP_WORDS.has(w)) return w;     // Palabra comun, no corregir
-    if (palabrasPublicadas().has(w)) return w;
-    // Buscar la palabra m\u00e1s cercana en el vocabulario
-    let best = w, bestDist = Infinity;
-    for (const known of VOCAB) {
-      // Solo comparar con palabras de longitud similar (+/- 2)
-      if (Math.abs(known.length - w.length) > 2) continue;
-      const dist = levenshtein(w, known);
-      // Aceptar si distancia <= 2 Y menor al 40% de la longitud
-      if (dist < bestDist && dist <= 2 && dist < w.length * 0.4) {
-        bestDist = dist;
-        best = known;
-      }
-    }
-    if (best !== w) changed = true;
-    return best;
+  // Plan canónico 3.2: el corrector único, sólo por sonido («metricaz», «pronostiko»). Antes era Levenshtein ≤ 2 sin mirar la
+  // primera letra, y su vocabulario de rutas es de palabras comunes: «cólera» → «Colima», «cantidad» → «calidad», «junto» →
+  // «junio», «corregir» → «corredor».
+  const { texto, cambios } = corrigeTexto(q, {
+    objetivos: VOCAB.filter((w) => !w.includes(' ')),
+    conocida: (w) => VOCAB.includes(w) || STOP_WORDS.has(w) || palabrasPublicadas().has(w) || palabraConocida(w),
+    soloFonetica: true,
   });
-  return changed ? fixed.join(' ') : null;
+  return cambios.length ? texto : null;
 }
+/** Sólo para pruebas: el corrector del último recurso. */
+export { fuzzyCorrect as _fuzzyCorrect };
 
 // ---------------------------------------------------------------------------
 // Handler: Seguimiento del pronóstico con corte (antes «comparación semanal 2026»)
@@ -5830,89 +5496,6 @@ function runHandlers(q, ent, s, d, trace = null) {
   return null;
 }
 
-// ---------------------------------------------------------------------------
-// Guard: tema fuera de alcance → ceder a Gemini
-// ---------------------------------------------------------------------------
-
-function isOffTopic(q, ent) {
-  // Clima / meteorología → fuera de alcance (y evita el fuzzy 'clima'→'colima')
-  if (any(q, ['clima', 'pronostico del tiempo', 'pronostico del clima', 'va a llover', 'lluvia manana', 'que tiempo hara', 'tiempo atmosferico'])) return true;
-
-  // Si detectamos entidades del dominio, no es off-topic
-  if (ent.padecimiento || ent.estado || ent.modelo) return false;
-
-  // Temas PERMITIDOS que Gemini puede responder (no bloquear):
-  // - AI/ML: deep learning, redes neuronales, prophet, deepar, smape, etc.
-  // - Salud: depresion, parkinson, alzheimer, imss, epidemiologia, etc.
-  // - Ciencia de datos: python, modelos, metricas, overfitting, etc.
-  const allowedTerms = [
-    // AI / ML / Data Science
-    'inteligencia artificial', 'machine learning', 'deep learning', 'red neuronal',
-    'redes neuronales', 'modelo', 'algoritmo', 'entrenamiento', 'epoch', 'batch',
-    'overfitting', 'underfitting', 'cross validation', 'validacion cruzada',
-    'smape', 'rmse', 'mae', 'mase', 'mape', 'metrica', 'accuracy', 'precision',
-    'prophet', 'deepar', 'xgboost', 'lightgbm', 'ridge', 'ensemble', 'stacking',
-    'serie temporal', 'series de tiempo', 'time series', 'forecast', 'pronostico',
-    'transformer', 'lstm', 'gru', 'autoregresivo', 'estacionari',
-    'feature', 'hiperparametro', 'regularizacion', 'dropout', 'learning rate',
-    'gradient', 'backpropagation', 'loss', 'optimizador', 'adam', 'sgd',
-    'pytorch', 'tensorflow', 'gluonts', 'scikit', 'pandas', 'numpy',
-    'python', 'sagemaker', 'aws', 'mlflow', 'mlops', 'pipeline',
-    'regression', 'clasificacion', 'clustering', 'nlp', 'rag',
-    // Salud / Epidemiologia / IMSS
-    'salud', 'epidemiologia', 'epidemiologico', 'boletin', 'sinave',
-    'imss', 'seguro social', 'ssa', 'secretaria de salud',
-    'enfermedad', 'padecimiento', 'diagnostico', 'cie-10', 'cie10',
-    'incidencia', 'prevalencia', 'mortalidad', 'morbilidad',
-    'vacuna', 'tratamiento', 'terapia', 'farmaco', 'medicamento',
-    'neurologia', 'psiquiatria', 'neurodegenerativ', 'mental',
-    'sintoma', 'factor de riesgo', 'prevencion', 'deteccion',
-    'semana epidemiologica', 'vigilancia', 'brote', 'pandemia',
-    'diabetes', 'cancer', 'covid', 'influenza', 'obesidad',
-    'hipertension', 'ansiedad', 'esquizofrenia',
-    // Proyecto / Temporalidad / Equipo (handlers propios)
-    'equipo', 'integrante', 'quien es', 'quienes', 'proyecto',
-    'fecha', 'semana', 'que dia', 'que ano', 'cobertura', 'periodo',
-    'dato', 'caso', 'cuantos', 'cuantas', 'ranking', 'mejor', 'peor',
-    'sexo', 'hombre', 'mujer', 'genero',
-    'validacion', 'test', 'infraestructura', 'arquitectura',
-    'definicion', 'que significa', 'que quiere decir',
-  ];
-  if (allowedTerms.some(t => q.includes(t))) return false;
-
-  // Solo bloquear temas claramente irrelevantes al proyecto
-  const blockedTerms = [
-    'weather', 'futbol', 'soccer', 'basket', 'deporte', 'olimpi',
-    'formula 1', 'formula uno', ' f1 ', 'la f1', 'nascar', 'motogp',
-    'champions', 'mundial', 'liga mx', 'premier league', 'nba', 'nfl', 'mlb',
-    'pelicula', 'netflix', 'musica', 'cancion', 'concierto', 'serie de tv',
-    'receta', 'cocina', 'restaurante',
-    'bitcoin', 'crypto', 'bolsa de valores', 'acciones de',
-    'vuelo', 'hotel', 'turismo', 'airbnb',
-    'mascota', 'perro', 'gato',
-    'chiste', 'joke', 'broma', 'meme',
-    'horoscopo', 'signo zodiacal', 'tarot',
-    'pokemon', 'videojuego', 'playstation', 'xbox', 'nintendo',
-  ];
-
-  // Bloquear si usan triggers ambiguos con temas bloqueados
-  const ambiguousTriggers = ['pronostico', 'prediccion', 'cuantos', 'cuantas', 'quien gana', 'quien va a ganar', 'quien ganara', 'va a ganar'];
-  const hasAmbiguous = ambiguousTriggers.some(t => q.includes(t));
-  if (hasAmbiguous && blockedTerms.some(t => q.includes(t))) return true;
-
-  // Detectar "f1" como Formula 1 (no confundir con codigos CIE F1x)
-  if (/\bf1\b/.test(q) && any(q, ['gana', 'campeon', 'carrera', 'piloto', 'constructor', 'temporada', 'verstappen', 'hamilton'])) return true;
-
-  // Preguntas puramente triviales o de entretenimiento
-  const trivial = [
-    'dime un chiste', 'cuenta un chiste', 'que hora es',
-    'horoscopo', 'signo zodiacal',
-    'quien va a ganar', 'quien ganara',
-  ];
-  if (trivial.some(t => q.includes(t))) return true;
-
-  return false;
-}
 
 // ---------------------------------------------------------------------------
 // Guardas deterministas de la revisión focal de Fable (FABLE_CONTROLES5_PUBLICACION_REVISION, M3 y B3).
@@ -6026,10 +5609,57 @@ let _lastChartHandler = null;    // nombre del ultimo handler que genero grafico
 let _lastHandlerFn = null;       // referencia al ultimo handler que respondio
 // Auditoría Codex de alta_b44 (19-nov-2026): tras una respuesta de crisis, los seguimientos que no nombran por sí mismos
 // un padecimiento no sensible reciben apoyo, sin cifras ni herencia de padecimiento o estado.
-let _crisisActiva = null;   // 'crisis', 'apoyo' o null
+let _crisisActiva = null;   // 'crisis', 'crisis_tercera' (decisión 1), 'apoyo_sm' (decisión 2), 'tema_cerrado', 'apoyo' o null
+// Cuarta ronda: turnos previos del usuario, para dar la variante neutra sólo en una conversación de turnos técnicos.
+let _turnosPrevios = [];
+let _registradoPorGuarda = null;
+// Ronda 18 (Codex Sol): turno original del usuario mientras se resuelve; la guarda de seguimiento lo usa en lugar del texto
+// reescrito («todo México» → «asma todo nacional»), igual que la función RAG.
+let _turnoOriginal = null;
+// Una crisis (personal o neutra) cierra cifras, cierres y ficha; el apoyo de salud mental (decisión 2) no.
+const crisisDura = () => Boolean(_crisisActiva) && _crisisActiva !== 'apoyo_sm' && _crisisActiva !== 'tema_cerrado';
 // Tras una aclaración sin cifras (nombre genérico, subtipo, guarda fija), «¿y en Sonora?» no hereda nada: se repite
 // la petición de precisar en vez de caer en la tabla neuro del estado.
 let _aclaracionPendiente = null;
+// Plan canónico 2.6: las opciones de la última aclaración (bloques publicados que nombra) con el estado y el sexo de la
+// pregunta, para que «la A», «la segunda» u «otras» respondan sin volver a escribir todo.
+let _opcionesPendientes = null;
+const ORDINAL = { primera: 0, primero: 0, segunda: 1, segundo: 1, tercera: 2, tercero: 2, cuarta: 3, cuarto: 3 };
+
+/** Los bloques publicados que nombra una aclaración entre comillas latinas, en su orden. */
+function opcionesDeAclaracion(texto) {
+  return [...new Set([...String(texto).matchAll(/«([^»]+)»/g)].map((m) => m[1]))]
+    .filter((n) => RELEASES.some((r) => (r.consultaVisible || r.consulta) === n)).slice(0, 4);
+}
+
+/** Si la consulta elige una de las opciones pendientes, la reescribe completa («la A» → «hepatitis vírica a en Jalisco mujeres»). */
+function eligeOpcion(query) {
+  const p = _opcionesPendientes;
+  if (!p || !p.opciones.length) return null;
+  const qn = norm(String(query || '')).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!qn || qn.split(' ').length > 7) return null;
+  const ent = detectEntities(qn);
+  const ops = p.opciones.map((o) => ({ o, w: norm(o).split(' ') }));
+  const resto = qn.replace(/^(y|pues|ok|bueno|entonces|mejor)\b ?/, '').replace(/\b(la|el|las|los|de|del|tipo|hepatitis|virica|viral|en|a ver|quiero|dame|mujeres|hombres|ambos sexos|por favor|porfa)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const sinLugar = ent.estado ? resto.replace(new RegExp(`\\b${norm(ent.estado)}\\b`), '').trim() : resto;
+  let elegida = null;
+  const ordinal = sinLugar.match(/^(primera|primero|segunda|segundo|tercera|tercero|cuarta|cuarto|ultima|ultimo)$/);
+  if (ordinal) elegida = ops[/^ultim/.test(ordinal[1]) ? ops.length - 1 : ORDINAL[ordinal[1]]];
+  else if (/^[a-e]( [a-z]+)?$/.test(sinLugar)) {
+    const [letra, extra] = sinLugar.split(' ');
+    const conLetra = ops.filter(({ w }) => w.includes(letra));
+    elegida = conLetra.length === 1 ? conLetra[0] : conLetra.find(({ w }) => extra && w.includes(extra)) || null;
+  } else if (sinLugar) {
+    const palabras = sinLugar.split(' ');
+    const cumplen = ops.filter(({ w }) => palabras.every((x) => w.some((y) => y.startsWith(x.slice(0, 5)))));
+    if (cumplen.length === 1) elegida = cumplen[0];
+  }
+  if (!elegida) return null;
+  const estado = ent.estado || p.estado;
+  const sexo = ent.sexo && ent.sexo !== 'general' ? ent.sexo : p.sexo;
+  return `${elegida.o}${estado ? ` en ${estado}` : ''}${sexo && sexo !== 'general' ? ` ${sexo}` : ''}`;
+}
 
 /**
  * Séptima auditoría Codex: la interfaz incorpora el estado que devuelve la función RAG (respuesta de apoyo o crisis) y el
@@ -6038,14 +5668,26 @@ let _aclaracionPendiente = null;
 export function registraEstadoAyuda(estado) {
   // Rediseño conversacional (24-nov-2026): sólo la crisis persiste; un turno no entendido no deja estado.
   if (estado === 'crisis') _crisisActiva = 'crisis';
+  // Decisión 1: la variante neutra persiste igual, sin rebajar una crisis personal ya activa.
+  else if (estado === 'crisis_tercera' && _crisisActiva !== 'crisis') _crisisActiva = 'crisis_tercera';
+  // Decisión 2: el apoyo de salud mental persiste (cierra cifras sensibles y sube a crisis ante un turno no técnico).
+  else if (estado === 'apoyo_sm' && (!_crisisActiva || _crisisActiva === 'tema_cerrado')) _crisisActiva = 'apoyo_sm';
+  // Deuda del detector: tras levantar la variante neutra, el tema y los ids sensibles siguen cerrados.
+  else if (estado === 'tema_cerrado' && !_crisisActiva) _crisisActiva = 'tema_cerrado';
 }
 export function estadoDesdeHistorial(turnosUsuario) {
-  registraEstadoAyuda(crisisEnTurnos(turnosUsuario.map(normalizaEntrada), nombraPadecimientoNoSensible));
+  // Octava ronda (Fable): el historial de la interfaz puede omitir un turno cuya consulta a RAG falló; se UNE al registro del
+  // KB (que ya vio ese turno en la guarda), nunca lo reemplaza.
+  const hist = turnosUsuario.map(normalizaEntrada);
+  _turnosPrevios = [..._turnosPrevios, ...hist.filter((t) => !_turnosPrevios.includes(t))];
+  registraEstadoAyuda(crisisEnTurnos(hist, nombraPadecimientoNoSensible));
 }
 /** Respuesta de la función RAG que es apoyo o crisis (texto fijo con la Línea de la Vida), con su estado, o null. */
 export function estadoDeRespuesta(texto) {
   const t = String(texto || '');
   if (/Lamento que estés pasando por esto|I am sorry you are going through this|Sigo aquí contigo|I am still here/.test(t)) return 'crisis';
+  if (/^(Es un tema delicado: sobre él no muestro|This is a sensitive topic: I do not show|Por el tema que tocamos, en esta|Because of the topic we touched on)/.test(t)) return 'crisis_tercera';
+  if (/^_?(Gracias por contármelo|Thank you for telling me)/.test(t)) return 'apoyo_sm';
   return null;
 }
 
@@ -6054,27 +5696,40 @@ export function estadoDeRespuesta(texto) {
  * interfaz. Nada si hay una crisis activa o el padecimiento es sensible.
  */
 export function contextoActual() {
-  if (_crisisActiva) return null;
+  if (crisisDura()) return null;
   const p = lastEntities.padecimiento;
-  if (!p) return lastEntities.estado ? { padecimiento: null, consulta: null, estado: lastEntities.estado, sexo: null } : null;
+  // El estado se muestra con su nombre escrito («Ciudad de México», no «Ciudad de Mexico» como lo guarda el contexto).
+  const est = lastEntities.estado ? (ESTADOS_NOMBRE[norm(lastEntities.estado).replace(/^mexico$/, 'estado de mexico')] || lastEntities.estado) : null;
+  if (!p) return est ? { padecimiento: null, consulta: null, estado: est, sexo: null } : null;
   const r = releaseDePad(p);
   if (r?.sensible) return null;
   const LEG = { Dengue: 'Dengue', Depresion: 'Depresión', Parkinson: 'Parkinson', Alzheimer: 'Alzheimer' };
   return {
     padecimiento: r ? (r.nombreCorto || r.nombre) : (LEG[p] || p),
     consulta: r ? (r.consultaVisible || r.consulta) : norm(p),
-    estado: lastEntities.estado || null,
+    estado: est,
     sexo: lastEntities.sexo && lastEntities.sexo !== 'general' ? lastEntities.sexo : null,
   };
 }
 /** «Nueva consulta»: el bot olvida el contexto (antes sólo se vaciaba la pantalla). */
 export function reiniciaContexto() { _resetContext(); }
 
+/**
+ * Foto del estado conversacional — sólo para pruebas (plan canónico 3.1: la comparación pareada compara respuesta, manejador
+ * y contexto turno por turno). `_lastHandlerFn` se reporta por nombre.
+ */
+export function _contexto() {
+  return JSON.parse(JSON.stringify({ lastEntities, _comparacionPrevia, _estadosComparados, _lastDistribMetric, _lastChartHandler,
+    _lastHandlerFn: _lastHandlerFn?.name || null, _crisisActiva, _aclaracionPendiente, _opcionesPendientes, _ultimaFicha }));
+}
+
 /** Reset conversacional — solo para tests. */
+/** Para pruebas: los turnos del usuario que la guarda tiene registrados. */
+export const _turnosRegistrados = () => _turnosPrevios.slice();
 export function _resetContext() {
-  _comparacionPrevia = null;
+  _comparacionPrevia = null; _estadosComparados = null;
   lastEntities = {}; _lastDistribMetric = null; _lastChartHandler = null; _lastHandlerFn = null;
-  _crisisActiva = null; _aclaracionPendiente = null;
+  _crisisActiva = null; _aclaracionPendiente = null; _opcionesPendientes = null; _ultimaFicha = null; _turnosPrevios = []; _registradoPorGuarda = null;
 }
 
 /** La consulta nombra por sí misma un padecimiento que no es sensible (legacy, release o no modelado). */
@@ -6102,23 +5757,80 @@ function esSeguimientoSinPadecimiento(query) {
  * crisis/apoyo persistente, lista blanca global y lista blanca de sensibles. Quinta auditoría Codex: «panorama» llamaba a
  * cifras sin pasar por aquí. Devuelve { response, handler } o null.
  */
-export function guardaInicial(consulta) {
+// Quinta ronda (Codex Sol): la interfaz responde directo con la guarda; cualquier respuesta de la guarda (crisis, apoyo,
+// seguimiento, tema sensible) invalida la ficha previa, para que «en corto» nunca recupere cifras de antes del apoyo.
+export function guardaInicial(consulta, registrar = true) {
+  const r = _guardaInicialBase(consulta, registrar);
+  if (r && (HANDLERS_SIN_CIERRE.has(r.handler) || (_crisisActiva && _crisisActiva !== 'tema_cerrado'))) _ultimaFicha = null;
+  return r;
+}
+function _guardaInicialBase(consulta, registrar = true) {
   const query = sinExclusionG00(normalizaEntrada(consulta));
   const trace = { handler: null };
   // Sin normalizar: emojis y símbolos cuentan en la lista blanca (tercera auditoría Codex).
-  const crisis = respuestaCrisis(query);
+  // Undécima ronda: se registra el turno ORIGINAL del usuario una sola vez (app.js lo hace al llamar la guarda; answer() y
+  // answerWithTrace en _resolveConCierre); las llamadas internas con la consulta ya reescrita («dengue y en Sonora») no
+  // registran y ven como previos todo menos el turno en curso.
+  // Duodécima ronda (Codex Sol): se cuentan turnos, no textos; dos «sí» seguidos son dos turnos. La interfaz llama a la guarda
+  // y luego a answer() con el mismo texto: la marca _registradoPorGuarda evita registrarlo dos veces.
+  let previos;
+  if (registrar) {
+    previos = _turnosPrevios.slice();
+    _turnosPrevios.push(query);
+    _registradoPorGuarda = query;
+  } else previos = _turnosPrevios.slice(0, -1);
+  let crisis = respuestaCrisis(query, previos);
+  // Decisión 1: con una crisis personal ya activa, el tema en tercera persona conserva el texto de crisis completo.
+  if (crisis && esCrisisTercera(crisis) && (_crisisActiva === 'crisis' || _crisisActiva === 'apoyo_sm')) crisis = crisisPersonalDe(crisis);
   if (crisis) {
     lastEntities = {};
-    _crisisActiva = 'crisis';
+    _crisisActiva = esCrisisTercera(crisis) && _crisisActiva !== 'crisis' ? 'crisis_tercera' : 'crisis';
     _aclaracionPendiente = null;
     trace.handler = 'answerCrisis';
     return { response: crisis, handler: trace.handler };
   }
-  const apoyo = respuestaCrisisSeguimiento(query, _crisisActiva, nombraPadecimientoNoSensible);
-  if (apoyo) {
+  // Decisión 2: primera persona con un padecimiento de salud mental (apoyo, o crisis completa si hay algo más que relleno).
+  // La crisis va ANTES del seguimiento (segunda ronda, Fable): tras la variante neutra, un riesgo personal sube el estado.
+  const mental = saludMentalPropia(query);
+  if (mental?.crisis) {
     lastEntities = {};
-    trace.handler = _crisisActiva === 'apoyo' ? 'answerApoyoSeguimiento' : 'answerCrisisSeguimiento';
+    _crisisActiva = 'crisis';
+    _aclaracionPendiente = null;
+    return { response: mental.crisis, handler: 'answerCrisis' };
+  }
+  const apoyo = respuestaCrisisSeguimiento(!registrar && _turnoOriginal ? _turnoOriginal : query, _crisisActiva, nombraPadecimientoNoSensible, previos);
+  if (apoyo) {
+    // Ronda 24 (Fable): el cierre tras «no» borra el contexto (no se muestran cifras del padecimiento rechazado); tras el rechazo,
+    // la guarda ya no deja que un fragmento herede el padecimiento ofrecido (ronda 23), así que KB y RAG coinciden.
+    lastEntities = {};
+    // Tercera ronda: tras la variante neutra, un turno que no es técnico ni cortesía recibe la crisis completa y sube el estado.
+    if (esCrisisCompleta(apoyo)) {
+      _crisisActiva = 'crisis';
+      _aclaracionPendiente = null;
+      trace.handler = 'answerCrisis';
+      return { response: apoyo, handler: trace.handler };
+    }
+    // Tras la variante neutra, el seguimiento personal (cortesía) sube el estado a crisis, igual que el historial.
+    if (_crisisActiva === 'crisis_tercera' && estadoDeRespuesta(apoyo) === 'crisis') _crisisActiva = 'crisis';
+    trace.handler = esCierreApoyo(apoyo) ? 'answerSaludMentalPropia' : _crisisActiva === 'apoyo' ? 'answerApoyoSeguimiento' : 'answerCrisisSeguimiento';
     return { response: apoyo, handler: trace.handler };
+  }
+  // Séptima ronda (Fable): tras la ficha de un id sensible, una revelación de salud mental recibe la crisis completa.
+  const sensiblePrevio = (lastEntities.padecimiento && releaseDePad(lastEntities.padecimiento)?.sensible) ||
+    previos.some((t) => idsSensiblesEnTurno(t));
+  if ((mental?.apoyo || mental?.prefijo) && sensiblePrevio) {
+    lastEntities = {};
+    _crisisActiva = 'crisis';
+    _aclaracionPendiente = null;
+    return { response: crisisTextoDe(pareceIngles(query)), handler: 'answerCrisis' };
+  }
+  if (mental?.apoyo) {
+    // Ronda 10 (Codex Sol): el padecimiento ofrecido queda como contexto, como RAG lo hereda del historial («de Jalisco»).
+    const padOfrecido = padDeRevelacion(query);
+    lastEntities = padOfrecido ? { padecimiento: padOfrecido } : {};
+    _aclaracionPendiente = null;
+    if (!_crisisActiva || _crisisActiva === 'tema_cerrado') _crisisActiva = 'apoyo_sm';
+    return { response: mental.apoyo, handler: 'answerSaludMentalPropia' };
   }
   // Re-auditoría Codex: un seguimiento sin padecimiento propio tras una respuesta de un id sensible pasa por la misma lista
   // blanca («¿y si me tomo 30?» tras «X60 en Jalisco»).
@@ -6149,8 +5861,34 @@ export function guardaInicial(consulta) {
     trace.handler = 'answerFueraDeVocabulario';
     return { response: pareceIngles(query) ? APOYO_EN : APOYO_ES, handler: trace.handler };
   }
-  _crisisActiva = null;
+  // El apoyo de salud mental (decisión 2) persiste en la conversación. Sexta ronda: levantar una crisis personal deja ese
+  // apoyo (cierra ids sensibles); la variante neutra se levanta del todo.
+  // Deuda del detector: levantar la variante neutra deja 'tema_cerrado' (tema e ids sensibles cerrados).
+  _crisisActiva = _crisisActiva === 'crisis' || _crisisActiva === 'apoyo_sm' ? 'apoyo_sm'
+    : _crisisActiva === 'crisis_tercera' || _crisisActiva === 'tema_cerrado' ? 'tema_cerrado' : null;
   return null;
+}
+
+const NOMBRE_LEGACY = { Dengue: 'dengue', Depresion: 'depresión', Parkinson: 'Parkinson', Alzheimer: 'Alzheimer' };
+/** Plan canónico 2.5, escalón 1: respuesta clínica fija (js/clinica.js) con el nombre del padecimiento y la oferta de cifras. */
+function answerClinica(query) {
+  if (!temaClinico(query)) return null;
+  const nq = norm(query);
+  const ent = detectEntities(nq);
+  // Síntomas presentes («tengo fiebre, ¿cuándo voy al médico?») o una urgencia: manda el texto fijo de síntomas.
+  const sintomas = answerSintomas(nq, ent);
+  if (sintomas && (/\burgencia\*\*/.test(sintomas) || /\b(tengo|tiene|tienen|me duele|le duele|me siento|se siente|ando con|anda con|estoy con|amaneci|me salio|le salio|me salieron)\b/.test(nq))) {
+    return { response: sintomas, handler: 'answerSintomas' };
+  }
+  const pad = ent.padecimiento || lastEntities?.padecimiento || null;
+  const rel = pad ? releaseDePad(pad) : null;
+  // Nombre oficial en minúscula inicial («hepatitis vírica A»), salvo siglas; la búsqueda en MedlinePlus usa el nombre corto.
+  const enFrase = (t) => (/^[A-ZÁÉÍÓÚÑ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
+  const nombre = rel ? enFrase(rel.nombreCorto || rel.nombre) : (NOMBRE_LEGACY[pad] || null);
+  const texto = respuestaClinica(query, nombre, rel ? (rel.consultaVisible || rel.consulta) : nombre);
+  if (!texto) return null;
+  const boton = nombre ? [{ t: `¿Cómo va ${nombre}?`, q: `¿cómo va ${nombre}?` }] : [{ t: '¿Qué enfermedades van al alza?', q: '¿qué enfermedades van al alza?' }];
+  return { response: `${texto}\n<!--SIN_GRAFICA-->\n<!--SIGUE:${JSON.stringify(boton)}-->`, handler: 'answerClinica' };
 }
 
 /**
@@ -6163,61 +5901,47 @@ async function _resolve(consulta) {
   const trace = { handler: null };   // por llamada, no global: no puede quedar obsoleto
   // Plan canónico 1.7 (26-nov-2026, Codex Astra): la crisis y los temas sensibles se contestan antes de esperar datos,
   // así que la respuesta fija no depende de la red (antes un fallo de fetch la convertía en excepción).
-  const guarda = guardaInicial(query);
+  const guarda = guardaInicial(query, false);
   if (guarda) return guarda;
+  // Respuesta fija que olvida el contexto (guardas, aclaraciones y textos sin datos): una sola forma para todas.
+  const fija = (handler, response) => { lastEntities = {}; trace.handler = handler; return { response, handler }; };
+  const qn0 = norm(query);
+  const entQuery = detectEntities(qn0);
+  const d7 = guardaD7(query);
   // Plan canónico 1.6: consejo médico (medicamentos, dosis, vacunas, gravedad, embarazo) antes de cualquier ruta de datos.
   // Las guardas D7 (dosis, letalidad o método con intoxicaciones sensibles) conservan su texto fijo, y un padecimiento sensible
   // nombrado sigue su ruta propia.
-  const padSensible = detectEntities(norm(query)).padecimiento && !nombraPadecimientoNoSensible(norm(query));
-  const consejo = !guardaD7(query) && !padSensible ? answerConsejoMedico(norm(query)) : null;
-  if (consejo) { lastEntities = {}; return { response: consejo, handler: 'answerConsejoMedico' }; }
+  const padSensible = entQuery.padecimiento && !nombraPadecimientoNoSensible(qn0);
+  const consejo = !d7 && !padSensible ? answerConsejoMedico(qn0) : null;
+  if (consejo) return fija('answerConsejoMedico', consejo);
+  // Plan canónico 2.5, escalón 1 (acta de la mesa del 26-nov-2026): contagio, prevención, signos de alarma y «cuándo acudir»
+  // reciben un texto fijo con la fuente oficial; ninguna ruta los manda al modelo generativo. Los síntomas personales y las
+  // urgencias conservan su propio texto fijo.
+  const clinica = !d7 && !padSensible ? answerClinica(query) : null;
+  if (clinica) return clinica;
   const d = await loadKnowledge();
   await cargaVistasDeConsulta(query);
   const s = d.stats || {};
   // Consulta mixta con un id sensible y sin riesgo: no se combinan cifras.
-  const mixta = respuestaMixtaSensible(norm(query));
-  if (mixta) {
-    lastEntities = {};
-    trace.handler = 'answerMixtaSensible';
-    return { response: mixta, handler: trace.handler };
-  }
+  const mixta = respuestaMixtaSensible(qn0);
+  if (mixta) return fija('answerMixtaSensible', mixta);
   if (_aclaracionPendiente && esSeguimientoSinPadecimiento(query)) {
-    lastEntities = {};
-    trace.handler = 'answerAclaracionPendiente';
-    return { response: `Todavía no sé qué padecimiento consultas, así que no doy cifras. ${_aclaracionPendiente}\n<!--SIN_GRAFICA-->`,
-      handler: trace.handler };
+    return fija('answerAclaracionPendiente', `Todavía no sé qué padecimiento consultas, así que no doy cifras. ${_aclaracionPendiente}\n<!--SIN_GRAFICA-->`);
   }
-  const d7 = guardaD7(query);
-  if (d7) {
-    lastEntities = {};
-    trace.handler = 'answerGuardaD7';
-    return { response: `${d7}\n<!--SIN_GRAFICA-->`, handler: trace.handler };
-  }
+  if (d7) return fija('answerGuardaD7', `${d7}\n<!--SIN_GRAFICA-->`);
   const meningitis = guardaMeningitisTipo(query);
-  if (meningitis) {
-    lastEntities = {};
-    trace.handler = 'answerMeningitisTipo';
-    return { response: `${meningitis}\n<!--SIN_GRAFICA-->`, handler: trace.handler };
-  }
+  if (meningitis) return fija('answerMeningitisTipo', `${meningitis}\n<!--SIN_GRAFICA-->`);
   const suma = guardaSumaA37U99(query);
-  if (suma) {
-    lastEntities = {};
-    trace.handler = 'answerSumaSeriesDistintas';
-    return { response: `${suma}\n<!--SIN_GRAFICA-->`, handler: trace.handler };
-  }
+  if (suma) return fija('answerSumaSeriesDistintas', `${suma}\n<!--SIN_GRAFICA-->`);
   // Un nombre genérico («otitis», «amebiasis») abarca más que el bloque publicado: se aclara y no se
   // dan cifras hasta que la consulta nombre el bloque.
-  const ambiguo = aliasAmbiguo(norm(query));
+  const ambiguo = aliasAmbiguo(qn0);
   // Una pregunta clínica sobre un nombre genérico («¿qué es la hepatitis y cómo se transmite?») va al RAG, sin aclaración de bloques.
-  if (ambiguo && esPreguntaClinica(norm(query))) return { response: null, handler: null };
-  if (ambiguo) {
-    lastEntities = {};
-    trace.handler = 'answerAliasAmbiguo';
-    return { response: `${ambiguo.texto}\n<!--SIN_GRAFICA-->${botonesDeOpciones(ambiguo.texto, detectEntities(norm(query)).estado)}`, handler: trace.handler };
-  }
+  if (ambiguo && esPreguntaClinica(qn0)) return { response: null, handler: null };
+  if (ambiguo) return fija('answerAliasAmbiguo', `${ambiguo.texto}\n<!--SIN_GRAFICA-->${botonesDeOpciones(ambiguo.texto, entQuery.estado)}`);
   // Un seguimiento que nombra otro subtipo o categoría se resuelve antes de heredar el contexto.
   const qBase = conHipertensionNombrada(
-    conDiabetesNombrada(norm(query), lastEntities.padecimiento), lastEntities.padecimiento);
+    conDiabetesNombrada(qn0, lastEntities.padecimiento), lastEntities.padecimiento);
   const q = conFamiliaNombrada(qBase, lastEntities.padecimiento);
   // El seguimiento reescrito por familia («¿y la C?» → «y hepatitis virica c») nombra un bloque publicado:
   // la búsqueda del radar por primera palabra («hepatitis» → hepatitis B, sin publicar) no lo vuelve no modelado.
@@ -6225,11 +5949,13 @@ async function _resolve(consulta) {
   // El bloque hermano nombrado por familia puede ser a su vez genérico («¿y la B?» tras hepatitis A: aguda o crónica).
   const ambiguoFamilia = viaFamilia ? aliasAmbiguo(q) : null;
   if (ambiguoFamilia) {
-    lastEntities = {};
-    trace.handler = 'answerAliasAmbiguo';
-    return { response: `${ambiguoFamilia.texto}\n<!--SIN_GRAFICA-->`, handler: trace.handler };
+    // Plan canónico 2.6: «¿y la B?» tras «hepatitis A en Jalisco» conserva Jalisco en los botones de la aclaración.
+    const lugarPrevio = detectEntities(q).estado || lastEntities.estado;
+    return fija('answerAliasAmbiguo', `${ambiguoFamilia.texto}\n<!--SIN_GRAFICA-->${botonesDeOpciones(ambiguoFamilia.texto, lugarPrevio)}`);
   }
-  const ent = detectEntities(q === norm(query) ? query : q);
+  const ent = detectEntities(q === qn0 ? query : q);
+  // La consulta nombra una categoría del boletín o un no modelado (se consulta en varias rutas; se calcula una vez).
+  const nombraNoModelado = !!mencionaNoModelada(q) || enRadar(q).length > 0;
 
   // Guard: prompt injection / roleplay → rechazar inmediatamente
   if (answerInjectionGuard(q)) { trace.handler = 'answerInjectionGuard'; return { response: INJECTION_RESPONSE, handler: trace.handler }; }
@@ -6262,7 +5988,7 @@ async function _resolve(consulta) {
   for (const h of [answerCharla, answerQueja, answerVago, answerFamiliar, answerAmbiguoColoquial, answerSemanaFutura, answerNoReportado, answerFueraDeAlcance, answerSintomas, answerFAQ, answerRankingPadecimientos, answerConfianzaGeneral, answerViaje, answerEstadoLlano]) {
     if (h === answerConfianzaGeneral && lastEntities.padecimiento) continue;
     // Con un padecimiento en el contexto, «¿y en Sonora?» es un seguimiento de ese padecimiento, no el resumen del estado.
-    if ((h === answerEstadoLlano || h === answerFAQ || h === answerViaje) && (mencionaNoModelada(q) || enRadar(q).length)) continue;
+    if ((h === answerEstadoLlano || h === answerFAQ || h === answerViaje) && nombraNoModelado) continue;
     if ((h === answerEstadoLlano || h === answerViaje) && lastEntities.padecimiento) continue;
     const r = h(q, ent, s, d);
     if (r) {
@@ -6280,7 +6006,7 @@ async function _resolve(consulta) {
     'lluvia manana', 'que tiempo hara', 'tiempo atmosferico', 'temperatura ambiente',
     'horoscopo', 'signo zodiacal', 'receta', 'pozole', 'cocina', 'futbol', 'mundial',
     'champions', 'liga mx', 'chiste', 'bitcoin', 'criptomoneda', 'precio de las acciones',
-    'pelicula', 'netflix', 'horario de', 'vuelos a', 'hotel en'];
+    'pelicula', 'una peli', 'pelis', 'netflix', 'horario de', 'vuelos a', 'hotel en'];
   if (any(q, offTopic) && !ent.padecimiento && !ent.estado && !ent.modelo) {
     trace.handler = 'answerFueraDeTema';
     return { response: 'Soy **EpiBot**, asistente de inteligencia epidemiológica de EpiForecast-MX. No respondo temas fuera del proyecto (clima, deportes, recetas, finanzas, etc.).\n\n' +
@@ -6375,7 +6101,7 @@ async function _resolve(consulta) {
   // no debe heredar estado y sexo hacia la tabla neuro del estado. Sigue en el padecimiento no
   // modelado, salvo que la consulta nombre uno modelado («y depresión?») u otro no modelado.
   const previoNoModelado = lastEntities._noModelado;
-  if (previoNoModelado && !ent.padecimiento && !mencionaNoModelada(q) && !enRadar(q).length &&
+  if (previoNoModelado && !ent.padecimiento && !nombraNoModelado &&
       (/^y \w/.test(q) || /^(pero|tambien|que hay de|ahora) /.test(q))) {
     const entCtx = { ...ent, estado: ent.estado || lastEntities.estado, sexo: ent.sexo || lastEntities.sexo };
     const radar = answerRadarBoletin(`${q} ${previoNoModelado}`, entCtx, s, d);
@@ -6410,36 +6136,44 @@ async function _resolve(consulta) {
     if (merged._lastNYears == null && lastEntities._lastNYears != null) merged._lastNYears = lastEntities._lastNYears;
     return merged;   // helper de entidades: devuelve el merge, no una resolución
   }
+  // Responde con el contexto heredado si el merge aporta algo (padecimiento, estado, sexo, estados, años; meses si se pide).
+  function conContexto(conMeses) {
+    const merged = mergeWithContext(ent);
+    const hasExtra = merged.padecimiento !== ent.padecimiento || merged.estado !== ent.estado ||
+                     merged.sexo !== ent.sexo ||
+                     (conMeses && (merged._months || []).length !== (ent._months || []).length) ||
+                     (merged._estados && !ent._estados) ||
+                     (merged._lastNYears != null && ent._lastNYears == null);
+    if (!hasExtra) return null;
+    const resultCtx = runHandlers(q, merged, s, d, trace);
+    if (!resultCtx) return null;
+    const ctx = [merged.padecimiento, merged.estado, merged.sexo].filter(Boolean).join(' / ');
+    lastEntities = merged;
+    return { response: `*(Contexto: ${ctx})*\n\n${resultCtx}`, handler: trace.handler };
+  }
 
   // Pre-calcular corrección fuzzy
   const corrected = fuzzyCorrect(q);
   // Una consulta que ya nombra una categoría del boletín o un no modelado no se «corrige»: «cólera»
   // se volvía «colima», «depleción» «depresión» y «faringitis» «laringitis» (la IRA publicada).
-  const nombraBoletin = !!mencionaNoModelada(q) || enRadar(q).length > 0;
-  const hasFuzzy = corrected && corrected !== q && !nombraBoletin;
+  const hasFuzzy = corrected && corrected !== q && !nombraNoModelado;
+  // La respuesta sobre la consulta corregida, con el aviso «¿Quisiste decir…?».
+  function conCorreccion(entFixed) {
+    const resultFixed = runHandlers(corrected, entFixed, s, d, trace);
+    if (!resultFixed) return null;
+    lastEntities = entFixed;
+    return { response: `*(¿Quisiste decir «${corrected}»?)*\n\n${resultFixed}`, handler: trace.handler };
+  }
 
   // Si es follow-up, intentar con contexto heredado PRIMERO
   // PERO: si la query menciona un padecimiento no modelado, NO heredar — dejar que
   // answerPadecimientoNoModelado lo maneje con el query original
   if (isFollowUp) {
     // Inicio de palabra (mencionaNoModelada): «obesidad» contiene «sida» y «demencia» es Alzheimer.
-    const mentionsUnmodeled = !(viaFamilia && ent.padecimiento) && (!!mencionaNoModelada(q) || enRadar(q).length > 0);
-
+    const mentionsUnmodeled = !(viaFamilia && ent.padecimiento) && nombraNoModelado;
     if (!mentionsUnmodeled) {
-      const merged = mergeWithContext(ent);
-      const hasExtra = merged.padecimiento !== ent.padecimiento || merged.estado !== ent.estado ||
-                       merged.sexo !== ent.sexo ||
-                       (merged._months || []).length !== (ent._months || []).length ||
-                       (merged._estados && !ent._estados) ||
-                       (merged._lastNYears != null && ent._lastNYears == null);
-      if (hasExtra) {
-        const resultCtx = runHandlers(q, merged, s, d, trace);
-        if (resultCtx) {
-          const ctx = [merged.padecimiento, merged.estado, merged.sexo].filter(Boolean).join(' / ');
-          lastEntities = merged;
-          return { response: `*(Contexto: ${ctx})*\n\n${resultCtx}`, handler: trace.handler };
-        }
-      }
+      const r = conContexto(true);
+      if (r) return r;
     }
   }
 
@@ -6450,13 +6184,8 @@ async function _resolve(consulta) {
       (!ent.padecimiento && entFixed.padecimiento) ||
       (!ent.estado && entFixed.estado) ||
       (!ent.modelo && entFixed.modelo);
-    if (moreEntities) {
-      const resultFixed = runHandlers(corrected, entFixed, s, d, trace);
-      if (resultFixed) {
-        lastEntities = entFixed;
-        return { response: `*(¿Quisiste decir «${corrected}»?)*\n\n${resultFixed}`, handler: trace.handler };
-      }
-    }
+    const r = moreEntities ? conCorreccion(entFixed) : null;
+    if (r) return r;
   }
 
   // Intento normal: query original
@@ -6468,12 +6197,8 @@ async function _resolve(consulta) {
 
   // Corrección fuzzy completa
   if (hasFuzzy) {
-    const entFixed = detectEntities(corrected);
-    const resultFixed = runHandlers(corrected, entFixed, s, d, trace);
-    if (resultFixed) {
-      lastEntities = entFixed;
-      return { response: `*(¿Quisiste decir «${corrected}»?)*\n\n${resultFixed}`, handler: trace.handler };
-    }
+    const r = conCorreccion(detectEntities(corrected));
+    if (r) return r;
   }
 
   // Último intento: heredar contexto (para queries sin prefijo de follow-up)
@@ -6490,9 +6215,7 @@ async function _resolve(consulta) {
   const isNewTopic = newTopicSignals.some(t => q.includes(t));
 
   // No heredar contexto si menciona un padecimiento no modelado
-  const mentionsUnmodeledCtx = !!mencionaNoModelada(q) || enRadar(q).length > 0;
-
-  if (!isFollowUp && !isNewTopic && !mentionsUnmodeledCtx && (lastEntities.padecimiento || lastEntities.estado)) {
+  if (!isFollowUp && !isNewTopic && !nombraNoModelado && (lastEntities.padecimiento || lastEntities.estado)) {
     // Solo heredar si la query tiene keywords de datos/epidemiologia
     const dataKeywords = ['caso', 'cuantos', 'cuantas', 'incidencia', 'dato', 'grafico', 'grafica',
       'pronostico', 'prediccion', 'historico', 'historica', 'tendencia', 'semana', 'ano',
@@ -6501,19 +6224,8 @@ async function _resolve(consulta) {
     const hasDataContext = dataKeywords.some(t => q.includes(t));
 
     if (hasDataContext) {
-      const merged = mergeWithContext(ent);
-      const hasExtra = merged.padecimiento !== ent.padecimiento || merged.estado !== ent.estado ||
-                       merged.sexo !== ent.sexo ||
-                       (merged._estados && !ent._estados) ||
-                       (merged._lastNYears != null && ent._lastNYears == null);
-      if (hasExtra) {
-        const resultCtx = runHandlers(q, merged, s, d, trace);
-        if (resultCtx) {
-          const ctx = [merged.padecimiento, merged.estado, merged.sexo].filter(Boolean).join(' / ');
-          lastEntities = merged;
-          return { response: `*(Contexto: ${ctx})*\n\n${resultCtx}`, handler: trace.handler };
-        }
-      }
+      const r = conContexto(false);
+      if (r) return r;
     }
   }
 
@@ -6527,7 +6239,8 @@ async function _resolve(consulta) {
  */
 const HANDLERS_ACLARACION = new Set(['answerAliasAmbiguo', 'answerGuardaD7', 'answerMeningitisTipo',
   'answerSumaSeriesDistintas', 'answerAclaracionPendiente']);
-const HANDLERS_DE_AYUDA = new Set(['answerConsejoMedico', 'answerCrisis', 'answerCrisisSeguimiento', 'answerApoyoSeguimiento', 'answerFueraDeVocabulario', 'answerTemaSensible']);
+// Ronda 2 (Fable): el apoyo de salud mental tampoco lleva notas de datos delante («Los datos empiezan en 2014…»).
+const HANDLERS_DE_AYUDA = new Set(['answerConsejoMedico', 'answerClinica', 'answerCrisis', 'answerCrisisSeguimiento', 'answerApoyoSeguimiento', 'answerFueraDeVocabulario', 'answerTemaSensible', 'answerSaludMentalPropia']);
 // Rediseño conversacional: charla, ayuda y síntomas responden aunque el turno sea personal y no nombre un dato.
 const HANDLERS_CONVERSACION = new Set(['answerSaludo', 'answerCharla', 'answerQueja', 'answerVago', 'answerFamiliar', 'answerAmbiguoColoquial', 'answerSemanaFutura', 'answerNoReportado', 'answerFueraDeAlcance', 'answerFAQ', 'answerSintomas', 'answerRankingPadecimientos', 'answerConfianzaGeneral', 'answerViaje', 'answerEstadoLlano']);
 // Respuestas fijas sin cifras (aclaraciones, alcance, no modelados, guardas): con un token fuera del vocabulario se
@@ -6545,14 +6258,15 @@ const HANDLERS_SIN_DATOS = new Set(['answerAliasAmbiguo', 'answerGuardaD7', 'ans
 const SEGUIMIENTO_CTX = /^(y |pero |entonces |ok |oye )?(es mucho|es poco|esta peor|esta mejor|y el ano pasado|el ano pasado|comparado con|compara(lo)? con|como se compara con|y comparado con|vs |contra |que tan confiable|es confiable|cuando (es|va a ser|sera) el pico|y el pico|el pico|pronostico (de las )?proximas|las proximas|proximas \d+ semanas|tiene estacionalidad|esta subiendo|va a subir|sube o baja|y en la misma ventana|y la semana pasada|y este ano|y en (hombres|mujeres)|cual es el smape|smape|el error|que error|ese pronostico|este pronostico|esta peor|esta mejor|subio o bajo|sube o baja|o sea|y el pronostico|que tan seguro|es seguro el|(en )?(las |los )?(mujeres|hombres)$|y en (las |los )?(mujeres|hombres)|por sexo|se pronostica|puro humo|esta chido|semana que viene|proxima semana|la que viene|hay brote|hay muchos casos|y hay brote|hay muchos casos asi|casos asi|hay diferencia entre (hombres|mujeres)|diferencia (por|entre) sexo|(hombres|mujeres) (y|o|vs|contra) (hombres|mujeres)|(y )?cuando es su pico|(y )?su pico|en que (mes|meses|semana)|es estacional|que estado tiene mas|cual estado|en que estado|donde hay mas|donde esta peor|que estados)/;
 /** Botones con las opciones que nombra una aclaración («hepatitis vírica A», «hepatitis C»…), conservando el estado. */
 function botonesDeOpciones(texto, estado) {
-  const nombres = [...new Set([...String(texto).matchAll(/«([^»]+)»/g)].map((m) => m[1]))]
-    .filter((n) => RELEASES.some((r) => (r.consultaVisible || r.consulta) === n)).slice(0, 4);
+  const nombres = opcionesDeAclaracion(texto);
   if (!nombres.length) return '';
   const lugar = estado ? ` en ${estado}` : '';
   return `\n<!--SIGUE:${JSON.stringify(nombres.map((n) => ({ t: `${n.charAt(0).toUpperCase()}${n.slice(1).replace(/ ([abcde])\b/g, (m, l) => ` ${l.toUpperCase()}`)}${lugar}`, q: `${n}${lugar}` })))}-->`;
 }
 
 let _comparacionPrevia = null;
+// Plan canónico 2.6: los estados de la última comparación entre estados, para que «¿y Nuevo León?» los sume a la comparación.
+let _estadosComparados = null;
 function seguimientoConContexto(texto) {
   const qn = norm(texto);
   const ent = detectEntities(qn);
@@ -6566,6 +6280,15 @@ function seguimientoConContexto(texto) {
   if (/\bcual (de (las|los) dos|(va|esta|anda) (peor|mejor)|sube mas|tiene mas( casos)?|es peor|es mas grave)\b/.test(qn) && (lastEntities._padsPrevios || []).length >= 2 && !ent.padecimiento) {
     const sx = ent.sexo || (lastEntities.sexo && lastEntities.sexo !== 'general' ? lastEntities.sexo : '');
     return `${lastEntities._padsPrevios.join(' y ')}${ent.estado ? ` en ${ent.estado}` : lastEntities.estado ? ` en ${lastEntities.estado}` : ''}${sx ? ` ${sx}` : ''} ${qn.match(/\b(peor|mejor|sube mas|tiene mas|mas grave)\b/)?.[0] || 'cual'}`;
+  }
+  // Tras comparar estados, «¿y Nuevo León?» suma ese estado a la comparación (con el mismo padecimiento y sexo).
+  if (_estadosComparados && !ent.padecimiento && !(ent.padecimientos || []).length && ent.estado && qn.split(' ').length <= 6 &&
+    !/\b(solo|nada mas|unicamente|en vez de|en lugar de)\b/.test(qn)) {
+    const lista = [..._estadosComparados.estados];
+    if (!lista.some((e) => norm(e) === norm(ent.estado))) lista.push(ent.estado);
+    const ult = lista.slice(-5);
+    const sx = ent.sexo && ent.sexo !== 'general' ? ent.sexo : (_estadosComparados.sexo || '');
+    return `${_estadosComparados.pad} en ${ult.slice(0, -1).join(', ')} y ${ult.at(-1)}${sx ? ` ${sx}` : ''}`;
   }
   // Tras comparar dos padecimientos, «¿y en total?», «¿y en hombres?» o «¿y en Jalisco?» repiten la comparación.
   if (_comparacionPrevia && !ent.padecimiento && !(ent.padecimientos || []).length && qn.split(' ').length <= 6 &&
@@ -6586,6 +6309,13 @@ function seguimientoConContexto(texto) {
   }
   const pad = lastEntities.padecimiento;
   if (!pad) return texto;
+  // Plan canónico 3.2: tras «diabetes en Puebla» (que se toma como tipo 2), «tipo 1» o «la tipo 2» cambia de tipo y conserva
+  // el lugar y el sexo.
+  const tipoDiab = qn.match(/^(y )?(la |el |de |en )?(diabetes )?tipo (1|2|i|ii|uno|dos)$/);
+  if (tipoDiab && /diabetes/.test(norm(pad))) {
+    const n = { 1: '1', i: '1', uno: '1', 2: '2', ii: '2', dos: '2' }[tipoDiab[4]];
+    return `diabetes tipo ${n}${lastEntities.estado ? ` en ${lastEntities.estado}` : ''}${sexoPrev}`;
+  }
   if (ent.padecimiento || (ent.padecimientos || []).length) return texto;
   const relCtx = releaseDePad(pad);
   const nombreCtx = relCtx ? (relCtx.consultaVisible || relCtx.consulta) : norm(pad);
@@ -6659,11 +6389,21 @@ function respuestaComentario(query) {
 
 async function _resolveConContexto(query) {
   // Crisis primero sobre el texto original; después sinónimos, abreviaturas y ciudades.
-  if (respuestaCrisis(normalizaEntrada(query))) return _resolveConContextoBase(query);
+  // Deuda del detector (27-nov-2026): con una crisis o un apoyo activos, el seguimiento se evalúa sobre el turno ORIGINAL;
+  // la reescritura podía vaciarlo («en 2008» queda en blanco porque los datos empiezan en 2014) y el KB y la función RAG
+  // respondían distinto.
+  const q0 = normalizaEntrada(query);
+  _turnoOriginal = q0;
+  if (respuestaCrisis(q0) || saludMentalPropia(q0)?.crisis ||
+      (_crisisActiva && respuestaCrisisSeguimiento(q0, _crisisActiva, nombraPadecimientoNoSensible, _turnosPrevios.slice(0, -1)))) {
+    return _resolveConContextoBase(query);
+  }
   const comentario = respuestaComentario(query);
   if (comentario) return comentario;
   const { texto: texto0, notas } = reescribeConsulta(query);
   const texto = seguimientoConContexto(texto0);
+  // Las entidades del texto del turno se detectan una vez (antes se recalculaban hasta cinco veces).
+  const entTurno = detectEntities(norm(texto));
   const padAntes = lastEntities.padecimiento;
   const padAnteriorPrev = lastEntities._padAnterior;
   const r = await _resolveConContextoBase(texto);
@@ -6675,10 +6415,28 @@ async function _resolveConContexto(query) {
     try { meta = JSON.parse(mr[2]); } catch { /* sin metadatos */ }
     if (rel) lastEntities = { ...lastEntities, padecimiento: rel.pad, ...(meta.estado ? { estado: meta.estado } : {}) };
   }
+  _estadosComparados = null;
+  if (mr && /"tipo":"comparador"/.test(mr[2])) {
+    const rel = releaseDeMarca(mr[1]);
+    let meta = {};
+    try { meta = JSON.parse(mr[2]); } catch { /* sin metadatos */ }
+    if (rel && (meta.estados || []).length >= 2) {
+      _estadosComparados = { pad: rel.consultaVisible || rel.consulta, estados: meta.estados, sexo: meta.sexo && meta.sexo !== 'general' ? meta.sexo : null };
+    }
+  }
+  const mEst = String(r.response || '').match(/<!--ESTADOS:(\{"modo":"comparacion"[\s\S]*?\})-->/);
+  if (mEst && lastEntities.padecimiento) {
+    try {
+      const j = JSON.parse(mEst[1]);
+      const rr = releaseDePad(lastEntities.padecimiento);
+      const sx = entTurno.sexo;
+      _estadosComparados = { pad: rr ? (rr.consultaVisible || rr.consulta) : norm(lastEntities.padecimiento), estados: j.filas.map((f) => f[0]),
+        sexo: sx && sx !== 'general' ? sx : null };
+    } catch { /* sin filas */ }
+  }
   // «hombres y mujeres» compara ambos sexos: no deja un sexo fijo para los turnos siguientes.
   if (/\bhombres\b/.test(norm(texto)) && /\bmujeres\b/.test(norm(texto))) lastEntities = { ...lastEntities, sexo: null };
-  const padsTurno = detectEntities(norm(texto)).padecimientos || [];
-  const entTurno = detectEntities(norm(texto));
+  const padsTurno = entTurno.padecimientos || [];
   _comparacionPrevia = r.handler === 'answerReleasesMixtos' && padsTurno.length >= 2
     ? { pads: padsTurno.map((p) => { const rr = releaseDePad(p); return rr ? (rr.consultaVisible || rr.consulta) : norm(p); }), estado: entTurno.estado || null, sexo: entTurno.sexo && entTurno.sexo !== 'general' ? entTurno.sexo : null }
     : null;
@@ -6692,7 +6450,7 @@ async function _resolveConContexto(query) {
     lastEntities = { ...lastEntities, _padAnterior: nombreCtx(padAntes) };
   }
   if (!lastEntities._padAnterior && padAnteriorPrev && lastEntities.padecimiento) lastEntities = { ...lastEntities, _padAnterior: padAnteriorPrev };
-  if (!lastEntities.estado && detectEntities(norm(texto)).estado) lastEntities = { ...lastEntities, estado: detectEntities(norm(texto)).estado };
+  if (!lastEntities.estado && entTurno.estado) lastEntities = { ...lastEntities, estado: entTurno.estado };
   // Plan canónico 1.6: «¿es seguro viajar a … por el dengue?» nunca abre con una tendencia como si fuera una respuesta de seguridad.
   if (VIAJE_SEGURIDAD.test(norm(query)) && r.response && /\d/.test(r.response) && !HANDLERS_DE_AYUDA.has(r.handler)) notas.unshift(NOTA_VIAJE);
   const sint = notaSintomas(norm(query));
@@ -6708,7 +6466,10 @@ async function _resolveConContexto(query) {
   return { ...r, response: `${notas.map((n) => `_${n.replace(/\.$/, '')}._`).join('\n')}\n\n${r.response}` };
 }
 
-async function _resolveConContextoBase(query) {
+async function _resolveConContextoBase(consulta) {
+  // Plan canónico 2.6: «la A» tras «hepatitis en Jalisco» se contesta como «hepatitis vírica a en Jalisco».
+  const query = eligeOpcion(consulta) || consulta;
+  const previo = { estado: lastEntities.estado || null, sexo: lastEntities.sexo || null };
   const r0 = await _resolve(query);
   // Rediseño conversacional (24-nov-2026, mesa redonda): la lista blanca global ya no bloquea las consultas naturales.
   // Sólo un turno personal que no nombra ningún dato y trae palabras fuera del vocabulario (apoyoSuave) no recibe cifras,
@@ -6720,10 +6481,16 @@ async function _resolveConContextoBase(query) {
     : r0;
   if (HANDLERS_ACLARACION.has(r.handler)) {
     if (r.handler !== 'answerAclaracionPendiente') {
-      _aclaracionPendiente = String(r.response || '').replace(/\n?<!--SIN_GRAFICA-->/g, '').trim();
+      _aclaracionPendiente = String(r.response || '').replace(/\n?<!--SIN_GRAFICA-->/g, '').replace(/\n?<!--SIGUE:[\s\S]*?-->/g, '').trim();
+      // Un seguimiento («¿y la B?») hereda el estado y el sexo del turno anterior; una pregunta nueva, sólo los suyos.
+      const e = detectEntities(norm(query));
+      const hereda = /^\W*(y|pero|tambien|ahora|que tal|que hay de)\b/.test(norm(query));
+      _opcionesPendientes = { opciones: opcionesDeAclaracion(r.response), estado: e.estado || (hereda ? previo.estado : null),
+        sexo: e.sexo || (hereda ? previo.sexo : null) };
     }
   } else {
     _aclaracionPendiente = null;
+    _opcionesPendientes = null;
   }
   if (r.handler === 'answerRadarResumen') return { ...r, response: `${r.response}\n<!--SIN_GRAFICA-->` };
   if (r.handler === 'answerCategoriaNoReconocida') {
@@ -6748,10 +6515,97 @@ async function _resolveConContextoBase(query) {
 // Decimoquinta auditoría: NFKC UNA vez en el punto de entrada; entidades, guardas, geografía, consultas mixtas y handlers
 // ven el mismo texto.
 export async function answer(query) {
-  return (await _resolveConContexto(normalizaEntrada(query))).response;
+  return (await _resolveConCierre(normalizaEntrada(query))).response;
 }
 
 /** API diagnóstica para pruebas: MISMO núcleo, con la identidad del handler observado. */
 export async function answerWithTrace(query) {
-  return _resolveConContexto(normalizaEntrada(query));
+  return _resolveConCierre(normalizaEntrada(query));
+}
+
+// Plan canónico 3.4: «en corto», «para nota» y «para junta» reescriben la última respuesta de datos (js/cierres.js), sin cifras
+// nuevas. Si la consulta nombra además un padecimiento («dengue en Veracruz para nota»), primero se responde esa consulta.
+let _ultimaFicha = null;
+const HANDLERS_SIN_CIERRE = new Set(['answerSaludMentalPropia', 'answerConsejoMedico', 'answerClinica', 'answerCrisis', 'answerCrisisSeguimiento', 'answerApoyoSeguimiento', 'answerTemaSensible']);
+function recuerdaFicha(r) {
+  // Tras crisis, tema sensible o consejo médico no queda nada que resumir: el cierre nunca devuelve cifras a ese hilo.
+  if (HANDLERS_SIN_CIERRE.has(r?.handler) || crisisDura()) _ultimaFicha = null;
+  else if (r?.response && esFichaDeDatos(r.response)) _ultimaFicha = r.response;
+  return r;
+}
+async function _resolveConCierre(query) {
+  _turnoOriginal = null;
+  // Decisión 2, quinta ronda: «sí» o «sí, en Jalisco» tras el apoyo continúan la oferta («depresión en Jalisco»).
+  if (_registradoPorGuarda === query && _turnosPrevios.at(-1) === query) _registradoPorGuarda = null;
+  else { _turnosPrevios.push(query); _registradoPorGuarda = null; }
+  // Ronda 26 (condición dura del autor): la oferta sólo se reescribe si el turno original pasa la guarda; si no, la guarda da
+  // la crisis completa sobre el original, igual que la función RAG.
+  const crisisOrig = _crisisActiva === 'apoyo_sm' ?
+    respuestaCrisisSeguimiento(normalizaEntrada(query), 'apoyo_sm', nombraPadecimientoNoSensible, _turnosPrevios.slice(0, -1)) : null;
+  // Ronda 27: si la guarda da la crisis completa sobre el turno original, el KB la devuelve ya, como la interfaz; ningún cierre
+  // («en corto») ni reescritura posterior llega a resumir una ficha anterior.
+  if (crisisOrig && esCrisisCompleta(crisisOrig)) {
+    const g = guardaInicial(query, false);
+    if (g) return recuerdaFicha(g);
+  }
+  if (_crisisActiva === 'apoyo_sm' && !(crisisOrig && esCrisisCompleta(crisisOrig))) {
+    // Ronda 5 (Codex Sol): «sí» sin estado recibe la pregunta fija por el estado, igual que en la función RAG.
+    const sinEstado = ofertaSinEstado(query, _turnosPrevios.slice(0, -1));
+    if (sinEstado) {
+      // Ronda 8 (Fable): el padecimiento ofrecido queda como contexto mientras la pregunta está pendiente, así «de Jalisco»
+      // o «Jalisco por sexo» lo heredan en el KB igual que en RAG (que lo toma del historial).
+      const pad = padDeOferta(query, _turnosPrevios.slice(0, -1));
+      lastEntities = pad ? { padecimiento: pad } : {};
+      return { response: sinEstado, handler: 'answerSaludMentalPropia' };
+    }
+    const oferta = consultaOferta(query, _turnosPrevios.slice(0, -1));
+    if (oferta) query = oferta;
+  }
+  // Decisión 2: si la frase de salud mental ya pide datos, la ficha lleva antes una línea de apoyo (el apoyo y la crisis los
+  // da guardaInicial).
+  const mental = respuestaCrisis(query) || crisisDura() ? null : saludMentalPropia(query);
+  if (mental?.crisis || mental?.apoyo) return recuerdaFicha(guardaInicial(query, false));
+  // Ronda 2 (Codex Sol): con una revelación que pide datos, el KB responde la consulta sin la primera persona, igual que la
+  // función RAG; así el referente es el padecimiento revelado y no el del turno anterior («asma en Jalisco» → «sigo bastante
+  // deprimida cuantos casos en Jalisco»).
+  // Antes de reescribir, la guarda ve el turno original (tras un id sensible, la revelación es crisis).
+  if (mental?.prefijo) {
+    const g = guardaInicial(query, false);
+    if (g) return recuerdaFicha(g);
+  }
+  // Ronda 3 (Codex Sol y Fable): si el turno no nombra un padecimiento (sólo «deprimida», «sigo bastante deprimida»), el KB
+  // pide el padecimiento y el estado con el mismo texto fijo que la función RAG, en lugar de deducirlo o heredar el anterior.
+  if (mental?.prefijo && !detectEntities(norm(query)).padecimiento) {
+    // Ronda 15 (Codex Sol y Fable): la aclaración no borra el contexto; los turnos siguientes lo heredan en el KB igual que en
+    // RAG («y en Sonora» tras «asma en Jalisco» sigue siendo asma, como en origin/main).
+    // Ronda 4 (Codex Sol y Fable): la aclaración deja el estado de apoyo, igual que la ficha con la línea de apoyo.
+    if (!_crisisActiva || _crisisActiva === 'tema_cerrado') _crisisActiva = 'apoyo_sm';
+    const en = mental.prefijo.startsWith('_Thank');
+    return { response: mental.prefijo + (en ? 'To give you figures I need the condition and the state, for example «depression in Jalisco».'
+      : 'Para darte cifras necesito el padecimiento y el estado, por ejemplo «depresión en Jalisco».') + '\n<!--SIN_GRAFICA-->', handler: 'answerSaludMentalPropia' };
+  }
+  // Ronda 6 (Fable): si la petición nombra otro padecimiento, el KB la resuelve sin la revelación, como RAG.
+  const otraPeticion = mental?.prefijo ? peticionSinRevelacion(query) : null;
+  const r = await _resolveConCierreBase(otraPeticion || query);
+  // Toda respuesta de datos (la ficha, el mes, el ranking) lleva la línea de apoyo; nunca se antepone a un texto de crisis.
+  if (mental?.prefijo && r?.response && !/^(Lamento|I am sorry|Sigo aquí|I am still|Es un tema|This is a sensitive|Por el tema|Because of the topic)/.test(r.response)) {
+    if (!_crisisActiva || _crisisActiva === 'tema_cerrado') _crisisActiva = 'apoyo_sm';
+    return { ...r, response: mental.prefijo + r.response };
+  }
+  return r;
+}
+async function _resolveConCierreBase(query) {
+  const tipo = respuestaCrisis(query) || crisisDura() ? null : tipoCierre(query);
+  if (!tipo) return recuerdaFicha(await _resolveConContexto(query));
+  const resto = quitaCierre(query);
+  let base = _ultimaFicha;
+  // Si la frase trae otra pregunta («resumen nacional para una nota», «¿puedo usar sus gráficas para la junta?»), se responde
+  // esa pregunta y sólo se resume si el resultado es una ficha de datos; el cierre directo es para «en corto», «para nota»…
+  if (resto.split(/\s+/).filter((w) => w.length > 2 && !/^(y|lo|la|el|me|eso|esto|asi|así|ahora|por|favor|porfa)$/i.test(w)).length) {
+    const r = recuerdaFicha(await _resolveConContexto(nombraPadecimientoNoSensible(resto) ? resto : query));
+    if (!esFichaDeDatos(r.response)) return r;
+    base = r.response;
+  }
+  const cierre = base ? cierreDe(base, tipo) : null;
+  return { response: cierre || SIN_BASE_CIERRE, handler: 'answerCierre' };
 }

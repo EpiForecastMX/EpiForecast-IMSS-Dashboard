@@ -14,12 +14,12 @@ import { mencionaNoModelada } from './entities.js?v=88';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=61';
-import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=59';
+} from './obesidad_charts.js?v=64';
+import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=61';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
-import { respuestaLlana, siguientes, confiabilidad, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=8';
-import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=5';
+import { respuestaLlana, siguientes, confiabilidad, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
+import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=7';
 import { serieDeVista } from './calculo/series.js?v=4';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { DEFINICIONES } from './definiciones.js?v=1';
@@ -216,7 +216,8 @@ const desempeno = (x, v) => (x.oos.semanas
   : `${ent0(x.pronostico_52_total)} casos pronosticados en ${v.horizon_weeks} semanas`);
 
 /** Marcador para app.js: la gráfica sigue al texto aunque la consulta cruda no diga «obesidad». */
-const marca = (tipo, ent, estados, r) => `\n<!--${r.marca}:${JSON.stringify({ tipo, estado: ent.estado || null, sexo: ent.sexo || null, estados: estados || null })}-->`;
+// Plan canónico 2.2: `extra` lleva la ventana y los valores que el texto ya calculó, para que la gráfica diga lo mismo.
+const marca = (tipo, ent, estados, r, extra = {}) => `\n<!--${r.marca}:${JSON.stringify({ tipo, estado: ent.estado || null, sexo: ent.sexo || null, estados: estados || null, ...extra })}-->`;
 
 export function answerObesidad(q, ent, s, d) {
   // El release con alias lo nombra la consulta o lo trae el contexto (follow-up) o la corrección
@@ -231,7 +232,7 @@ export function answerDiabetes(q, ent, s, d) {
   if (!r || r.alias.length) return null;
   const respuesta = answerRelease(q, ent, s, d, r);
   if (!respuesta || !ent._diabetesGenerica) return respuesta;
-  return `Tomo «diabetes» como **${r.etiqueta}**, que concentra la gran mayoría de los casos notificados. Para tipo 1, pregunta por «diabetes tipo 1».\n\n${respuesta}`;
+  return `Tomo «diabetes» como **${r.etiqueta}**, la de casi todos los casos notificados; para tipo 1, pide «diabetes tipo 1».\n\n${respuesta}`;
 }
 
 /**
@@ -279,6 +280,7 @@ export function answerReleasesMixtos(q, ent, s, d) {
   return [...veredicto, 'Cada padecimiento tiene su propio pronóstico, así que los doy por separado:', '', ...filas, '<!--SIN_GRAFICA-->'].join('\n');
 }
 
+export const PREGUNTA_ERROR = /\b(error\w*|smape|atinad\w*|acert\w*|precision|precis[oa]|que tan bien|le fue|confiab\w*|desvi\w*|fallo|se equivoc\w*)\b/;
 function answerRelease(q, ent, s, d, r) {
   // Si la pregunta nombra además otro padecimiento, modelado o no, la responde su handler.
   if (ent.padecimiento && ent.padecimiento !== r.pad) return null;
@@ -306,13 +308,13 @@ function answerRelease(q, ent, s, d, r) {
   const avisoSexo = pidioSexo
     ? `El boletín publica **${r.etiqueta}** sin desglose por sexo: se pronostica el total de cada entidad.\n\n`
     : '';
-  const pie = `\n\nGráfica interactiva por estado${sinSexo ? '' : ' y sexo'}: [${r.nombre} · pronóstico semanal](../${r.pagina}).`;
+  const pie = `\n\nGráfica interactiva por estado${sinSexo ? '' : ' y sexo'}: [${r.nombre}](../${r.pagina}).`;
   const sexo = ent.sexo || 'general';
   const sexoTxt = SEXO_TXT[sexo];
   const est = Object.values(v.series).filter((x) => x.nivel === 'estado' && x.sexo === sexo && x.oos.smape != null);
   const nOos = est[0]?.oos.semanas ?? 0;
   const oosTxt = `${nOos === 1 ? '1 semana observada' : `${nOos} semanas observadas`} desde el origen, en la ${semana(v.origin)}`;
-  const fin = (lineas, estados) => avisoSexo + lineas.join('\n') + pie + marca(tipo, ent, estados, r);
+  const fin = (lineas, estados, extra) => avisoSexo + lineas.join('\n') + pie + marca(tipo, ent, estados, r, extra);
   const conOos = est.length > 0;
   const pideError = any(q, ['error', 'smape', 'precision', 'sesgo', 'desempeno']);
 
@@ -368,7 +370,7 @@ function answerRelease(q, ent, s, d, r) {
       return fin([veredicto, '', ...ordenR.map(filaR), '',
         `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con menos de 10 casos de base, donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población.${esControl(v) ? ' Es un control estacional: el cambio que se espera es el que hubo en estas semanas el año pasado.' : ''}_`,
         '<!--DETALLE-->', `Total nacional pronosticado en ${v.horizon_weeks} semanas: **${ent0(v.series[`nacional|mx|${sexo}`].pronostico_52_total)} casos**.`, '', etiqueta],
-      ordenR.map((y) => y.x.nombre));
+      ordenR.map((y) => y.x.nombre), { ventana: 'ritmo', baja, valores: ordenR.map((y) => [y.x.nombre, Math.round(y.c.delta * 100)]) });
     }
     const pideAumento = /\b(incremento|aumento|subiendo|suben|crece|crecen)\b/.test(q);
     const pideAcum = /\b(acumulad\w*|en lo que va|este ano|en el ano)\b/.test(q);
@@ -377,13 +379,18 @@ function answerRelease(q, ent, s, d, r) {
       : pideAcum ? (a, b) => b.ind.ytd - a.ind.ytd : (a, b) => b.ind.F4 - a.ind.F4).slice(0, /top 10/.test(q) ? 10 : 5);
     const fila = ({ x, ind }) => pideAcum
       ? `- **${nombreEstado(x.nombre)}**: ${ent0(ind.ytd)} casos en lo que va de ${ind.anio}.`
-      : `- **${nombreEstado(x.nombre)}**: unos ${ent0(ind.F4)} casos en las próximas 4 semanas (${ent0(ind.O4)} en las 4 anteriores${ind.O4 < 10 ? '; base muy pequeña, el salto puede ser ruido' : ''}).`;
-    const titulo = pideAumento ? 'estados donde más se espera que aumente' : pideAcum ? 'estados con más casos en lo que va del año' : 'estados con más casos esperados';
+      : `- **${nombreEstado(x.nombre)}**: unos ${ent0(ind.F4)} casos (${ent0(ind.O4)} en las 4 anteriores${ind.O4 < 10 ? '; base muy pequeña, el salto puede ser ruido' : ''}).`;
+    const titulo = pideAumento ? 'estados donde más se espera que aumente en las próximas 4 semanas' : pideAcum ? 'estados con más casos en lo que va del año' : 'estados con más casos esperados en las próximas 4 semanas';
     const nac = v.series[`nacional|mx|${sexo}`];
     return fin([`**${r.etiqueta}: ${titulo}, ${sexoTxt}**`, '', ...orden.map(fila), '',
       '_Casos notificados, sin ajustar por población: un estado más poblado tiene más casos aunque su riesgo no sea mayor._',
       '<!--DETALLE-->', `Total nacional pronosticado en ${v.horizon_weeks} semanas: **${ent0(nac.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`],
-    orden.map((y) => y.x.nombre));
+    orden.map((y) => y.x.nombre), (() => {
+      const valor = pideAumento ? (y) => Math.round(y.ind.F4 - y.ind.O4) : pideAcum ? (y) => Math.round(y.ind.ytd) : (y) => Math.round(y.ind.F4);
+      const todosOrd = [...todos].sort((a, b) => valor(b) - valor(a));
+      return { ventana: pideAumento ? 'aumento' : pideAcum ? 'ytd' : 'f4', anio: orden[0]?.ind.anio, destacados: orden.length,
+        valores: todosOrd.map((y) => [y.x.nombre, valor(y)]) };
+    })());
   }
 
   if (tipo === 'calibracion' || tipo === 'volumen_error') {
@@ -470,28 +477,32 @@ function answerRelease(q, ent, s, d, r) {
   // lenguaje llano; la ficha técnica queda plegada después de <!--DETALLE--> («Cómo se calculó»).
   if (tipo === 'serie' || tipo === 'confianza') {
     const estadosMismoSexo = Object.values(v.series).filter((y) => y.nivel === 'estado' && y.sexo === x.sexo);
-    const llano = respuestaLlana({ v, x, r, q, esControl: esControl(v), estados: estadosMismoSexo, sinSexo });
+    const qn = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const defin = /^\W*(que|q) (es|son|significa)\b|\bque es (la|el|una|un)\b|\bsignifica\b|\bdefin|\bque (incluye|abarca|comprende)\b|\bcodigos? (cie|de la cie)\b|\bque codigos?\b/.test(qn);
+    // Plan canónico 2.4: si arriba ya va la respuesta pedida (definición, confiabilidad, validación o error), las viñetas se pliegan.
+    const ranura = ranuraPedida(qn, v, x, r);
+    const llano = respuestaLlana({ v, x, r, q, esControl: esControl(v), estados: estadosMismoSexo, sinSexo, compacto: defin || !!ranura || tipo === 'confianza' });
     if (llano) {
-      const qn = q.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      const defin = /^\W*(que|q) (es|son|significa)\b|\bque es (la|el|una|un)\b|\bsignifica\b|\bdefin/.test(qn);
       const completo = (v.nombre_completo || '').replace(/\s*\([^()]+\)\s*$/, '').trim();
       const cie = (v.nombre_completo || '').match(/\(([^()]+)\)\s*$/)?.[1];
       const arriba = [];
       if (defin) {
-        // Rediseño conversacional: definición propia en lenguaje llano (js/definiciones.js, revisada por un médico),
-        // con la aclaración de que es informativa y el enlace a MedlinePlus en español para saber más.
+        // Rediseño conversacional: definición propia en lenguaje llano (js/definiciones.js, redactada con ayuda de IA y sin
+        // revisión de personal de salud, como lo dice el pie), con el enlace a MedlinePlus en español para saber más.
         const def = DEFINICIONES[r.id];
         arriba.push(def
           ? `**${r.nombre}**${cie ? ` (CIE-10 ${cie})` : ''}. ${def}`
           : `**${r.nombre}** es una de las categorías que notifica el boletín epidemiológico de la Secretaría de Salud` +
             `${cie ? ` (CIE-10 ${cie})` : ''}${completo && completo.toLowerCase() !== r.nombre.toLowerCase() ? `: ${completo}` : ''}.`, '',
-          `_Información general, no sustituye la consulta médica. Para saber más: [MedlinePlus en español](${enlaceDefinicion(r.nombre)})._ Así va:`, '');
+          // Plan canónico 2.5 (acta de la mesa del 26-nov-2026): rótulo visible de la definición; el pie llano ya dice «No es
+          // consejo médico».
+          def ? `_Redactada con ayuda de IA; no revisada por personal de salud. [Más en MedlinePlus](${enlaceDefinicion(r.nombre)})._`
+            : `_Información general. [Más en MedlinePlus](${enlaceDefinicion(r.nombre)})._`, '');
       }
       if (tipo === 'confianza') arriba.push(confiabilidad(v, x, esControl(v), r).texto, '');
       // Plan canónico 1.1: «¿está validado?» y el error fuera de muestra se contestan en la primera línea.
-      const ranura = ranuraPedida(qn, v, x, r);
       if (ranura && tipo !== 'confianza') arriba.push(ranura, '');
-      const tecnico = ficha(v, x, '', r);
+      const tecnico = [...(llano.aparte?.length ? [...llano.aparte, ''] : []), ...ficha(v, x, '', r)];
       const futurasT = x.pronostico.filter(([ds]) => ds > v.observation_cutoff_ds).slice(0, 4);
       if (futurasT.length) tecnico.push('', '**Siguientes semanas del pronóstico, aún sin observación publicada:**', ...futurasT.map(([ds, y]) => `- ${Semana(ds)}: ${ent0(y)} ${ent0(y) === '1' ? 'caso' : 'casos'}`));
       tecnico.push('', `Total pronosticado en las ${v.horizon_weeks} semanas: **${ent0(x.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`);
@@ -503,7 +514,9 @@ function answerRelease(q, ent, s, d, r) {
           '**800 911 2000**; si alguien está en peligro inmediato, llama al **911**.');
       }
       return avisoSexo + [...arriba, ...cuerpo].join('\n') + pie + '\n\n<!--DETALLE-->\n' + tecnico.join('\n') +
-        marca(tipo === 'confianza' ? 'serie' : tipo, ent, null, r) + siguientes(r, x, sinSexo);
+        // Plan canónico 2.2: una pregunta por el error o la confiabilidad lleva el zoom de seguimiento (observado frente al
+        // pronóstico desde el origen), no la serie larga desde 2023.
+        marca(PREGUNTA_ERROR.test(q) && x.oos?.semanas ? 'seguimiento' : (tipo === 'confianza' ? 'serie' : tipo), ent, null, r) + siguientes(r, x, sinSexo, q);
     }
   }
 
