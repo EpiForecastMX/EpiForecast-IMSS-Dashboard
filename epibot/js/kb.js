@@ -85,7 +85,7 @@ function isNeuro(p) { return NEURO_PADS.includes(p); }
 
 // Version de los datos para cache-bust estable (evita re-descargar 1.3 MB por visita).
 // Subir esta constante cuando cambie knowledge.json / zoom_series.json.
-const DATA_VERSION = '20261116';
+const DATA_VERSION = '20261126';
 
 /*
  * Peticiones compartidas con reintento (mesa de la plataforma, 25-nov-2026, y plan canónico 3.1, Codex Astra). Mientras una

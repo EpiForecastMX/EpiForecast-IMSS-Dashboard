@@ -1,0 +1,53 @@
+{
+  "schema": "boletin_radar.v1",
+  "source_pdf_sha256": "285d5450a6e828dac9ff119516a8ed2eb6b3a2d1ce120ffd76b6ac653d32ea7a",
+  "source_period": "2026-W45",
+  "checked": "2026-11-26",
+  "state_blocks": 181,
+  "states_per_block": 32,
+  "state_columns_reconciled": true,
+  "national_rows": 77,
+  "national_values_verified": 385,
+  "categories_excluding_aggregate": 187,
+  "published_platform_entries": 152,
+  "scope": "Fixed snapshot of notified cases and incorporation proposal; no new forecast models.",
+  "printed_markers": {
+    "-": 6097,
+    "n.d.": 14
+  },
+  "dash_semantics_overrides": [
+    {
+      "id": "p10b2",
+      "semantica": "no_publicado"
+    },
+    {
+      "id": "p33b1",
+      "semantica": "no_publicado"
+    }
+  ],
+  "myiasis_reconciled": false,
+  "source_discrepancies": [
+    {
+      "pdf_sha256": "285d5450a6e828dac9ff119516a8ed2eb6b3a2d1ce120ffd76b6ac653d32ea7a",
+      "pagina": 81,
+      "cuadro": "miasis",
+      "columna": 7,
+      "nombre_columna": "Casos 2025–2026",
+      "suma_estados": 864,
+      "total_impreso": 865,
+      "delta": 1,
+      "filas_con_identidad_rota": [
+        {
+          "estado": "Chihuahua",
+          "col0": 0,
+          "col3": 2,
+          "col7_impreso": 1
+        }
+      ],
+      "estado": "NO_RECONCILIADO",
+      "celdas_modificadas": 0,
+      "authorization_sha256": "f9a85e31adb108b8d6ada8aaae15725aa3045202e8a0d01fceeb4921b0289890",
+      "disposition_file_sha256": "3272cc36015a6e157550adc27636db6eb9289ed00dd74fb1d42876ccbce7ef9a"
+    }
+  ]
+}

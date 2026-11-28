@@ -81,7 +81,7 @@ test('rótulos: el sMAPE nacional dice con cuántas semanas; en un control, tít
   E.rotulos(d, vista('varicela_b01'));
   // Decisión del autor (25-nov-2026): el sMAPE va junto a observados y esperados, con aviso si hay pocas semanas o casos.
   const nac = vista('varicela_b01').series['nacional|mx|general'].oos;
-  assert.equal(lab.textContent, `sMAPE nacional fuera de muestra · 1 semana: ${new Intl.NumberFormat('es-MX').format(nac.observado_total)} observados frente a ${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(nac.pronostico_total)} esperados (pocas semanas o pocos casos: varía mucho)`);
+  assert.equal(lab.textContent, `sMAPE nacional fuera de muestra · 2 semanas: ${new Intl.NumberFormat('es-MX').format(nac.observado_total)} observados frente a ${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(nac.pronostico_total)} esperados (pocas semanas o pocos casos: varía mucho)`);
   assert.equal(nodos['#explorador h2'].textContent, 'Control estacional frente a lo observado');
   assert.equal(nodos['.legend .sw-fc:txt'].textContent, 'Control, no validado');
   assert.equal(nodos['.legend .sw-band:txt'].textContent, 'Semanas ya observadas del control');
@@ -123,8 +123,8 @@ test('semanas no prospectivas: la ficha y el catálogo del EpiBot declaran las m
   E.aplica({ getAttribute: () => '2026-W42', setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.deepEqual([...E.noProspectivas()], ['2026-W42']);
   const p = E.soloProspectivas(s, v);
-  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [1, 2702, 3191, 16.6]);
-  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(1\): sMAPE 16\.6 %$/);
+  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [2, 5286, 6313.8, 17.7]);
+  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(2\): sMAPE 17\.7 %$/);
   E.aplica({ getAttribute: () => null, setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.doesNotMatch(E.rotuloOos(s.oos, 'sMAPE', s, v), /prospectiva/);
 });

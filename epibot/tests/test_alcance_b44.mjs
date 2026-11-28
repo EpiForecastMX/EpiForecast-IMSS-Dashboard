@@ -159,7 +159,10 @@ for (const id of SIN_ALT) {
     assert.match(body.answer, /control estacional, no validado/);
     assert.doesNotMatch(body.answer, /validación prospectiva está en curso|en curso \(/);
     const sellado = readFileSync(new URL(`publication/${id}/${v.release_id}/corpus/${id}.md`, raiz), 'utf-8');
-    const vigente = corpus.conEstadoVigente(sellado, { disease_id: id, publication_label: v.publication_label },
+    // Como scripts/lib/corpus.mjs: la etiqueta a sustituir es la sellada del catálogo, no la vigente de la vista.
+    const sellada = JSON.parse(readFileSync(new URL('publication/catalog.json', raiz), 'utf-8')).releases
+      .find((x) => x.disease_id === id).publication_label;
+    const vigente = corpus.conEstadoVigente(sellado, { disease_id: id, publication_label: sellada },
       new URL('.', raiz).pathname, true);
     assert.doesNotMatch(vigente, /Validación prospectiva en curso|El veredicto del gate congelado es INCOMPLETE/);
     assert.match(vigente, /sólo puede dar CONTROL_ONLY/);

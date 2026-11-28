@@ -378,6 +378,8 @@ def generar(args) -> dict:
     rec_miasis = ext['miasis'].get('reconciliation')
     if rec_miasis:
         meta['myiasis_status'] = rec_miasis['status']
+    if getattr(args, 'base_publicacion', None):
+        meta['publication_date_basis'] = args.base_publicacion
     datos = dict(meta=meta, diseases=enfermedades, national=nacional, myiasis=ext['miasis'])
     verificacion = dict(schema='boletin_radar.v1', source_pdf_sha256=sha,
                         source_period=f'{anio}-W{semana:02d}', checked=comprobado.isoformat(),
@@ -443,6 +445,9 @@ def main(argv=None) -> int:
     p.add_argument('--pdf', required=True, help='PDF oficial del boletín')
     p.add_argument('--url-fuente', required=True, help='URL oficial del PDF en gob.mx')
     p.add_argument('--publicacion', required=True, help='fecha de publicación, AAAA-MM-DD')
+    p.add_argument('--base-publicacion', choices=['first_verified_availability'],
+                   help='qué es la fecha de --publicacion; first_verified_availability = primera '
+                        'disponibilidad comprobada, no la fecha original de publicación')
     p.add_argument('--comprobado', help='fecha de comprobación, AAAA-MM-DD (hoy por omisión)')
     p.add_argument('--anterior', help='foto anterior (por omisión, la de actual.json)')
     p.add_argument('--salida', help='carpeta de la foto nueva (por omisión assets/boletin/'

@@ -19,8 +19,9 @@ const ROTULO = 'Casos impresos en el boletín, sin modelo';
 test('las tres categorías, y sólo ellas, quedan con los casos impresos y sin referencia exploratoria', async () => {
   const { esSoloObservado, ROTULO_SOLO_OBSERVADO, desdeExploratorio } = await imp('assets/boletin/pronostico.mjs');
   assert.equal(ROTULO_SOLO_OBSERVADO, ROTULO);
-  const solo = data.diseases.filter((e) => !e.aggregate && esSoloObservado(e)).map((e) => e.name).sort();
-  assert.deepEqual(solo, ['Covid 19', 'Enfermedad febril  exantemática', 'Influenza']);
+  const solo = data.diseases.filter((e) => !e.aggregate && esSoloObservado(e)).map((e) => e.name.replace(/\s+/g, ' ')).sort();
+  // El nombre impreso cambia de espaciado entre boletines (W44 traía dos espacios, W45 uno): se compara normalizado.
+  assert.deepEqual(solo, ['Covid 19', 'Enfermedad febril exantemática', 'Influenza']);
   for (const e of data.diseases.filter((x) => !x.aggregate && esSoloObservado(x))) {
     const c = doc.categorias[e.id];
     assert.equal(c.metodo, 'solo_observado', e.name);

@@ -267,7 +267,7 @@ test('P5 cronología en detalle: A51 muestra control sin validar (1/4, nunca PAS
   assert.equal(chip.textContent, 'Control estacional publicado');
   const fullStatus = statusEl.textContent;
   assert.match(fullStatus, /sin contraste prospectivo/);
-  assert.match(fullStatus, /\b1\/4 semanas\b/);
+  assert.match(fullStatus, /\b2\/4 semanas\b/);
   assert.doesNotMatch(fullStatus, /\bPASS\b|Validación prospectiva en curso|Validación prospectiva superada/);
   const cronoEl = statusEl.querySelector('.g-status__cronologia');
   assert.ok(cronoEl, 'debe renderizar la nota de cronología en el detalle');

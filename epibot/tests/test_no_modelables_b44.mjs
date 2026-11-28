@@ -166,5 +166,5 @@ test('corpus RAG: una tarjeta por categoría con su motivo y sus cifras, y el í
     assert.equal(c.url, `../no_modelables.html#cat-${e.id}`);
     if (Number.isInteger(e.cumulative)) assert.ok(c.text.includes(`acumulado ${FOTO.meta.year}, ${e.cumulative === 1 ? '1 caso' : `${e.cumulative.toLocaleString('es-MX')} casos`}`), e.id);
   }
-  assert.match(cards[0].text, /^32 categorías del Boletín Epidemiológico 44 de 2026/);
+  assert.ok(cards[0].text.startsWith(`${NM.length} categorías del Boletín Epidemiológico ${FOTO.meta.week} de ${FOTO.meta.year}`), cards[0].text.slice(0, 80));
 });

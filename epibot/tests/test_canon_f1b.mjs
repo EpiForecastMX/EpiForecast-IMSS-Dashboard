@@ -24,7 +24,7 @@ const primera = (t) => t.replace(/<!--[\s\S]*?-->/g, '').split('\n').map((l) => 
 
 test('1.1 la primera línea contesta: validación, sMAPE, pico de un no modelado; sin «Sí.» en preguntas abiertas ni con controles', async () => {
   assert.match(primera((await pide('¿la varicela está validada?')).t), /^\*\*¿Está validado\?\*\* No\. Varicela se publica como \*\*control estacional\*\*/);
-  assert.match(primera((await pide('¿cuál es el sMAPE de hipertensión fuera de muestra?')).t), /^\*\*Error fuera de muestra \(sMAPE\):\*\* 1\.9 % en 2 semanas/);
+  assert.match(primera((await pide('¿cuál es el sMAPE de hipertensión fuera de muestra?')).t), /^\*\*Error fuera de muestra \(sMAPE\):\*\* 4\.7 % en 3 semanas/);
   assert.match(primera((await pide('¿está validado el pronóstico de asma?')).t), /^\*\*¿Está validado\?\*\* Todavía no del todo.*la semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir/);
   assert.match(primera((await pide('¿cuál es el pico esperado de influenza?')).t), /^\*\*No hay pronóstico ni pico esperado para Influenza:\*\*/);
   for (const q of ['¿dónde sube más rápido la hepatitis A?', '¿la leptospirosis va a subir?']) {
@@ -35,7 +35,7 @@ test('1.1 la primera línea contesta: validación, sMAPE, pico de un no modelado
 test('1.2 dengue: «qué estados… próximo mes» da el ranking a 4 semanas; el pronóstico anual no dice que el motor nacional usa El Niño', async () => {
   const r = await pide('¿qué estados tendrán más casos de dengue el próximo mes?');
   assert.match(primera(r.t), /^\*\*Estados con más casos de dengue esperados en las próximas 4 semanas\*\*/);
-  assert.match(r.t, /- \*\*Sinaloa\*\*: unos 3,483 casos/);
+  assert.match(r.t, /- \*\*Sinaloa\*\*: unos 2,813 casos/);
   assert.doesNotMatch(r.t, /52 semanas/);
   assert.match(r.t, /no suman lo mismo/, 'avisa que estados y nacional son modelos distintos');
   const anual = await pide('pronóstico de dengue para el próximo año');
@@ -45,8 +45,8 @@ test('1.2 dengue: «qué estados… próximo mes» da el ranking a 4 semanas; el
 });
 
 test('1.4 el año anterior se compara por semana epidemiológica homóloga (2025 tuvo 53 semanas)', async () => {
-  assert.match((await pide('q onda con la azucar en puebla')).t, /frente a 1,425 en las 4 anteriores[\s\S]*\*\*Frente a 2025:\*\* 9 % más que en las mismas 4 semanas de 2025 \(1,302\)/);
-  assert.match((await pide('obesidad en el país')).t, /718,581 casos, 24 % más que a la misma fecha de 2025/);
+  assert.match((await pide('q onda con la azucar en puebla')).t, /frente a 1,403 en las 4 anteriores[\s\S]*\*\*Frente a 2025:\*\* 16 % menos que en las mismas 4 semanas de 2025 \(1,664\)/);
+  assert.match((await pide('obesidad en el país')).t, /731,382 casos, 22 % más que a la misma fecha de 2025/);
   const { semanaEpi } = await import('../js/resumen_llano.js');
   assert.deepEqual(semanaEpi('2026-10-26'), [2026, 43]);
   assert.deepEqual(semanaEpi('2025-12-29'), [2025, 53]);

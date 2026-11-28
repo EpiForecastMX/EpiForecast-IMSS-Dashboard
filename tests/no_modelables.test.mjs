@@ -100,7 +100,7 @@ test('no_modelables.html: tablas generadas de la foto vigente, 32 filas con cifr
     assert.ok(fila.includes(e.reason.replace(/&/g, '&amp;')), id);
     assert.ok(fila.includes(`>${e.code}<`), id);
   }
-  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 44 de 2026/);
+  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 45 de 2026/);
   assert.match(html, /<div class="v">152<\/div><div class="l">Padecimientos con pronóstico publicado/);
   assert.doesNotMatch(html, /\s--\s|—[^<]*—/, 'sin guiones para incisos');
   for (const g of ['solo_nacional', 'sin_casos', 'sem_menos_uno', 'sin_pliegues']) assert.match(html, new RegExp(`id="grupo-${g}"`));
@@ -115,8 +115,8 @@ test('la página está en el shell, el sitemap, la portada, el pie y las noticia
   assert.match(leer('sitemap.xml'), /https:\/\/epiforecast\.mx\/no_modelables\.html/);
   const home = leer('index.html');
   assert.match(home, new RegExp(`href="no_modelables\\.html">Ver las ${nm.length} categorías del boletín sin modelo validado`));
-  const news = JSON.parse(leer('news.json')).items[0];
-  assert.equal(news.link.href, 'no_modelables.html');
+  const news = JSON.parse(leer('news.json')).items.find((n) => n.link?.href === 'no_modelables.html');
+  assert.ok(news, 'la nota de no modelables sigue en news.json');
   assert.match(news.title, /Treinta y dos categorías/);
   assert.match(news.body.join(' '), /ciento cincuenta y dos padecimientos con pronóstico/);
   assert.match(home, /novedades\.html#nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo/);

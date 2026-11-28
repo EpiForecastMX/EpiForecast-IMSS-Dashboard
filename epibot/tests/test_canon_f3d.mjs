@@ -76,7 +76,7 @@ test('«para junta»: qué mirar, qué tan firme es y qué no decidir; «en cort
   const lineas = visible(c.response).trim().split('\n').filter((l) => l.trim());
   assert.equal(lineas.length, 3, visible(c.response));
   assert.match(lineas[1], /^Confiabilidad media\./);
-  assert.match(lineas[2], /^Datos hasta la semana 44 /);
+  assert.match(lineas[2], /^Datos hasta la semana \d{1,2} \(/); // la semana del corte avanza con cada boletín
 });
 
 test('con el padecimiento en la misma frase responde primero y resume después; sin consulta previa, lo pide', async () => {
