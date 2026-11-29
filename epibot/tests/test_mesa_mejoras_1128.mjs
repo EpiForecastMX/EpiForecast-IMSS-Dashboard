@@ -62,7 +62,9 @@ const CASOS = [
   [['Necesito el ranking de los 10 padecimientos con mas casos notificados en la ultima semana'], 'answerRankingPadecimientos', /más casos/, null],
   [['Oiga joven como se escribe para buscar a michoacan'], 'answerCharla', /Se escribe \*\*Michoacán\*\*/, null],
   [['datos de la semana 45'], 'answerSemanaFutura', /ya está en el boletín/, null],
+  [['Quiero comparar la varicela entre Puebla y Tlaxcala en lo que va del año'], 'answerObesidad', /Más casos en lo que va de 20\d\d:\*\* (Puebla|Tlaxcala) \([\d,]+, frente a [\d,]+ en (Puebla|Tlaxcala)\)/, null],
   // Pares que no deben cambiar.
+  [['varicela en puebla vs tlaxcala'], 'answerObesidad', /Más casos esperados/, /en lo que va de/],
   [['¿Qué diferencia hay entre casos notificados y casos confirmados en el boletín?'], 'answerFAQ', /casos nuevos notificados/, null],
   [['ola de calor en sonora'], null, /^(?![\s\S]*Soy \*\*EpiBot\*\*)/, null],
   [['¿Las cifras son preliminares o definitivas? ¿Se corrigen después?'], 'answerFAQ', /preliminares/, null],

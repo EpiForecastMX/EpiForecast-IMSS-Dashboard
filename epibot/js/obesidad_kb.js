@@ -433,19 +433,25 @@ function answerRelease(q, ent, s, d, r) {
     const filas = nombres.slice(0, 6).map((n) => Object.values(v.series).find((x) => x.nivel === 'estado' && x.sexo === sexo && x.nombre === n)).filter(Boolean);
     // Rediseño conversacional: la comparación dice casos recientes, lo esperado y la tendencia; el error queda en la ficha.
     const TEND = { sube: 'va a subir', baja: 'va a bajar', estable: 'estable', incierto: 'sin señal clara', atipico: 'notificación atípica', pocos: 'muy pocos casos' };
+    // Mesa del 28-nov-2026 (F052): «compara la varicela entre Puebla y Tlaxcala en lo que va del año» pide el acumulado.
+    const pideAnio = /\b(en lo que va del? (ano|20\d\d)|lo que va del ano|este ano|en el ano|acumulad\w*)\b/.test(q);
     const llana = (x) => {
       const ind = indicadores(v, x);
       if (!ind || ind.F4 == null) return `- **${nombreEstado(x.nombre)}**: ${desempeno(x, v)}`;
       const vs = !ind.O4py ? '' : Math.round(Math.abs(ind.O4 / ind.O4py - 1) * 100) === 0 ? ', igual que hace un año' : ind.O4py ? `, ${ind.O4 >= ind.O4py ? `${Math.round((ind.O4 / ind.O4py - 1) * 100)} % más` : `${Math.round((1 - ind.O4 / ind.O4py) * 100)} % menos`} que hace un año` : '';
-      return `- **${nombreEstado(x.nombre)}**: ${ent0(ind.O4)} casos en las últimas 4 semanas${vs}; se esperan unos ${ent0(ind.F4)} en las próximas 4 (${TEND[ind.tendencia]}; confiabilidad ${confiabilidad(v, x, esControl(v)).nivel}).`;
+      const anio = pideAnio ? ` En lo que va de ${ind.anio}: ${ent0(ind.ytd)} casos.` : '';
+      return `- **${nombreEstado(x.nombre)}**: ${ent0(ind.O4)} casos en las últimas 4 semanas${vs}; se esperan unos ${ent0(ind.F4)} en las próximas 4 (${TEND[ind.tendencia]}; confiabilidad ${confiabilidad(v, x, esControl(v)).nivel}).${anio}`;
     };
     // Con dos o más estados nombrados, primero el veredicto: cuál tendrá más casos.
     const conF = filas.map((x) => ({ x, ind: indicadores(v, x) })).filter((y) => y.ind && y.ind.F4 != null).sort((p, q2) => q2.ind.F4 - p.ind.F4);
     // «¿Dónde sube más rápido?»: primero el ritmo de cambio (mesa agéntica, fase 1), luego cuál tendrá más casos.
     const baja = RAPIDEZ_BAJA.test(q);
     const ritmo = !top && (baja || RAPIDEZ.test(q)) ? lineaRitmo(filas.map((x) => ({ nombre: nombreEstado(x.nombre), serie: serieDeVista(v, { estado: x.nombre, sexo }) })).filter((f) => f.serie), baja ? 'baja' : 'sube') : null;
+    const porAnio = pideAnio ? [...conF].sort((p, q2) => q2.ind.ytd - p.ind.ytd) : null;
+    const lineaAnio = porAnio && porAnio.length >= 2
+      ? [`**Más casos en lo que va de ${porAnio[0].ind.anio}:** ${nombreEstado(porAnio[0].x.nombre)} (${ent0(porAnio[0].ind.ytd)}, frente a ${ent0(porAnio[1].ind.ytd)} en ${nombreEstado(porAnio[1].x.nombre)}).`, ''] : [];
     const veredicto = !top && conF.length >= 2
-      ? [...(ritmo ? [ritmo, ''] : []), `**Más casos esperados:** ${nombreEstado(conF[0].x.nombre)} (unos ${ent0(conF[0].ind.F4)} en las próximas 4 semanas, frente a ${ent0(conF[1].ind.F4)} en ${nombreEstado(conF[1].x.nombre)}).`, '']
+      ? [...lineaAnio, ...(ritmo ? [ritmo, ''] : []), `**Más casos esperados:** ${nombreEstado(conF[0].x.nombre)} (unos ${ent0(conF[0].ind.F4)} en las próximas 4 semanas, frente a ${ent0(conF[1].ind.F4)} en ${nombreEstado(conF[1].x.nombre)}).`, '']
       : [];
     return fin([`**${r.etiqueta}: comparación de estados, ${sexoTxt}**${top ? ' (los cinco con más casos esperados; nombra dos o más estados para compararlos)' : ''}`, '',
       ...veredicto, ...filas.map(llana), '', '_Casos notificados, sin ajustar por población. Pregunta «¿qué tan confiable es?» para ver el detalle de la confiabilidad._', '<!--DETALLE-->',
