@@ -746,6 +746,11 @@ const FAQ = [
 // que la tabla, de la más específica a la más general. `conPad`: también con un padecimiento nombrado.
 const gobierno = (d) => d?.resumen_padecimientos?.gobierno;
 const PRIORITARIAS = [
+  // Mesa del 28-nov-2026 (F004, Gemma): el boletín separa el dengue por gravedad (A97.0, A97.1, A97.2) y el proyecto suma
+  // las tres en un solo dengue; antes se contestaba con el histórico anual sin decirlo.
+  { re: /\b(dengue (grave|no grave|con signos de alarma|sin signos)|(grave|no grave) (vs|contra|frente a|y) (dengue )?(no grave|grave|con signos))\b/, conPad: true,
+    txt: (d, q) => /\b(diferencia|que es|signos de alarma|sintoma\w*)\b/.test(q) && !/\b(cuant\w*|casos|vs|desglose|separa\w*)\b/.test(q) ? null
+      : 'El boletín reporta el dengue en tres renglones: **no grave, con signos de alarma y grave** (A97.0, A97.1 y A97.2). EpiForecast-MX los **suma en un solo dengue** para pronosticarlo, así que no tengo el desglose por gravedad ni su pronóstico por separado. Sí puedo darte el dengue total en tu estado; por ejemplo, «¿cómo va el dengue en Veracruz?».' },
   { re: /\b(que boletin (usan|es el ultimo|es el mas reciente)|cual es el ultimo boletin|ultimo boletin (publicado|disponible)|boletin mas reciente|en que fecha (estuvo disponible|se publico|salio))\b/,
     txt: (d) => { const l = lineaUltimoBoletin(d); return l ? `${l} Es la fuente de la última semana con datos; el boletín suele salir con dos o tres semanas de rezago.` : null; } },
   { re: /\b(covariables?|variables (climaticas|externas|exogenas)|regresor(es)?|univariad\w*|fenomeno del nino|enso|incorpora(n)? (el )?clima|usa(n)? (el )?clima|el clima (influye|afecta)|influye el clima|sola historia|solo la historia)\b/, conPad: true,
@@ -787,7 +792,7 @@ export function answerFAQ(q, ent, s, d) {
   const conPad = ent.padecimiento || (ent.padecimientos || []).length;
   for (const p of PRIORITARIAS) {
     if (!p.re.test(q) || (conPad && !p.conPad)) continue;
-    const t = p.txt(d);
+    const t = p.txt(d, q);
     if (t) return `${t}\n<!--SIN_GRAFICA-->`;
   }
   for (const [re, txt] of FAQ) {
