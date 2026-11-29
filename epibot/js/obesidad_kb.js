@@ -280,7 +280,9 @@ export function answerReleasesMixtos(q, ent, s, d) {
   return [...veredicto, 'Cada padecimiento tiene su propio pronóstico, así que los doy por separado:', '', ...filas, '<!--SIN_GRAFICA-->'].join('\n');
 }
 
-export const PREGUNTA_ERROR = /\b(error\w*|smape|atinad\w*|acert\w*|precision|precis[oa]|que tan bien|le fue|confiab\w*|desvi\w*|fallo|se equivoc\w*)\b/;
+// Pide una lista de estados aunque nombre uno («¿en qué estados hay más casos además de Jalisco?»).
+const PIDE_LISTA = / (que|cual|cuales) (estado|estados|entidad|entidades) | (estados|entidades) (con|por) | ranking | top \d| donde (hay|sube|aumenta|crece|baja|disminuye) | lugar | posicion /;
+export const PREGUNTA_ERROR =/\b(error\w*|smape|atinad\w*|acert\w*|precision|precis[oa]|que tan bien|le fue|confiab\w*|desvi\w*|fallo|se equivoc\w*)\b/;
 function answerRelease(q, ent, s, d, r) {
   // Si la pregunta nombra además otro padecimiento, modelado o no, la responde su handler.
   if (ent.padecimiento && ent.padecimiento !== r.pad) return null;
@@ -301,6 +303,10 @@ function answerRelease(q, ent, s, d, r) {
   // Con dos o más estados nombrados, también «¿en qué estado baja más rápido, en Yucatán, Veracruz o Tabasco?» (que pedía los
   // estados con más casos de todo el país) es una comparación entre ellos (batería ciega S, mesa agéntica).
   if ((tipoPedido === 'serie' || tipoPedido === 'mapa' || tipoPedido === 'entidades') && estadosEnConsulta(v, q).length >= 2) tipoPedido = 'comparador';
+  // Un solo estado nombrado («compara la conjuntivitis de este año con la del pasado en Yucatán», «¿habrá más casos en
+  // Coahuila?», «Tlaxcala frente al promedio nacional») pregunta por ESE estado: la lista de los cinco con más casos lo
+  // omitía (calificador del EpiBot, 28-nov-2026). Una lista pedida («¿qué estados tienen más casos?») sigue siendo lista.
+  if (estadosEnConsulta(v, q).length === 1 && (tipoPedido === 'comparador' || (tipoPedido === 'entidades' && !PIDE_LISTA.test(` ${qTipo} `)))) tipoPedido = 'serie';
   const pidioSexo = sinSexo && ((ent.sexo && ent.sexo !== 'general') || tipoPedido === 'sexo');
   if (sinSexo) ent = { ...ent, sexo: undefined };
   const tipo = pidioSexo && tipoPedido === 'sexo' ? tipoEfectivo('', ent) : tipoPedido;

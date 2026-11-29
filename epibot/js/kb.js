@@ -6265,6 +6265,7 @@ function botonesDeOpciones(texto, estado) {
 }
 
 let _comparacionPrevia = null;
+const CUAL_DE_LOS_DOS = /\bcual (de (las|los) dos|(va|esta|anda) (peor|mejor)|sube mas|subio mas|baja mas|bajo mas|crecio mas|aumento mas|tiene mas( casos)?|tiene peor|es peor|es mas grave)\b/;
 // Plan canónico 2.6: los estados de la última comparación entre estados, para que «¿y Nuevo León?» los sume a la comparación.
 let _estadosComparados = null;
 function seguimientoConContexto(texto) {
@@ -6276,6 +6277,12 @@ function seguimientoConContexto(texto) {
   // Memoria de lugar (mesa agéntica, fase 1): «en mi estado» y el padecimiento que sigue a una conversación sobre un estado.
   const recordado = conLugarRecordado(qn, ent, lastEntities);
   if (recordado) return recordado;
+  // «¿Cuál subió más?» o «¿cuál de los dos…?» tras preguntar el mismo padecimiento en dos estados seguidos.
+  if (CUAL_DE_LOS_DOS.test(qn) && lastEntities._estadosPrevios && !ent.padecimiento && !(ent.padecimientos || []).length && !ent.estado) {
+    const { pad, estados } = lastEntities._estadosPrevios;
+    const sx = ent.sexo || (lastEntities.sexo && lastEntities.sexo !== 'general' ? lastEntities.sexo : '');
+    return `${pad} en ${estados[0]} y ${estados[1]}${sx ? ` ${sx}` : ''} ${qn.match(/\b(peor|mejor|sube mas|subio mas|baja mas|bajo mas|tiene mas|mas grave)\b/)?.[0] || 'cual'}`;
+  }
   // «¿Cuál de las dos…?» tras nombrar dos padecimientos.
   if (/\bcual (de (las|los) dos|(va|esta|anda) (peor|mejor)|sube mas|tiene mas( casos)?|es peor|es mas grave)\b/.test(qn) && (lastEntities._padsPrevios || []).length >= 2 && !ent.padecimiento) {
     const sx = ent.sexo || (lastEntities.sexo && lastEntities.sexo !== 'general' ? lastEntities.sexo : '');
@@ -6405,6 +6412,7 @@ async function _resolveConContexto(query) {
   // Las entidades del texto del turno se detectan una vez (antes se recalculaban hasta cinco veces).
   const entTurno = detectEntities(norm(texto));
   const padAntes = lastEntities.padecimiento;
+  const estAntes = lastEntities.estado;
   const padAnteriorPrev = lastEntities._padAnterior;
   const r = await _resolveConContextoBase(texto);
   // El padecimiento que respondió un release queda en el contexto aunque la consulta lo nombrara por sinónimo.
@@ -6451,6 +6459,16 @@ async function _resolveConContexto(query) {
   }
   if (!lastEntities._padAnterior && padAnteriorPrev && lastEntities.padecimiento) lastEntities = { ...lastEntities, _padAnterior: padAnteriorPrev };
   if (!lastEntities.estado && entTurno.estado) lastEntities = { ...lastEntities, estado: entTurno.estado };
+  // Dos estados en turnos seguidos con el mismo padecimiento («conjuntivitis en Baja California», «¿y Sonora?») valen para
+  // «¿cuál subió más?» o «¿cuál de los dos…?» (calificador del EpiBot, 28-nov-2026: la consulta se quedaba sin respuesta).
+  if (lastEntities.padecimiento && lastEntities.padecimiento === padAntes && estAntes && lastEntities.estado &&
+    norm(estAntes) !== norm(lastEntities.estado) && !(entTurno.padecimientos || []).length) {
+    const { _padsPrevios, ...resto } = lastEntities;
+    lastEntities = { ...resto, _estadosPrevios: { pad: nombreCtx(lastEntities.padecimiento), estados: [estAntes, lastEntities.estado] } };
+  } else if (lastEntities._estadosPrevios && (lastEntities.padecimiento !== padAntes || (lastEntities._padsPrevios || []).length)) {
+    const { _estadosPrevios, ...resto } = lastEntities;
+    lastEntities = resto;
+  }
   // Plan canónico 1.6: «¿es seguro viajar a … por el dengue?» nunca abre con una tendencia como si fuera una respuesta de seguridad.
   if (VIAJE_SEGURIDAD.test(norm(query)) && r.response && /\d/.test(r.response) && !HANDLERS_DE_AYUDA.has(r.handler)) notas.unshift(NOTA_VIAJE);
   const sint = notaSintomas(norm(query));
