@@ -26,6 +26,8 @@ import boletin_semana_historia as historia  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 W43 = RAIZ / 'assets/boletin/2026-w43'
+# La revisión corregida de la semana 43. Antes se leía de actual.json, que avanza cada semana (hoy apunta a la 45).
+W43_R1 = RAIZ / 'assets/boletin/2026-w43-r1'
 NO_PUBLICADO = dict(semantica='no_publicado', desde=2025, nota='prueba', evidencia=[])
 
 
@@ -117,12 +119,11 @@ class FuenteReal(unittest.TestCase):
 
 
 class FotoCorregida(unittest.TestCase):
-    """La foto vigente (actual.json) es la revisión corregida de la semana 43."""
+    """La revisión corregida de la semana 43 (2026-w43-r1), fijada por carpeta y no por actual.json."""
 
     @classmethod
     def setUpClass(cls):
-        actual = json.loads((RAIZ / 'assets/boletin/actual.json').read_text())
-        cls.carpeta = RAIZ / actual['carpeta']
+        cls.carpeta = W43_R1
         cls.datos = json.loads((cls.carpeta / 'data.json').read_text())
         cls.ids = {d['id']: d for d in cls.datos['diseases']}
 

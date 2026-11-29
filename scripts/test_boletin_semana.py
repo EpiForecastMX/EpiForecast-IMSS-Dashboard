@@ -30,6 +30,8 @@ import boletin_semana_historia as historia  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 W42 = RAIZ / 'assets/boletin/2026-w42'
+# Simbología verificada (págs. 9 y 10) de la revisión corregida de la semana 43; la foto vigente avanza cada semana.
+W43_R1 = RAIZ / 'assets/boletin/2026-w43-r1'
 URL = 'https://www.gob.mx/cms/uploads/attachment/file/1113914/Boletin-4226.pdf'
 _ACTUAL = json.loads((RAIZ / 'assets/boletin/actual.json').read_text())
 VIGENTE = RAIZ / _ACTUAL['carpeta']
@@ -60,7 +62,7 @@ class RegresionSemana42(unittest.TestCase):
         anterior = cls.tmp / 'anterior-con-simbologia'
         anterior.mkdir()
         datos = json.loads((W42 / 'data.json').read_text())
-        datos['meta']['symbols'] = json.loads((VIGENTE / 'data.json').read_text())['meta']['symbols']
+        datos['meta']['symbols'] = json.loads((W43_R1 / 'data.json').read_text())['meta']['symbols']
         (anterior / 'data.json').write_text(json.dumps(datos, ensure_ascii=False))
         cls.rc, cls.out, cls.err = correr(*base(anterior, cls.tmp / 'foto'))
 
@@ -94,8 +96,11 @@ class RegresionSemana42(unittest.TestCase):
         self.assertEqual(verif.pop('printed_markers'),
                          {'-': marcas.count('-'), 'n.d.': marcas.count('n.d.')})
         self.assertEqual(verif.pop('dash_semantics_overrides'), [])
-        # La simbología heredada se declara como aviso; es lo único nuevo en las advertencias.
-        self.assertEqual(verif.pop('warnings'), [dict(tipo='simbologia_heredada', paginas=[9, 10])])
+        # La simbología heredada se declara como aviso, con su origen (ea71dae2): la foto anterior y el SHA-256 de su PDF.
+        # Es lo único nuevo en las advertencias.
+        self.assertEqual(verif.pop('warnings'), [dict(
+            tipo='simbologia_heredada', origen='HEREDADO', paginas=[9, 10],
+            heredada_de=dict(periodo='2026-W42', pdf_sha256=hashlib.sha256((W42 / 'boletin-4226.pdf').read_bytes()).hexdigest()))])
         self.assertEqual((json.dumps(verif, ensure_ascii=False, indent=2) + '\n').encode(),
                          (W42 / 'verification.json').read_bytes())
         # Cada guion conservado era un 0 en la foto publicada; ninguna cifra cambió.
