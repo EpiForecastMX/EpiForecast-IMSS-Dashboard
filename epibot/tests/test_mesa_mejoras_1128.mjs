@@ -63,7 +63,9 @@ const CASOS = [
   [['Oiga joven como se escribe para buscar a michoacan'], 'answerCharla', /Se escribe \*\*Michoacán\*\*/, null],
   [['datos de la semana 45'], 'answerSemanaFutura', /ya está en el boletín/, null],
   [['Quiero comparar la varicela entre Puebla y Tlaxcala en lo que va del año'], 'answerObesidad', /Más casos en lo que va de 20\d\d:\*\* (Puebla|Tlaxcala) \([\d,]+, frente a [\d,]+ en (Puebla|Tlaxcala)\)/, null],
+  [['Cuantos casos de dengue grave vs dengue no grave'], 'answerFAQ', /suma en un solo dengue/, null],
   // Pares que no deben cambiar.
+  [['diferencia entre dengue con signos de alarma y dengue grave segun la clasificacion que usan'], 'answerClinica', /fuente oficial/, /suma en un solo dengue/],
   [['varicela en puebla vs tlaxcala'], 'answerObesidad', /Más casos esperados/, /en lo que va de/],
   [['¿Qué diferencia hay entre casos notificados y casos confirmados en el boletín?'], 'answerFAQ', /casos nuevos notificados/, null],
   [['ola de calor en sonora'], null, /^(?![\s\S]*Soy \*\*EpiBot\*\*)/, null],
