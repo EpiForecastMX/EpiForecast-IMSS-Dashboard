@@ -285,7 +285,10 @@ export function answerLegacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadL
   const pad = ent.padecimiento;
   if (!LEGACY_PAD[pad] || (ent.padecimientos || []).length > 1) return null;
   const n = ` ${norm0(q).replace(/[^a-z0-9]+/g, ' ')} `;
-  if (LEGACY_ESPECIFICO.test(n)) return null;
+  // Mesa del 28-nov-2026 (F037, F038, F102, F103): «¿qué tan bueno es el modelo de depresión en Yucatán?» o «¿cuál fue el
+  // error?» piden la confiabilidad: «modelo» no la manda al volcado de la tabla, y la confiabilidad va primero.
+  const pideConf = /\b(que tan (bueno|buena|confiable|preciso|precisa|exacto|exacta|acertado)|cual (fue|es) el error|error (del modelo|medido|de su modelo)|que tan bien le fue)\b/.test(n);
+  if (LEGACY_ESPECIFICO.test(pideConf ? n.replace(/ (el |del |su )?modelos? /g, ' ') : n)) return null;
   const z = d?.zoom_series;
   if (!z) return null;
   const sexo = ent.sexo && ent.sexo !== 'general' ? ent.sexo : 'general';
@@ -301,8 +304,13 @@ export function answerLegacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadL
   const estados = geos.map((g) => { const y = serieLegacy(z, pad, g, sexo); return y && { ...y, id: g, nombre: nombreDeClave(g), nivel: 'estado' }; }).filter(Boolean);
   const v = { uncertainty_label: base.zz.intervalo_disponible ? '' : 'sin intervalo', observation_cutoff: null };
   const r = { nombre: LEGACY_NOMBRE[pad], consulta: LEGACY_PAD[pad], consultaVisible: LEGACY_PAD[pad] };
-  const lineas = respuestaLlana({ v, x, r, q, esControl: false, estados, sinSexo: false, confianzaTexto: confiabilidadLegacy(x, base.zz) });
+  const confTxt = confiabilidadLegacy(x, base.zz);
+  const lineas = respuestaLlana({ v, x, r, q, esControl: false, estados, sinSexo: false, confianzaTexto: confTxt });
   if (!lineas) return null;
+  if (pideConf && confTxt) {
+    const i = lineas.indexOf(confTxt);
+    if (i > 0) { lineas.splice(i, 1); lineas.unshift(confTxt, ''); }
+  }
   const sig = [
     ...botonesPeriodo(q, r.consulta, x),
     geo === 'nacional' ? { t: '¿Dónde hay más casos?', q: `mapa de ${r.consulta}` } : { t: 'Ver el total nacional', q: `${r.consulta} nacional` },

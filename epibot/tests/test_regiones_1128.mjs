@@ -1,5 +1,5 @@
 /**
- * Mesa de expertos del 28-nov-2026 (F172, F179, F181): macrorregiones. «¿Qué entidades del sureste tienen más…?» lista los
+ * Mesa de expertos del 28-nov-2026 (F172, F179, F181): macrorregiones; (F037, F038, F102) la confiabilidad de los originales va primero. «¿Qué entidades del sureste tienen más…?» lista los
  * estados de esa región y «¿cuál es la región con más…?» compara las cuatro; antes ambas recibían el total nacional.
  */
 import { test } from 'node:test';
@@ -69,7 +69,12 @@ const CASOS = [
   ['que estados del norte tienen mas intoxicacion por monoxido en invierno', /región Norte/, /Estado de México/],
   ['donde sube mas rapido la varicela en el norte', /en la región Norte/, null],
   ['¿Cuál es el estado del sureste con más casos de dengue?', /región Sureste/, /Jalisco/],
+  ['que tan bueno es el modelo de depresion en yucatan', /^\*\*Confiabilidad: \w+\.\*\*/, /Pronóstico 52 sem/],
+  ['¿Cuál fue el error del modelo de Alzheimer G30 en Jalisco?', /^\*\*Confiabilidad: \w+\.\*\*/, /Pronóstico 52 sem/],
+  ['que tan confiable es el pronostico de dengue en quintana roo', /^\*\*Confiabilidad: \w+\.\*\*/, null],
   // Pares que no deben cambiar.
+  ['dengue en quintana roo', /^\*\*Dengue en Quintana Roo:\*\*/, null],
+  ['modelo de depresion en yucatan', /Pronóstico 52 sem/, null],
   ['varicela en el centro de salud de puebla', /Varicela en Puebla/, /región/],
   ['conjuntivitis en baja california sur', /Baja California Sur/, /región/],
   ['¿qué estados tienen más varicela?', /estados con más casos esperados/, /región/],
