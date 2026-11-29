@@ -21,6 +21,18 @@ const { indicadores, confiabilidad } = await import('../js/resumen_llano.js');
 
 const filas = [];
 let corte = null;
+// Mesa del 28-nov-2026: cuántos superaron su prueba única y cuántos son control, contados en TODOS los releases (también los
+// sensibles, que no se listan): «¿cuántos padecimientos superaron la prueba de 2025?» sale de aquí, no de una cifra escrita.
+const gobierno = { total: 0, aceptados: 0, control_tras_rechazo: 0, control_sin_alternativa: 0 };
+for (const r of RELEASES) {
+  const ruta = join(raiz, 'publication', r.id, 'vista.json');
+  if (!existsSync(ruta)) continue;
+  const v = JSON.parse(readFileSync(ruta, 'utf-8'));
+  gobierno.total++;
+  if (v.caida_al_control) gobierno.control_tras_rechazo++;
+  else if (v.portafolio_igual_al_control === true) gobierno.control_sin_alternativa++;
+  else gobierno.aceptados++;
+}
 for (const r of RELEASES) {
   if (r.sensible) continue;
   const ruta = join(raiz, 'publication', r.id, 'vista.json');
@@ -52,7 +64,7 @@ for (const r of RELEASES) {
 }
 filas.sort((a, b) => a.id.localeCompare(b.id));
 // Una línea por padecimiento: diff legible y archivo compacto.
-const json = `{"schema":"resumen_padecimientos.v1","corte":${JSON.stringify(corte)},"padecimientos":[\n${filas.map((f) => JSON.stringify(f)).join(',\n')}\n]}\n`;
+const json = `{"schema":"resumen_padecimientos.v1","corte":${JSON.stringify(corte)},"gobierno":${JSON.stringify(gobierno)},"padecimientos":[\n${filas.map((f) => JSON.stringify(f)).join(',\n')}\n]}\n`;
 if (process.argv.includes('--check')) {
   const actual = existsSync(salida) ? readFileSync(salida, 'utf-8') : '';
   if (actual !== json) {

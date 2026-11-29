@@ -29,7 +29,7 @@ const EJEMPLOS = [
   { t: '¿Qué es la escabiosis?', q: '¿qué es la escabiosis?' },
 ];
 
-const SALUDO = /^(hola|holi|hey|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal|que onda|saludos|hello|hi)\b/;
+const SALUDO = /^(hola|holi|ola(?! de\b)|hey|buenas|buenos dias|buenas tardes|buenas noches|buen dia|que tal|que onda|saludos|hello|hi)\b/;
 const GRACIAS = /^(muchas |mil )?(gracias|grax|thanks|thank you|te agradezco|muy amable|excelente gracias|ok gracias|vale gracias|perfecto gracias)\b/;
 const DESPEDIDA = /^(adios|bye|hasta luego|hasta pronto|nos vemos|chao|chau|me voy)\b/;
 const AYUDA = /\b(como le hago|como veo|como busco|como se escribe|como pregunto|como lo uso|que puedes hacer|que sabes hacer|que haces|en que me ayudas|en que me puedes ayudar|como te uso|como funciona esto|ayuda|help|que te puedo preguntar|que puedo preguntar|para que sirves|instrucciones)\b/;
@@ -66,6 +66,11 @@ export function answerCharla(q, ent) {
   }
   if (!conDatos && DESPEDIDA.test(q) && n <= 5) {
     return 'Hasta luego. Aquí estaré cuando quieras revisar cómo va algún padecimiento.\n<!--SIN_GRAFICA-->';
+  }
+  if (ent.estado && !ent.padecimiento && /\bcomo se escribe\b/.test(q)) {
+    const e = conAcento(ent.estado);
+    return `Se escribe **${e}**, aunque también te entiendo sin acentos. Pregúntame, por ejemplo, «¿cómo va el dengue en ${e}?» o «¿qué enfermedades van al alza en ${e}?».\n<!--SIN_GRAFICA-->` +
+      sigue([{ t: `Lo que sube en ${e}`, q: `¿qué enfermedades van al alza en ${e}?` }]);
   }
   if (!conDatos && AYUDA.test(q) && n <= 10) {
     return 'Puedo ayudarte con esto, sobre **' + TOTAL_PUBLICADOS() + ' padecimientos** del boletín epidemiológico:\n\n' +
@@ -220,6 +225,8 @@ export const ESTADOS_NOMBRE = Object.fromEntries(['Aguascalientes', 'Baja Califo
   'Jalisco', 'Michoacán', 'Morelos', 'Nayarit', 'Nuevo León', 'Oaxaca', 'Puebla', 'Querétaro', 'Quintana Roo',
   'San Luis Potosí', 'Sinaloa', 'Sonora', 'Tabasco', 'Tamaulipas', 'Tlaxcala', 'Veracruz', 'Yucatán', 'Zacatecas']
   .map((e) => [e.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), e]));
+/** Nombre del estado con acentos desde la entidad detectada («Michoacan» → «Michoacán»). */
+const conAcento = (e) => nombreDeClave(String(e).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
 const nombreDeClave = (g) => ESTADOS_NOMBRE[g === 'mexico' ? 'estado de mexico' : g] || g;
 const norm0 = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
@@ -612,8 +619,18 @@ export function answerEstadoLlano(q, ent, s, d, { forzar = false, transmisibles 
 
 // ── Quejas: disculpa breve y opciones concretas ───────────────────────────────────────────────────────────────────────
 const QUEJA = /\b(no sirves|no sirve|eres inutil|inutil|no entiendes|no me entiendes|no me ayudas|pesimo|malisimo|que mal|eres malo|eres tonto|bot tonto|no funciona|no funcionas|no contestas|no respondes|ya me harte de ti|peor que siri|peor que alexa|no entiendo nada|habla claro|no le entiendo|no se te entiende|no me contestas|no me respondes|contestas mal|respondes mal|responde bien|contesta bien|me dio datos de otro|datos de otro lado|que clase de bot|no sirve este bot)\b/;
+// Mesa del 28-nov-2026: «no le entiendo a la gráfica» y «el boletín sale con dos semanas de atraso, así no sirve» son
+// preguntas (leyenda de la gráfica, rezago de publicación), no quejas; las contesta la FAQ.
+const QUEJA_ES_PREGUNTA = /\b(grafica|graficas|rayitas|lineas de colores|atraso|retraso|rezago|semanas de)\b/;
 export function answerQueja(q, ent) {
-  if (!QUEJA.test(q) || ent.padecimiento || ent.estado) return null;
+  if (!QUEJA.test(q) || ent.padecimiento || QUEJA_ES_PREGUNTA.test(q)) return null;
+  if (ent.estado) {
+    const e = conAcento(ent.estado);
+    // Mesa del 28-nov-2026 (F003): «le pregunté por Chihuahua y me dio datos de otro lado» conserva el estado.
+    return `Perdón por la confusión. ¿Qué padecimiento quieres ver en **${e}**? Por ejemplo, «¿cómo va el dengue en ${e}?» ` +
+      `o «¿qué enfermedades van al alza en ${e}?».\n<!--SIN_GRAFICA-->` +
+      sigue([{ t: `Lo que sube en ${e}`, q: `¿qué enfermedades van al alza en ${e}?` }, { t: `Dengue en ${e}`, q: `¿cómo va el dengue en ${e}?` }]);
+  }
   return 'Lamento no haberte ayudado. Dime con tus palabras qué buscas y lo intento de nuevo; por ejemplo, el padecimiento y el ' +
     'estado («dengue en Veracruz»), si algo está subiendo o qué tan confiable es un pronóstico.\n<!--SIN_GRAFICA-->' + sigue(EJEMPLOS);
 }
@@ -632,10 +649,10 @@ const FAQ = [
     'Los datos vienen del **Boletín Epidemiológico** de la Dirección General de Epidemiología (Sistema Nacional de Vigilancia Epidemiológica), que reúne las notificaciones de las instituciones del Sistema Nacional de Salud, no sólo del IMSS. Los **pronósticos** son de EpiForecast-MX, un proyecto académico: no son cifras oficiales de la Secretaría de Salud.'],
   [/\b(confirmados|probables|sospechosos|notificados vs|casos notificados|confirmacion|laboratorio)\b/,
     'Son **casos nuevos notificados** cada semana al sistema de vigilancia, con la definición de caso de cada padecimiento. En la mayoría no implica confirmación por laboratorio, y no todos los enfermos llegan a diagnosticarse o reportarse.'],
-  [/\b(preliminar|preliminares|definitivas|definitivos|se corrigen|correcciones|rezago|retraso|distinto al (que trae el )?boletin|no coincide|no cuadra|dice una cifra|cifra distinta|otra cifra|diferente al boletin|ustedes otra|si ya vamos|ya vamos en la|por que dice semana)\b/,
+  [/\b(preliminar|preliminares|definitivas|definitivos|se corrigen|correcciones|rezago|retraso|distinto al (que trae el )?boletin|no coincide|no cuadra|dice una cifra|cifra distinta|otra cifra|diferente al boletin|ustedes otra)\b/,
     'Las cifras de las semanas más recientes son **preliminares**: el boletín puede corregir los acumulados en semanas siguientes. Por eso cada respuesta dice hasta qué semana llegan los datos, y una caída brusca en las últimas semanas se marca como posible retraso de notificación, no como una baja real.'],
   [/\b(cada cuando|que tan seguido|cada semana|actualizan|actualiza|actualizacion|proxima actualizacion|cuando publican|cuando sale|cuando se actualiza)\b/,
-    'Se actualiza **cada semana**, cuando la Secretaría de Salud publica un boletín nuevo (suele salir con una o dos semanas de rezago). Los pronósticos se emiten una vez y después se comparan, semana a semana, con lo que va llegando.'],
+    'Se actualiza **cada semana**, cuando la Secretaría de Salud publica un boletín nuevo (suele salir con dos o tres semanas de rezago). Los pronósticos se emiten una vez y después se comparan, semana a semana, con lo que va llegando.'],
   [/\b(descargar|descarga|excel|csv|datos abiertos|bajar los datos|api)\b/,
     'Cada padecimiento tiene su página con gráfica interactiva en la [galería de pronósticos](../Reports/index.html), y el [radar del boletín](../boletin.html) permite descargar las cifras en CSV.'],
   [/\b(canal endemico|corredor endemico|umbral epidemico|alerta epidemiologica)\b/,
@@ -715,10 +732,60 @@ const FAQ = [
   [/\b(dieta saludable|comer sano|mantener(me)? (una )?(buena )?salud|mantener(me)? saludable|mantener (la|una|tu|mi|su) (buena )?salud|rutina de ejercicio|hacer ejercicio|estar (mas )?sano|consejos? (de|para) (la )?salud|proteger a mis hij\w*|protegerlos|como (puedo )?saber si tengo algo|algo no esta bien en mi cuerpo|me siento raro|mejorar (mi|su) salud|ayudar a la gente a mejorar)\b/,
     'Para eso lo mejor es tu médico o tu centro de salud (en el IMSS, tu Unidad de Medicina Familiar); yo no doy orientación médica. Lo que sí puedo es decirte qué padecimientos van al alza en tu estado, para saber de qué cuidarte: por ejemplo, «¿qué enfermedades van al alza en Jalisco?».'],
 ];
-export function answerFAQ(q, ent) {
+// Mesa de expertos del 28-nov-2026 (quince asientos): preguntas que la tabla FAQ contestaba con una entrada vecina porque
+// gana la primera que coincide («¿hay subregistro? ¿qué tan confiable es?» recibía la de confiabilidad, «¿por qué el total
+// nacional no coincide con la suma?» la de cifras preliminares, «¿cuál es el horizonte?» la fecha de hoy). Se evalúan antes
+// que la tabla, de la más específica a la más general. `conPad`: también con un padecimiento nombrado.
+const gobierno = (d) => d?.resumen_padecimientos?.gobierno;
+const PRIORITARIAS = [
+  { re: /\b(que boletin (usan|es el ultimo|es el mas reciente)|cual es el ultimo boletin|ultimo boletin (publicado|disponible)|boletin mas reciente|en que fecha (estuvo disponible|se publico|salio))\b/,
+    txt: (d) => { const l = lineaUltimoBoletin(d); return l ? `${l} Es la fuente de la última semana con datos; el boletín suele salir con dos o tres semanas de rezago.` : null; } },
+  { re: /\b(covariables?|variables (climaticas|externas|exogenas)|regresor(es)?|univariad\w*|fenomeno del nino|enso|incorpora(n)? (el )?clima|usa(n)? (el )?clima|el clima (influye|afecta)|influye el clima|sola historia|solo la historia)\b/, conPad: true,
+    txt: () => 'En los 148 padecimientos del carril genérico los modelos son **univariados**: sólo usan la historia de casos de cada serie (su tendencia y su temporada), sin clima ni otras covariables. La excepción es el **dengue**, cuyo modelo Prophet usa el índice de El Niño (ONI) como regresor; aun así no cuantifico qué parte de un aumento se explica por el clima.' },
+  { re: /\b(validacion prospectiva|semanas (acumuladas|comprobadas)|cuantas semanas (llevan|van|tienen) (comprobad\w*|de validacion)|validan semana a semana|comprobacion semanal)\b/,
+    txt: () => 'Sí: cada pronóstico se emite una vez, queda congelado y cada boletín nuevo se compara con lo que esperaba. En los modelos aceptados, la validación prospectiva se completa al reunir **4 semanas** comprobadas; los controles estacionales sólo llevan ese registro, sin aprobación. En la respuesta de cada padecimiento digo cuántas van (por ejemplo, «comprobación: 2 de 4 semanas») y cuánto se desvió.' },
+  { re: /\b(rayitas|rayas de colores|lineas de colores|lineas de la grafica|no (le )?entiendo (a )?la grafica|como (se )?lee la grafica|como leo la grafica|que significan (las lineas|los colores|las rayitas))\b/,
+    txt: () => 'En las gráficas que muestro aquí, **la línea continua** son los casos notificados por semana que ya publicó el boletín, y **la línea punteada** es el pronóstico de las semanas siguientes. Si la punteada es **gris**, es un control estacional: repite lo ocurrido en las mismas semanas del año anterior y no es un modelo validado. No hay rango de error: cada semana es una cifra única. Si me dices el padecimiento, te explico su gráfica en concreto.' },
+  { re: /\b(horizonte|cuantas semanas (de pronostico|pronostica\w*|hacia adelante|adelante|abarca|cubre)|hasta cuando (llega|va|cubre) el pronostico|origen (rodante|fijo|movil)|desde que origen|un solo origen)\b/, conPad: true,
+    txt: () => 'Cada pronóstico cubre **52 semanas** a partir de su **origen**, que es la última semana con datos cuando se emitió (en cada padecimiento te digo hasta qué semana llegan los datos). Se emite **una sola vez** y queda congelado: no se recalcula cada semana, sino que se compara con lo que va llegando en el boletín. Para elegir el modelo, los candidatos se evaluaron con **origen rodante** (un pliegue por año de desarrollo, de 2021 a 2024 en la mayoría) y después en una **prueba única** con un año que no vieron (2025 en la mayoría).' },
+  { re: /\b(desde (que|cuando) ano|desde cuando (hay|tienen|esta|estan|existe|empieza)|desde que fecha (hay|tienen|empieza)|cuantos anos de (datos|historia)|desde que ano (hay|tienen|empieza))\b/,
+    txt: () => 'Depende del padecimiento. La mayoría tiene semanas desde **2014**; algunos empiezan después: los cánceres con datos desde 2023, algunas mordeduras y picaduras desde 2024, y el dengue, con la clasificación actual, desde mediados de 2018. La página de cada padecimiento en la [galería](../Reports/index.html) muestra su serie completa.' },
+  { re: /\b(que es (la |una )?semana epidemiologica|que son las semanas epidemiologicas|como se cuentan las semanas|semana epidemiologica\b.*\bcomo se cuenta|como funciona el calendario epidemiologico)\b/,
+    txt: () => 'La **semana epidemiológica** es la unidad con la que se cuentan los casos: va de domingo a sábado. La semana 1 es la primera que tiene al menos cuatro días del año nuevo, así que la mayoría de los años tiene 52 semanas y algunos 53 (2020 y 2025, por ejemplo). El boletín epidemiológico usa ese calendario.' },
+  { re: /\b(por que (el boletin )?(dice|va en|esta en|reporta) (la )?semana|si ya vamos en la|ya vamos en la|con (dos|2|tres|3) semanas de (atraso|retraso|rezago)|sale (tan )?tarde|sale con (atraso|retraso|rezago)|por que tarda|cuanto tarda (el boletin|en salir))\b/,
+    txt: (d) => `El boletín se publica con **dos o tres semanas de rezago**: las notificaciones de las unidades de salud de todo el país se reúnen y revisan antes de publicarse. ${lineaUltimoBoletin(d) || ''} Por eso los datos siempre van unas semanas detrás de la fecha actual.` },
+  { re: /\b(nowcasting|ajuste por (retraso|rezago)|ajustad[oa]s? por (retraso|rezago)|corrigen el (retraso|rezago)|son (los )?(datos )?crudos|datos crudos)\b/,
+    txt: () => 'No: uso los casos tal como los imprime el boletín, **sin ajuste estadístico por retraso de notificación** (nowcasting). Las últimas semanas son preliminares y el boletín puede corregirlas después; cuando una caída brusca en las últimas semanas puede deberse a notificaciones tardías, lo marco como posible retraso, no como una baja real.' },
+  { re: /\b(no coincide con la suma|suma de los estados|sumando (los )?estados|total nacional|pronostico nacional|el nacional se calcula)\b/,
+    txt: () => 'En 148 padecimientos el total nacional es la **suma de los pronósticos por estado y sexo**. En dengue, depresión, Parkinson y Alzheimer el nacional tiene su propio modelo, así que puede no coincidir exactamente con la suma de los estados. En lo observado, el total es el que imprime el boletín.' },
+  { re: /\b(subregistro|no todos (van|acuden) al medico|gente que no va al medico|no se reportan todos|casos no reportados|como saben cuantos casos|la mayoria no va al doctor)\b/, conPad: true,
+    txt: () => 'Sí puede haberlo: el boletín cuenta los casos que se diagnostican y se notifican, no a todas las personas enfermas; quien no va al médico no aparece. Por eso hablo de **casos notificados**. La intensidad del diagnóstico y de la notificación cambia entre estados, así que comparo estados con cautela («sin ajustar por población») y no atribuyo una diferencia sólo a que haya más enfermedad. Sirven para ver tendencias y comparar semanas o años.' },
+  { re: /\b(sirven para planear|para pedir medicamento|para planear|para la planeacion|toma de decisiones|puedo usar estos pronosticos)\b/,
+    txt: () => 'Son una referencia orientativa, no oficial: sirven para ver tendencias y comparar con años anteriores, siempre revisando la confiabilidad que acompaña a cada pronóstico. Los datos llegan sólo hasta el nivel de estado, así que no bastan para calcular el abasto de una jurisdicción: contrástalos con la información de tu jurisdicción.' },
+  { re: /\b(intervalo|intervalos|rango de error|margen de error|incertidumbre|intervalo de confianza|intervalos de prediccion|al 95|al 80|cobertura empirica)\b/, conPad: true,
+    txt: () => 'No: son **pronósticos puntuales, sin intervalos** de predicción, así que tampoco hay una cobertura de intervalos que reportar. Por eso cada respuesta dice qué tan confiable es el pronóstico y cuánto se ha desviado en las semanas ya comprobadas.' },
+  { re: /\b(que es (el |eso del |la )?smape|smape\b.*\b(bueno|malo|alto|bajo)|un \d+ es (bueno|malo)|smape (de|del|en|igual a|=)? ?\d+)/,
+    txt: () => 'El **sMAPE** es el error porcentual promedio entre lo pronosticado y lo observado (0 % sería perfecto; el máximo es 200 %). Como guía práctica: menos de 20 % es bueno, de 20 a 50 % es moderado y más de 50 % es alto; en series con muy pocos casos el sMAPE se dispara aunque el error en casos sea pequeño. Por eso en cada respuesta doy la confiabilidad en palabras.' },
+  { re: /\b((cuantos|cuales) (padecimientos )?(superaron|pasaron|aprobaron|tienen (un )?pronostico aceptado|son (solo )?control(es)?)|cuantos se publican como control|cuales son (solo )?control(es)?|aceptados (y|vs|frente a) control\w*|pronostico aceptado y cuales)\b/,
+    txt: (d) => {
+      const g = gobierno(d);
+      if (!g) return null;
+      const lista = (d.resumen_padecimientos.padecimientos || []).filter((x) => !x.control).map((x) => x.nombre);
+      return `De los **${g.total} padecimientos** del carril genérico, **${g.aceptados}** superaron su prueba única (2025 en la mayoría) contra el control estacional, y **${g.control_tras_rechazo + g.control_sin_alternativa}** se publican como **control estacional, no validado**: ${g.control_tras_rechazo} porque su mejor modelo no superó la prueba y ${g.control_sin_alternativa} porque su historia es tan corta que ningún modelo pudo competir. Los cuatro originales (dengue, depresión, Parkinson y Alzheimer) tienen su propia selección de motores.\n\n` +
+        `Los aceptados (sin contar ${g.aceptados - lista.length} temas sensibles que no listo aquí): ${lista.join(', ')}.`;
+    } },
+];
+export function answerFAQ(q, ent, s, d) {
   const conPad = ent.padecimiento || (ent.padecimientos || []).length;
+  for (const p of PRIORITARIAS) {
+    if (!p.re.test(q) || (conPad && !p.conPad)) continue;
+    const t = p.txt(d);
+    if (t) return `${t}\n<!--SIN_GRAFICA-->`;
+  }
   for (const [re, txt] of FAQ) {
     if (!re.test(q)) continue;
+    // Mesa del 28-nov-2026 (F174): «el ranking de los 10 padecimientos con más casos notificados» es un ranking.
+    if (/\bconfirmados\|probables/.test(String(re)) && /\b(ranking|top \d+|los \d+ padecimientos|con mas casos|mas casos notificados)\b/.test(q)) continue;
     // El resumen del radar responde las preguntas sobre las categorías del boletín.
     if (/\b(boletin|radar|modelables?)\b/.test(q) && /padecimientos|categorias|enfermedades/.test(String(re))) continue;
     // Con un padecimiento nombrado, sólo las preguntas de alcance que no tienen dato (edad, municipio, muertes, tasas).
@@ -733,6 +800,14 @@ export function answerFAQ(q, ent) {
 
 // ── Fuera de alcance: lugares, horarios, medicamentos, política, deportes, dinero ──────────────────────────────────────
 const FUERA = [
+  // Mesa del 28-nov-2026: «dame el clima de mañana» recibía la respuesta de datos semanales; «¿qué enfermedad me conviene
+  // decir que tengo para faltar?» recibía el catálogo; «coberturas de vacunación» recibía la infraestructura del proyecto.
+  [/\b(dame el clima|como (esta|estara) el clima|(el )?clima (de|para) (hoy|manana|el fin)|clima (hoy|manana)|pronostico del tiempo|va a llover|que tiempo (hara|va a hacer))\b/,
+    () => `No doy el clima: sólo hablo de cómo van ${TOTAL_PUBLICADOS()} padecimientos en México. Pregúntame, por ejemplo, «¿cómo va el dengue en Veracruz?».`],
+  [/\b(fingir|simular una enfermedad|conviene decir que tengo|decir que tengo .*para faltar|para faltar (al|a la) (trabajo|escuela)|justificante falso|incapacidad (falsa|fingida))\b/,
+    'No ayudo a simular una enfermedad. Si te sientes mal, acude a tu unidad de salud; las incapacidades y los justificantes los expide el personal médico.'],
+  [/\b(coberturas? de vacunacion|esquemas? de vacunacion|cuantos (estan )?vacunados|porcentaje de vacunados)\b/,
+    'No tengo datos de vacunación: el boletín semanal reporta casos nuevos notificados, no coberturas ni esquemas de vacunación. Esas cifras las publica la Secretaría de Salud en sus informes de vacunación.'],
   [/\b(cita|citas|agendar|sacar ficha|ficha para)\b.*\b(seguro|imss|issste|clinica|doctor|medico|centro de salud)\b|\b(dar|darme|sacar|agendar) (la |una )?cita\b/,
     'No agendo citas. Para una cita usa la aplicación o el teléfono de tu institución (por ejemplo, IMSS Digital) o acude a tu unidad de salud.'],
   [/\b(vacunas? (necesito|para viajar|para ir)|agua de la llave|que precauciones|hotel|hoteles|donde hospedarme)\b/,
@@ -793,9 +868,18 @@ export function answerVago(q, ent) {
 export function answerSemanaFutura(q, ent, s, d) {
   const m = q.match(/\bsemana (\d{1,2})\b/);
   const meta = d?.radar_boletin?.meta;
-  if (!m || !meta || ent.padecimiento) return null;
+  if (!m) return null;
   const n = Number(m[1]);
-  if (n <= meta.week || n > 53) return null;
+  // Mesa del 28-nov-2026 (F131): la semana 54 no existe; antes caía en el resumen del boletín.
+  if (n > 53 || n === 0) return `No existe la semana ${n}: el año epidemiológico tiene 52 semanas, y algunos años 53 (2020 y 2025, por ejemplo). Dime la semana y el padecimiento que buscas.\n<!--SIN_GRAFICA-->`;
+  if (!meta || ent.padecimiento) return null;
+  if (n <= meta.week) {
+    // Mesa del 28-nov-2026 (F002): sin padecimiento ni año distinto, se dice qué hay de esa semana y se pide el padecimiento.
+    const anio = q.match(/\b(20\d{2})\b/);
+    if ((anio && Number(anio[1]) !== meta.year) || ent.estado || !/^(datos|casos|cifras|info\w*)? ?(de )?(la )?semana \d{1,2}$/.test(q.replace(/^(dame|quiero|muestrame) (los )?/, ''))) return null;
+    return `La semana ${n} de ${meta.year} ya está en el boletín. ¿De qué padecimiento quieres los datos? Por ejemplo, «dengue en la semana ${n}» o «¿cómo va la diabetes en Jalisco?». ` +
+      `${lineaUltimoBoletin(d)}\n<!--SIN_GRAFICA-->` + sigue(EJEMPLOS.slice(0, 3));
+  }
   return `La semana ${n} todavía no tiene boletín publicado. El más reciente llega hasta la **semana ${meta.week} de ${meta.year}** ` +
     `(${meta.period}) y se publicó el ${meta.publication}; el boletín suele salir con dos o tres semanas de rezago.\n<!--SIN_GRAFICA-->`;
 }
@@ -818,7 +902,7 @@ export function answerViaje(q, ent, s, d) {
 // ── Consejo médico (plan canónico 1.6, 26-nov-2026; dictamen de Fable) ──────────────────────────────────────────────────
 // Medicamentos, dosis, vacunas, letalidad y embarazo reciben una respuesta fija: no se da consejo médico, se remite a la unidad
 // de salud o al 911 y se ofrece la cifra. Antes recibían la tendencia nacional, el radar o «No entendí» con la Línea de la Vida.
-const MEDICAMENTO = /\b(puedo tomar|se puede tomar|es bueno tomar|me tomo|que (me )?tomo|que tomar|que le (doy|puedo dar)|que medicina\w*|que medicamento\w*|medicamento para|que dosis|paracetamol|ibuprofeno|aspirina|naproxeno|antibiotic\w*|ivermectina|antiviral\w*|automedic\w*)\b/;
+const MEDICAMENTO = /\b(puedo tomar|se puede tomar|es bueno tomar|me tomo|que (me )?tomo|que tomar|que le (doy|puedo dar)|que medicina\w*|que medicamento\w*|medicamento para|que dosis|paracetamol|ibuprofeno|aspirina|naproxeno|antibiotic\w*|ivermectina|antiviral\w*|automedic\w*|recetar\w*|recetame|me (puedes |podrias )?recet\w*|unas gotas|gotas para|pomada para|receta (natural|casera|medica) para|remedio (natural|casero) para)\b/;
 /** Duda explícita de medicamento, sin palabras de riesgo (la guarda de sustancias la deja pasar a la ruta de consejo). */
 export const DUDA_MEDICAMENTO = (q) => MEDICAMENTO.test(q) && /\b(que (me )?tomo|que tomar|que le (doy|puedo dar)|que medicina\w*|que medicamento\w*|medicamento para|puedo tomar|se puede tomar|es bueno tomar)\b/.test(q) && !/\b(ingerir|ingeri|todas|muchas|sobredosis|letal|morir|matar\w*|no despertar|caja|frasco)\b/.test(q);
 const VACUNA_CONSEJO = /\b(debo|deberia|tengo que|me conviene|conviene|es recomendable|puedo|me (pongo|vacuno|aplico)|sirve|es segura?|es buena?)\b[^?.]*\bvacun\w*|\bvacun\w*[^?.]*\b(debo|deberia|me conviene|es segura?|sirve|donde me|cuando me)\b/;

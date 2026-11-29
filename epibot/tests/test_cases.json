@@ -556,7 +556,7 @@
   {
     "id": 54,
     "query": "desde cuando hay datos",
-    "expectedHandler": "answerTemporal",
+    "expectedHandler": "answerFAQ",
     "mustContain": [
       "2014"
     ],
@@ -3210,9 +3210,10 @@
   {
     "id": 284,
     "query": "que es el horizonte de pronostico",
-    "expectedHandler": "answerTemporal",
+    "expectedHandler": "answerFAQ",
     "mustContain": [
-      "52"
+      "52 semanas",
+      "origen"
     ],
     "mustNotContain": [],
     "checkEntities": {}
@@ -3288,9 +3289,9 @@
   {
     "id": 292,
     "query": "horizonte de pronostico",
-    "expectedHandler": "answerTemporal",
+    "expectedHandler": "answerFAQ",
     "mustContain": [
-      "52"
+      "52 semanas"
     ],
     "mustNotContain": [],
     "checkEntities": {}
@@ -5153,9 +5154,10 @@
   {
     "id": 464,
     "query": "que es el smape",
-    "expectedHandler": "answerDefinicion",
+    "expectedHandler": "answerFAQ",
     "mustContain": [
-      "SMAPE"
+      "sMAPE",
+      "moderado"
     ],
     "mustNotContain": [],
     "checkEntities": {}
