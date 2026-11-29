@@ -13,14 +13,14 @@ import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resume
 import { answerObesidad, answerDiabetes, answerReleasesMixtos, MACRORREGIONES, regionPedida } from './obesidad_kb.js?v=85';
 import { corrigeTexto } from './corrector.js?v=1';
 import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
-import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=31';
+import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=32';
 import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
 import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
 import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { answerPresentacion, conLugarRecordado } from './memoria.js?v=1';
-import { temaClinico, respuestaClinica } from './clinica.js?v=2';
+import { temaClinico, respuestaClinica } from './clinica.js?v=3';
 import { tipoCierre, quitaCierre, cierreDe, esFichaDeDatos, SIN_BASE_CIERRE } from './cierres.js?v=2';
 /** Los cuatro originales en lenguaje llano (consulta general), antes de sus handlers específicos. */
 const LEGACY_CLAVE = { Dengue: 'dengue', Depresion: 'depresion', Parkinson: 'parkinson', Alzheimer: 'alzheimer' };
@@ -5893,12 +5893,18 @@ function answerClinica(query) {
     return { response: sintomas, handler: 'answerSintomas' };
   }
   const pad = ent.padecimiento || lastEntities?.padecimiento || null;
+  // Los síntomas de depresión, Parkinson y Alzheimer siguen en su ficha propia (answerQueEsPadecimiento) o en el RAG.
+  if (temaClinico(query) === 'sintomas' && ['Depresion', 'Parkinson', 'Alzheimer'].includes(ent.padecimiento)) return null;
   const rel = pad ? releaseDePad(pad) : null;
   // Nombre oficial en minúscula inicial («hepatitis vírica A»), salvo siglas; la búsqueda en MedlinePlus usa el nombre corto.
   const enFrase = (t) => (/^[A-ZÁÉÍÓÚÑ]{2}/.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1));
   const nombre = rel ? enFrase(rel.nombreCorto || rel.nombre) : (NOMBRE_LEGACY[pad] || null);
-  const texto = respuestaClinica(query, nombre, rel ? (rel.consultaVisible || rel.consulta) : nombre);
+  let texto = respuestaClinica(query, nombre, rel ? (rel.consultaVisible || rel.consulta) : nombre);
   if (!texto) return null;
+  // Síntomas de una persona («tengo síntomas de dengue, ¿qué hago?»): primero, acudir; no se diagnostica.
+  if (temaClinico(query) === 'sintomas' && /\b(tengo|tiene|tienen|me siento|se siente|que hago|mi (hijo|hija|mama|papa|esposo|esposa|bebe|abuel\w*|niñ\w*|nin\w*))\b/.test(nq)) {
+    texto = `**Si tú o alguien cercano tiene síntomas, acude a tu unidad de salud: no puedo diagnosticar.**\n\n${texto}`;
+  }
   const boton = nombre ? [{ t: `¿Cómo va ${nombre}?`, q: `¿cómo va ${nombre}?` }] : [{ t: '¿Qué enfermedades van al alza?', q: '¿qué enfermedades van al alza?' }];
   return { response: `${texto}\n<!--SIN_GRAFICA-->\n<!--SIGUE:${JSON.stringify(boton)}-->`, handler: 'answerClinica' };
 }

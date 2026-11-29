@@ -7,6 +7,9 @@
  * (kb.js) y la función de Netlify (netlify/functions/rag.mjs), que corre la misma guarda antes de Gemini, DeepSeek, el
  * planificador y el modo «nlu». Sin dependencias: el navegador y Node lo importan tal cual.
  *
+ * Síntomas (orden de Javier del 28-nov-2026, tras la mesa del calificador): «¿qué síntomas tiene la parotiditis?» recibe el
+ * mismo texto fijo que remite a la fuente oficial, sin contenido clínico propio; antes pasaba al modelo generativo.
+ *
  * Nadie ha validado clínicamente estos textos. Las fichas de cita (escalón 2) y los signos de alarma propios de cada
  * padecimiento (escalón 3, sólo con la firma de un profesional con cédula) son entregas aparte.
  */
@@ -30,9 +33,11 @@ const TEMAS = [
   ['acudir', /\bcuando (debo |debe |debemos |tengo que |hay que |se debe |deberia |conviene )?(ir|acudir|llevar\w*|buscar atencion|ver a un medico)\b.*\b(medico|doctor\w*|hospital|urgencias|clinica|centro de salud|unidad de salud)\b|\bcuando (es|se considera) (una )?urgencia\b|\bcuando acudir\b/],
   ['contagio', /\b(como se (contagia|contagian|transmite|transmiten|propaga|propagan|pega|pegan|adquiere|contrae|agarra)|como (me|te|nos|lo|la|se lo|se la) (contagio|contagie|contagia|contagian|pega|pegan|pegaron)|(es|son) contagios[oa]s?|se contagia|se transmite|se propaga|transmision|vias? de (transmision|contagio)|(me|nos) (puedo|puede|podemos|pueden) (contagiar|pegar)|contagiarme|contagiarse|contagiarnos)\b/],
   ['prevencion', /\b(como (se )?(previene|prevenir|prevengo|prevenimos|evito|evita|evitar|evitamos|me protejo|nos protegemos|protegerme|protegernos)|se puede (prevenir|evitar)|prevenir\w*|prevencion|preventiv\w*|medidas para evitar)\b/],
+  // Va al final: «síntomas de alarma» es alarma y «síntomas y cómo se contagia», contagio.
+  ['sintomas', /\b(que sintomas|cuales son (los |sus )?sintomas|sintomas (de|del|que da|que tiene|que causa|en)|sus sintomas|signos y sintomas|como se manifiesta|como se presenta|que se siente (tener|la|el)|como (saber|se) si (es|tiene|tengo)|como (reconocer|identificar) (el|la|los|las)?)\b/],
 ];
 
-/** Tema clínico de la consulta («contagio», «prevencion», «alarma» o «acudir»), o null. */
+/** Tema clínico de la consulta («contagio», «prevencion», «alarma», «acudir» o «sintomas»), o null. */
 export function temaClinico(consulta) {
   const q = normalizaClinica(consulta);
   if (!q || DATOS.test(q)) return null;
@@ -77,6 +82,7 @@ const INICIO = {
   prevencion: 'Para saber cómo se previene',
   alarma: 'Para conocer sus signos de alarma',
   acudir: 'Para saber cuándo acudir al médico',
+  sintomas: 'Para conocer sus síntomas',
 };
 const SALUD_MENTAL = /\b(depresi\w*|ansiedad|salud mental|trastornos? (mental\w*|alimentari\w*|de la conducta)|anorexia|bulimia|adicci\w*)\b/;
 
@@ -97,7 +103,7 @@ export function respuestaClinica(consulta, nombre = null, busqueda = nombre) {
     return `${lineasFicha.join('\n')}\n<!--VOZ:${vozFicha(ficha)}-->`;
   }
   const lineas = [
-    `**${INICIO[tema]}, consulta la fuente oficial: ${enlaceClinico(consulta, nombre, busqueda)}.** No doy información clínica (cómo se contagia o se previene, signos de alarma ni cuándo acudir): sólo cifras de casos notificados.`,
+    `**${INICIO[tema]}, consulta la fuente oficial: ${enlaceClinico(consulta, nombre, busqueda)}.** No doy información clínica (síntomas, cómo se contagia o se previene, signos de alarma ni cuándo acudir): sólo cifras de casos notificados.`,
     '',
     LINEA_ALARMA,
   ];
