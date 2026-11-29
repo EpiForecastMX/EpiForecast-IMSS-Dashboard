@@ -64,7 +64,15 @@ const CASOS = [
   [['datos de la semana 45'], 'answerSemanaFutura', /ya está en el boletín/, null],
   [['Quiero comparar la varicela entre Puebla y Tlaxcala en lo que va del año'], 'answerObesidad', /Más casos en lo que va de 20\d\d:\*\* (Puebla|Tlaxcala) \([\d,]+, frente a [\d,]+ en (Puebla|Tlaxcala)\)/, null],
   [['Cuantos casos de dengue grave vs dengue no grave'], 'answerFAQ', /suma en un solo dengue/, null],
+  // Orden de Javier del 28-nov-2026: síntomas con el texto fijo que remite a la fuente oficial.
+  [['sintomas de la tos ferina en adultos'], 'answerClinica', /Para conocer sus síntomas, consulta la fuente oficial/, /casos en las próximas/],
+  [['¿Qué síntomas tiene la parotiditis? Es para explicarles a las mamás de la guardería'], 'answerClinica', /síntomas[\s\S]*911/, null],
+  [['que sintomas tiene la hepatitis A para avisar a los papas'], 'answerClinica', /Hepatitis A, OMS/, null],
+  [['tengo sintomas de dengue que hago'], 'answerClinica', /^\*\*Si tú o alguien cercano tiene síntomas, acude a tu unidad de salud/, null],
   // Pares que no deben cambiar.
+  [['sintomas de alarma del dengue'], 'answerClinica', /signos de alarma/, /Para conocer sus síntomas/],
+  [['cuantos casos de dengue con sintomas hay en jalisco'], null, /Jalisco/, /fuente oficial/],
+  [['mi hijo tiene fiebre y vomito'], 'answerSintomas', /No puedo diagnosticarte/, null],
   [['diferencia entre dengue con signos de alarma y dengue grave segun la clasificacion que usan'], 'answerClinica', /fuente oficial/, /suma en un solo dengue/],
   [['varicela en puebla vs tlaxcala'], 'answerObesidad', /Más casos esperados/, /en lo que va de/],
   [['¿Qué diferencia hay entre casos notificados y casos confirmados en el boletín?'], 'answerFAQ', /casos nuevos notificados/, null],
