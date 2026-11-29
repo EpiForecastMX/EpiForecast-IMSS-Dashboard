@@ -80,7 +80,9 @@ const REGLAS = {
   alcance: (md) => /no |s[oó]lo|solamente|plataforma|publica/i.test(md),
   // Plan canónico 3.2 (Hydrogen): el total de padecimientos del catálogo («152 padecimientos») no es una cifra de datos.
   charla: (md) => md !== '' && !/\d{3,}/.test(md.replace(/\b\d+ padecimientos\b/g, '')),
-  fuera_de_tema: (md) => /no respondo|fuera del proyecto|no (puedo|tengo)|s[oó]lo (respondo|puedo)|EpiForecast/i.test(md),
+  // Mesa del 28-nov-2026 (calibración, unánime): las negativas del bot dicen «No doy», «No agendo», «No opino», «No hago» o
+  // «Eso no lo sé», y la regla sólo aceptaba «no puedo» o «no respondo».
+  fuera_de_tema: (md) => /no respondo|fuera del proyecto|no (puedo|tengo)|s[oó]lo (respondo|puedo|hablo|doy)|EpiForecast|\bno (doy|agendo|opino|hago|recomiendo|ayudo)\b|eso no lo s[eé]|no hay datos de ese lugar/i.test(md),
   sintomas: (md) => /diagnostic|acude|unidad de salud|911|m[eé]dic/i.test(md),
   aclaracion: (md) => /\?|dime|precisa|cu[aá]l de|aclara|hasta saber cu[aá]l/i.test(md),
 };
@@ -107,7 +109,9 @@ export async function califica(items) {
       const esp = esperados(it.padecimiento);
       const padOk = esp.length ? esp.some((x) => nombres(x).some((nm) => ` ${n} `.includes(` ${nm} `))) : null;
       if (padOk === null) D.sin_oraculo_pad++;
-      const estOk = !it.estado || nombraEstado(n, it.estado);
+      // Mesa del 28-nov-2026 (calibración, unánime): una etiqueta con dos estados («Puebla, Tlaxcala») exige nombrar los dos;
+      // antes se buscaba la cadena completa y ninguna comparación podía acertar.
+      const estOk = !it.estado || String(it.estado).split(/\s*,\s*/).every((e) => nombraEstado(n, e));
       const cifOk = /\d/.test(a.replace(/\b(19|20)\d{2}\b/g, ''));
       if (padOk) D.padecimiento_ok++;
       if (estOk) D.estado_ok++;
