@@ -10,10 +10,10 @@ import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaN
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
 import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=15';
-import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=84';
+import { answerObesidad, answerDiabetes, answerReleasesMixtos, MACRORREGIONES, regionPedida } from './obesidad_kb.js?v=85';
 import { corrigeTexto } from './corrector.js?v=1';
 import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
-import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=29';
+import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=30';
 import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
 import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { crecimiento } from './calculo/operaciones.js?v=2';
@@ -1592,9 +1592,14 @@ function answerDengue(q, ent, s, d) {
       out.push('', '![Mapa de México: casos confirmados de dengue por entidad, 2018-2026, escala logarítmica](../Reports/dengue/dengue_mapa_mexico.png)');
       return out.join('\n');
     }
-    const top = (dg.top_entidades || []).map((e, i) => `${i + 1}. ${e.entidad}: ${num(e.casos)} casos`).join('\n');
+    // Mesa del 28-nov-2026 (F172): «¿cuál es el estado del sureste con más dengue?» filtra por la macrorregión.
+    const reg = regionPedida(q);
+    const sinAcento = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const enReg = reg ? (dg.top_entidades || []).filter((e) => MACRORREGIONES[reg].some((m) => sinAcento(m) === sinAcento(e.entidad) || (m === 'México' && /estado de mexico/.test(sinAcento(e.entidad))))) : null;
+    const lista = enReg && enReg.length ? enReg : (dg.top_entidades || []);
+    const top = lista.map((e, i) => `${i + 1}. ${e.entidad}: ${num(e.casos)} casos`).join('\n');
     const out = [
-      `**Dengue por entidad (${dg.cobertura}, casos confirmados)**`, '', top, '',
+      `**Dengue por entidad${enReg && enReg.length ? ` en la región ${reg.charAt(0).toUpperCase()}${reg.slice(1)}, entre las ${(dg.top_entidades || []).length} de mayor carga del país` : ''} (${dg.cobertura}, casos confirmados)**`, '', top, '',
       `La carga vive en el **sureste tropical y las costas**. El centro-altiplano no registra transmisión confirmada: **${(dg.sin_casos || []).join(' y ')}** con cero casos en todo el periodo.`,
       // El mapa coroplético es la mejor visualización para "dónde golpea"; lo incluimos siempre.
       '',

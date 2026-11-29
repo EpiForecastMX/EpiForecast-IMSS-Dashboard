@@ -281,6 +281,24 @@ export function answerReleasesMixtos(q, ent, s, d) {
 }
 
 // Pide una lista de estados aunque nombre uno («¿en qué estados hay más casos además de Jalisco?»).
+// Mesa de expertos del 28-nov-2026 (F179, F181): las cuatro macrorregiones del catálogo geográfico del backend
+// (config/geografia/entidades_mx.csv, macroregion_id), con los nombres de estado de las vistas. Comprobado: la suma de los
+// estados de cada una iguala su serie «region|…» en la vista (tests/test_regiones_1128.mjs).
+export const MACRORREGIONES = Object.freeze({
+  norte: ['Baja California', 'Baja California Sur', 'Coahuila', 'Chihuahua', 'Durango', 'Nuevo León', 'Sinaloa', 'Sonora', 'Tamaulipas'],
+  centro: ['Ciudad de México', 'Hidalgo', 'México', 'Morelos', 'Puebla', 'Querétaro', 'Tlaxcala'],
+  occidente: ['Aguascalientes', 'Colima', 'Guanajuato', 'Jalisco', 'Michoacán', 'Nayarit', 'San Luis Potosí', 'Zacatecas'],
+  sureste: ['Campeche', 'Chiapas', 'Guerrero', 'Oaxaca', 'Quintana Roo', 'Tabasco', 'Veracruz', 'Yucatán'],
+});
+const NOMBRE_REGION = { norte: 'Norte', centro: 'Centro', occidente: 'Occidente', sureste: 'Sureste' };
+/** Macrorregión nombrada en la consulta normalizada («del sureste», «región norte», «el centro del país»), o null. */
+export function regionPedida(q) {
+  const m = ` ${q} `.match(/ (?:region|zona) (norte|centro|occidente|sureste|sur sureste) | (?:del|el|en el|al) (norte|occidente|sureste|sur sureste)(?: del pais| de mexico)? | (?:del|el|en el) centro (?:del pais|de mexico) /);
+  if (!m) return null;
+  const id = (m[1] || m[2] || 'centro').replace('sur sureste', 'sureste');
+  return MACRORREGIONES[id] ? id : null;
+}
+const PIDE_REGIONES = / (que|cual|cuales) (es la )?(region|regiones|macrorregion|macrorregiones) | por (region|regiones|macrorregion) | (regiones|macrorregiones) con | region con mas /;
 const PIDE_LISTA = / (que|cual|cuales) (estado|estados|entidad|entidades) | (estados|entidades) (con|por) | ranking | top \d| donde (hay|sube|aumenta|crece|baja|disminuye) | lugar | posicion /;
 export const PREGUNTA_ERROR =/\b(error\w*|smape|atinad\w*|acert\w*|precision|precis[oa]|que tan bien|le fue|confiab\w*|desvi\w*|fallo|se equivoc\w*)\b/;
 function answerRelease(q, ent, s, d, r) {
@@ -307,6 +325,12 @@ function answerRelease(q, ent, s, d, r) {
   // Coahuila?», «Tlaxcala frente al promedio nacional») pregunta por ESE estado: la lista de los cinco con más casos lo
   // omitía (calificador del EpiBot, 28-nov-2026). Una lista pedida («¿qué estados tienen más casos?») sigue siendo lista.
   if (estadosEnConsulta(v, q).length === 1 && (tipoPedido === 'comparador' || (tipoPedido === 'entidades' && !PIDE_LISTA.test(` ${qTipo} `)))) tipoPedido = 'serie';
+  // Una macrorregión sin estado nombrado: «¿qué entidades del sureste tienen más…?» lista los estados de esa región, y
+  // «¿cuál es la región con más…?» compara las cuatro (antes ambas recibían el total nacional).
+  const sinEstados = !estadosEnConsulta(v, q).length && !ent.estado;
+  const region = sinEstados ? regionPedida(qTipo) : null;
+  if (sinEstados && !region && PIDE_REGIONES.test(` ${qTipo} `) && ['serie', 'entidades', 'mapa', 'comparador'].includes(tipoPedido)) tipoPedido = 'regiones';
+  if (region && ['serie', 'entidades', 'mapa', 'comparador'].includes(tipoPedido)) tipoPedido = 'entidades';
   const pidioSexo = sinSexo && ((ent.sexo && ent.sexo !== 'general') || tipoPedido === 'sexo');
   if (sinSexo) ent = { ...ent, sexo: undefined };
   const tipo = pidioSexo && tipoPedido === 'sexo' ? tipoEfectivo('', ent) : tipoPedido;
@@ -323,6 +347,17 @@ function answerRelease(q, ent, s, d, r) {
   const fin = (lineas, estados, extra) => avisoSexo + lineas.join('\n') + pie + marca(tipo, ent, estados, r, extra);
   const conOos = est.length > 0;
   const pideError = any(q, ['error', 'smape', 'precision', 'sesgo', 'desempeno']);
+
+  if (tipo === 'regiones') {
+    const filas = Object.keys(MACRORREGIONES).map((id) => ({ id, x: v.series[`region|${id}|${sexo}`] })).filter((y) => y.x)
+      .map((y) => ({ ...y, ind: indicadores(v, y.x) })).filter((y) => y.ind && y.ind.F4 != null).sort((a, b) => b.ind.F4 - a.ind.F4);
+    if (filas.length >= 2) {
+      return avisoSexo + [`**${r.etiqueta}: macrorregiones con más casos esperados en las próximas 4 semanas, ${sexoTxt}**`, '',
+        ...filas.map((y) => `- **Región ${NOMBRE_REGION[y.id]}** (${MACRORREGIONES[y.id].map((e) => nombreEstado(e)).join(', ')}): unos ${ent0(y.ind.F4)} casos (${ent0(y.ind.O4)} en las 4 anteriores).`), '',
+        '_Las cuatro macrorregiones agrupan a los 32 estados y tienen poblaciones distintas: son casos notificados, sin ajustar por población._',
+        '', etiqueta].join('\n') + pie + '\n<!--SIN_GRAFICA-->';
+    }
+  }
 
   if (tipo in NO_DISPONIBLE) {
     const texto = tipo === 'metricas' && esControl(v) ? avisoDeControl(v) : noDisponible(tipo, r.nombre, r.seleccion);
@@ -353,8 +388,9 @@ function answerRelease(q, ent, s, d, r) {
         ...orden.map((x) => `- **${x.nombre}**: ${num1(x.oos.smape)} %`), '', etiqueta]);
     }
     // Rediseño conversacional: los estados con más casos esperados (o con mayor aumento, si se pide), con lo observado.
-    const todos = Object.values(v.series).filter((x) => x.nivel === 'estado' && x.sexo === sexo)
+    const todos = Object.values(v.series).filter((x) => x.nivel === 'estado' && x.sexo === sexo && (!region || MACRORREGIONES[region].includes(x.nombre)))
       .map((x) => ({ x, ind: indicadores(v, x) })).filter((y) => y.ind && y.ind.F4 != null);
+    const enRegion = region ? ` en la región ${NOMBRE_REGION[region]}` : '';
     // Plan canónico 2.1 (26-nov-2026): «¿dónde sube (o baja) más rápido?» ordena por cambio porcentual con base suficiente
     // (calculadora: 10 casos de base y 20 en alguna ventana); los de base pequeña quedan fuera y se dice cuántos.
     if (RAPIDEZ.test(q) || RAPIDEZ_BAJA.test(q) || /\bdonde (sube|aumenta|crece|baja|disminuye)\b/.test(q)) {
@@ -367,7 +403,7 @@ function answerRelease(q, ent, s, d, r) {
       const filaR = ({ x, c }) => `- **${nombreEstado(x.nombre)}**: de ${ent0(c.O4)} a unos ${ent0(c.F4)} casos en las próximas 4 semanas (${pctR(c.delta)})${c.dentroDelRuido ? ', dentro de la variación normal de los conteos' : ''}.`;
       const fuera = conC.length - comparables.length;
       const primero = ordenR[0];
-      const cab = `**${r.etiqueta}, ${sexoTxt}:`;
+      const cab = `**${r.etiqueta}${enRegion}, ${sexoTxt}:`;
       const verbo = baja ? 'baja' : 'sube';
       const veredicto = !primero ? `${cab}** no lo puedo decir: ningún estado tiene casos suficientes para comparar porcentajes.`
         : (baja ? primero.c.delta >= -0.1 : primero.c.delta <= 0.1)
@@ -386,7 +422,8 @@ function answerRelease(q, ent, s, d, r) {
     const fila = ({ x, ind }) => pideAcum
       ? `- **${nombreEstado(x.nombre)}**: ${ent0(ind.ytd)} casos en lo que va de ${ind.anio}.`
       : `- **${nombreEstado(x.nombre)}**: unos ${ent0(ind.F4)} casos (${ent0(ind.O4)} en las 4 anteriores${ind.O4 < 10 ? '; base muy pequeña, el salto puede ser ruido' : ''}).`;
-    const titulo = pideAumento ? 'estados donde más se espera que aumente en las próximas 4 semanas' : pideAcum ? 'estados con más casos en lo que va del año' : 'estados con más casos esperados en las próximas 4 semanas';
+    const titulo = (pideAumento ? 'estados donde más se espera que aumente en las próximas 4 semanas' : pideAcum ? 'estados con más casos en lo que va del año' : 'estados con más casos esperados en las próximas 4 semanas')
+      .replace(/^estados/, `estados${enRegion.replace(' en la ', ' de la ')}`);
     const nac = v.series[`nacional|mx|${sexo}`];
     return fin([`**${r.etiqueta}: ${titulo}, ${sexoTxt}**`, '', ...orden.map(fila), '',
       '_Casos notificados, sin ajustar por población: un estado más poblado tiene más casos aunque su riesgo no sea mayor._',
