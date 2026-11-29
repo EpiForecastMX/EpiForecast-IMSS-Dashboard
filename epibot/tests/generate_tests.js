@@ -170,7 +170,7 @@ add('que semana estamos', 'answerTemporal', [], ['800 911 2000'], {});
 add('hasta cuando llegan los datos', 'answerTemporal', ['semana']);
 add('cual es la cobertura temporal', 'answerTemporal', ['2014']);
 add('hasta que fecha tienen datos', 'answerTemporal', ['semana']);
-add('desde cuando hay datos', 'answerTemporal', ['2014']);
+add('desde cuando hay datos', 'answerFAQ', ['2014']); // mesa 28-nov-2026: cobertura por padecimiento
 add('cual es el periodo de datos', 'answerTemporal', ['2014']);
 add('que semana es hoy', 'answerTemporal', ['semana']);
 

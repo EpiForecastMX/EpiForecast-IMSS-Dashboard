@@ -82,8 +82,13 @@ export function answerEstacionalidad(q, ent, s, d, ctx) {
   const e = estacionalidad(x.s);
   const encabezado = `**${titulo(x.nombre, x.s)}: meses con más casos**`;
   if (!e) {
-    return [encabezado, '', 'No tengo al menos dos años completos de datos semanales de esta serie, así que no puedo calcular en qué meses hay más casos.' +
-      (f.pad === 'Dengue' ? ' Pregunta «histórico de dengue» para ver los años anteriores.' : ''), '<!--SIN_GRAFICA-->'].join('\n');
+    // Mesa del 28-nov-2026 (F065): en los cuatro originales el asistente sólo carga el último año de semanas; la serie
+    // completa existe (dengue desde 2018) pero no está aquí, así que no se dice que «no hay datos».
+    const texto = esLegacy(f.pad)
+      ? `Aquí sólo tengo cargado el último año de semanas de ${({ Dengue: 'dengue', Depresion: 'depresión' })[f.pad] || LEGACY_NOMBRE[f.pad]} (la serie completa se usa para entrenar el modelo), así que no puedo calcular con varios años en qué meses hay más casos.` +
+        (f.pad === 'Dengue' ? ' Sí tengo los totales por año: pregunta «histórico de dengue».' : '')
+      : 'No tengo al menos dos años completos de datos semanales de esta serie, así que no puedo calcular en qué meses hay más casos.';
+    return [encabezado, '', texto, '<!--SIN_GRAFICA-->'].join('\n');
   }
   const periodo = `${e.anios[0]} a ${e.anios.at(-1)}`;
   if (e.pocos) {

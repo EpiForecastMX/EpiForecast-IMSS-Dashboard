@@ -556,7 +556,7 @@
   {
     "id": 54,
     "query": "desde cuando hay datos",
-    "expectedHandler": "answerTemporal",
+    "expectedHandler": "answerFAQ",
     "mustContain": [
       "2014"
     ],

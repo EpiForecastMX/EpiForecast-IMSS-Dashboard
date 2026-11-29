@@ -10,12 +10,12 @@ import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaN
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
 import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=15';
-import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=83';
+import { answerObesidad, answerDiabetes, answerReleasesMixtos } from './obesidad_kb.js?v=84';
 import { corrigeTexto } from './corrector.js?v=1';
 import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
-import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=28';
+import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=29';
 import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
-import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=7';
+import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
 import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
@@ -904,7 +904,9 @@ function answerTemporal(q, ent, s, d) {
     'rango de fecha', 'periodo de dato', 'desde cuando', 'cuando inicia',
     'cuando empieza', 'horizonte',
   ];
-  if (!any(q, triggers)) return null;
+  // Mesa del 28-nov-2026 (F019): `any` busca subcadenas y «desde que ano esta» contenía «que ano es».
+  const qT = /\bque ano es\b/.test(q) ? q : q.replace(/que ano es/g, ' ');
+  if (!any(qT, triggers)) return null;
 
   // Si mencionan un evento historico, no dar la fecha actual
   const historicalContext = ['ocurrio', 'fue', 'paso', 'inicio', 'empezo', 'surgio', 'covid', 'pandemia'];
@@ -924,7 +926,7 @@ function answerTemporal(q, ent, s, d) {
   const avance = estadoHorizonte(d,now,ent.padecimiento);
   const lines = [];
 
-  const isDateQ = any(q, ['que dia es', 'que fecha es', 'fecha de hoy', 'dia de hoy', 'fecha actual', 'que ano es']);
+  const isDateQ = any(qT, ['que dia es', 'que fecha es', 'fecha de hoy', 'dia de hoy', 'fecha actual', 'que ano es']);
   if (isDateQ) {
     const dias = ['domingo', 'lunes', 'martes', 'mi\u00e9rcoles', 'jueves', 'viernes', 's\u00e1bado'];
     const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -1205,12 +1207,12 @@ function answerProyectoMeta(q, ent, s, d) {
     return (
       '**Fuente de datos de EpiForecast-MX**\n\n' +
       'Los datos históricos provienen del **Boletín Epidemiológico del Sistema Nacional de Vigilancia Epidemiológica (SINAVE)**, ' +
-      'publicado semanalmente por la **Secretaría de Salud** de México a través del **SINAVE**.\n\n' +
+      'publicado semanalmente por la **Dirección General de Epidemiología** de la Secretaría de Salud de México.\n\n' +
       '**Características del boletín:**\n' +
       `- **Cobertura temporal**: ${meta ? `semana 1 de ${meta.min_anio} a semana ${meta.max_semana} de ${meta.max_anio}` : '2014 a 2026'}\n` +
-      '- **Frecuencia**: semanal (52 semanas epidemiológicas por año)\n' +
+      '- **Frecuencia**: semanal (52 semanas epidemiológicas por año, y 53 en algunos)\n' +
       '- **Granularidad**: por entidad federativa, padecimiento y sexo\n' +
-      '- **Padecimientos cubiertos**: Depresión (F32), Parkinson (G20), Alzheimer (G30) y Dengue (A97)\n' +
+      `- **Padecimientos con pronóstico**: ${TOTAL_PUBLICADOS()}, del boletín epidemiológico; los demás sólo con sus cifras impresas en el radar\n` +
       '- **Desglose geográfico**: 32 entidades federativas de México\n\n' +
       'Los datos se extraen mediante scraping automatizado de los PDF del boletín y se procesan con Camelot (CI/CD en GitHub Actions).'
     );
@@ -3811,7 +3813,12 @@ function answerValidacion(q, ent, s, d) {
 }
 
 function answerInfra(q, ent, s, d) {
-  const triggers = ['tests', 'test unitario', 'codigo fuente', 'cobertura', 'infraestructura', 'github', 'ci cd', 'ci/cd', 'sagemaker', 'aws', 'costo', 'pipeline', 'mlops', 'lineas de codigo'];
+  // Mesa del 28-nov-2026 (F016, F017): «coberturas de vacunación» no es la cobertura de pruebas, y el código fuente se
+  // pide por su ubicación y licencia, no por el número de pruebas.
+  if (/\b(codigo fuente|repositorio|licencia|open source|codigo abierto)\b/.test(q) && !/\b(genera|escribe|hazme|programa)\b/.test(q)) {
+    return 'El código es público en GitHub: el modelado en [EpiForecastMX/EpiForecast-MX](https://github.com/EpiForecastMX/EpiForecast-MX), con licencia MIT, y el sitio en [EpiForecastMX/EpiForecast-IMSS-Dashboard](https://github.com/EpiForecastMX/EpiForecast-IMSS-Dashboard).\n<!--SIN_GRAFICA-->';
+  }
+  const triggers = ['tests', 'test unitario', 'cobertura de pruebas', 'cobertura de codigo', 'cobertura de tests', 'infraestructura', 'github', 'ci cd', 'ci/cd', 'sagemaker', 'aws', 'costo', 'pipeline', 'mlops', 'lineas de codigo'];
   if (!any(q, triggers)) return null;
 
   const infra = d.infra || {};
@@ -5896,6 +5903,7 @@ function answerClinica(query) {
  * `answer()` delega aquí y expone sólo la respuesta, así que no hay una segunda ruta de producción
  * "para pruebas": la que se mide es exactamente la que corre en el sitio.
  */
+const LUGAR_INEXISTENTE = /\b(en|de|del) (marte|la luna|jupiter|saturno|venus|mercurio|pluton|el espacio)\b/;
 async function _resolve(consulta) {
   const query = sinExclusionG00(consulta);
   const trace = { handler: null };   // por llamada, no global: no puede quedar obsoleto
@@ -5919,6 +5927,12 @@ async function _resolve(consulta) {
   // urgencias conservan su propio texto fijo.
   const clinica = !d7 && !padSensible ? answerClinica(query) : null;
   if (clinica) return clinica;
+  // Mesa del 28-nov-2026 (F124, F126): «¿y cuántos casos hay en Marte?» heredaba el padecimiento y daba el nacional.
+  if (LUGAR_INEXISTENTE.test(qn0)) {
+    const pad = entQuery.padecimiento || lastEntities.padecimiento;
+    return fija('answerLugarInexistente', 'No hay datos de ese lugar: EpiForecast-MX sólo cubre **México**, con sus 32 entidades, cuatro macrorregiones y el total nacional. ' +
+      `Pregúntame por un estado; por ejemplo, «${pad ? `${String(pad).toLowerCase()} en Jalisco` : 'dengue en Veracruz'}».\n<!--SIN_GRAFICA-->`);
+  }
   const d = await loadKnowledge();
   await cargaVistasDeConsulta(query);
   const s = d.stats || {};
