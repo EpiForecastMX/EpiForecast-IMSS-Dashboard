@@ -94,7 +94,7 @@ test('«¿en qué meses hay más casos?» da el perfil mensual de años completo
 test('dengue sin dos años de historia en el chat: lo dice en lugar de inventar una temporada', async () => {
   const { handler, md } = await conversa('dengue en Yucatán', '¿en qué meses hay más?');
   assert.equal(handler, 'answerEstacionalidad');
-  assert.match(md, /No tengo al menos dos años completos/);
+  assert.match(md, /no puedo calcular con varios años/);
   assert.doesNotMatch(md.replace(/dos años/, ''), /\d{2,}/);
 });
 

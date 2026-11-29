@@ -15,7 +15,7 @@ import { corrigeTexto } from './corrector.js?v=1';
 import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
 import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=29';
 import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
-import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=7';
+import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
 import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
@@ -5903,7 +5903,7 @@ function answerClinica(query) {
  * `answer()` delega aquí y expone sólo la respuesta, así que no hay una segunda ruta de producción
  * "para pruebas": la que se mide es exactamente la que corre en el sitio.
  */
-const LUGAR_INEXISTENTE = /\b(en|de|del) (marte|la luna|jupiter|saturno|venus|mercurio|pluton|el espacio|el sol|narnia|hogwarts|wakanda|la tierra media|atlantida)\b/;
+const LUGAR_INEXISTENTE = /\b(en|de|del) (marte|la luna|jupiter|saturno|venus|mercurio|pluton|el espacio)\b/;
 async function _resolve(consulta) {
   const query = sinExclusionG00(consulta);
   const trace = { handler: null };   // por llamada, no global: no puede quedar obsoleto

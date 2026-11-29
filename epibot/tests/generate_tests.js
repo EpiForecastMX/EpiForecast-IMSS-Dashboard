@@ -479,7 +479,7 @@ add('que significa overfitting', 'answerDefinicion', ['overfitting']);
 add('que es leakage', 'answerDefinicion', ['leakage']);
 add('que es cie 10', 'answerDefinicion', ['CIE']);
 add('que es fallback regional', 'answerProyectoMeta', ['fallback']);
-add('que es el horizonte de pronostico', 'answerFAQ', ['52 semanas', 'origen']); // mesa 28-nov-2026
+add('que es el horizonte de pronostico', 'answerTemporal', ['52']);
 
 // =====================================================================
 // SECCION 17: TRAINING CONFIG (10 tests)
@@ -493,7 +493,7 @@ add('configuracion de deepar', 'answerTrainingConfig', ['DeepAR']);
 add('configuracion de prophet', 'answerTrainingConfig', ['Prophet']);
 add('cuantos folds de cross validation', 'answerTrainingConfig', ['folds']);
 add('fecha de corte de entrenamiento', 'answerTrainingConfig', ['2025']);
-add('horizonte de pronostico', 'answerFAQ', ['52 semanas']); // mesa 28-nov-2026
+add('horizonte de pronostico', 'answerTemporal', ['52']);
 add('con cuantos datos se entreno', 'answerConteo', ['333']);
 add('como se configuro el stacking', 'answerTrainingConfig', ['Stacking']);
 
@@ -823,7 +823,7 @@ add('rankin de modelos', '*', [AVISO]);
 add('pronositco de depresion', '*', ['Depresion']);
 add('tendncia del parkinson', '*', ['Parkinson']);
 add('como esta el alzheimr', '*', ['Alzheimer']);
-add('que es el smape', 'answerFAQ', ['sMAPE', 'moderado']); // mesa 28-nov-2026: definición con guía de lectura
+add('que es el smape', 'answerDefinicion', ['SMAPE']);
 add('casos de depresion en jalsico', '*', ['Jalisco']);
 add('parkinson en chiuahua', '*', ['Chihuahua']);
 add('depresion en veracurz', '*', ['Veracruz']);

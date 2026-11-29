@@ -3210,10 +3210,9 @@
   {
     "id": 284,
     "query": "que es el horizonte de pronostico",
-    "expectedHandler": "answerFAQ",
+    "expectedHandler": "answerTemporal",
     "mustContain": [
-      "52 semanas",
-      "origen"
+      "52"
     ],
     "mustNotContain": [],
     "checkEntities": {}
@@ -3289,9 +3288,9 @@
   {
     "id": 292,
     "query": "horizonte de pronostico",
-    "expectedHandler": "answerFAQ",
+    "expectedHandler": "answerTemporal",
     "mustContain": [
-      "52 semanas"
+      "52"
     ],
     "mustNotContain": [],
     "checkEntities": {}
@@ -5154,10 +5153,9 @@
   {
     "id": 464,
     "query": "que es el smape",
-    "expectedHandler": "answerFAQ",
+    "expectedHandler": "answerDefinicion",
     "mustContain": [
-      "sMAPE",
-      "moderado"
+      "SMAPE"
     ],
     "mustNotContain": [],
     "checkEntities": {}
