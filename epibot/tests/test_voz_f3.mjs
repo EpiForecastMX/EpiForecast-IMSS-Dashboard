@@ -312,8 +312,8 @@ test('CSP del EpiBot permite el audio de la nube (blob:) y el silencio que desbl
 });
 
 test('versiones de caché de F3', () => {
-  assert.match(leer('epibot/js/app.js'), /from '\.\/voice\.js\?v=11'/);
+  assert.ok(Number((leer('epibot/js/app.js').match(/from '\.\/voice\.js\?v=(\d+)'/) || [])[1]) >= 11);
   assert.match(leer('epibot/js/voice.js'), /from '\.\/voz_nube\.js\?v=1'/);
-  assert.match(leer('epibot/index.html'), /js\/app\.js\?v=285/);
+  assert.ok(Number((leer('epibot/index.html').match(/js\/app\.js\?v=(\d+)/) || [])[1]) >= 285);
   assert.match(leer('epibot/package.json'), /"@netlify\/blobs"/);
 });

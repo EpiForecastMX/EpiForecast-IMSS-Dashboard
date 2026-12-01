@@ -20,7 +20,7 @@ import { buildComparadorState } from './comparador_data.js?v=1';
 import { graficaObesidad } from './obesidad_charts.js?v=64';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
 import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
-import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=11';
+import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=12';
 import { corrigeDictado } from './voz_correccion.js?v=1';
 
 // ---------------------------------------------------------------------------
@@ -1453,12 +1453,12 @@ function addBotMessage(markdown, source, suggestions, chartData, sources) {
       // Voz F1: «Escuchar» alterna; pulsarlo mientras lee, detiene.
       if (ttsBtn.getAttribute('aria-pressed') === 'true') { stopSpeaking(); ttsBtn.focus(); return; }
       desbloqueaVoz();
-      speak(cleanMarkdown, ttsBtn, { completo: true });
+      speak(cleanMarkdown, ttsBtn, { completo: true, forzar: true });
     });
     // Auto-speak when the user asked by voice (sólo la respuesta de ese turno)
     if (turnoPorVoz === turnoEnvio) {
       turnoPorVoz = -1;
-      requestAnimationFrame(() => speak(cleanMarkdown, ttsBtn));
+      requestAnimationFrame(() => speak(cleanMarkdown, ttsBtn, { automatica: true }));
     }
   }
 
