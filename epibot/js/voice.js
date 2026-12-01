@@ -22,6 +22,42 @@ export const TTS_SUPPORTED = !!synth;
 let recognition = null;
 let listening = false;
 let micBtn = null;
+// Voz F0 (mesa de voz, 30-nov-2026): el toque que detiene el dictado nunca envía.
+let cancelado = false;
+
+/** Mensajes visibles (y hablados) por error del reconocimiento; nunca un fallo mudo. */
+export const MENSAJES_ERROR_STT = {
+  'not-allowed': 'El micrófono está bloqueado para este sitio. Para dictar, permite el micrófono en el candado junto a la dirección y vuelve a pulsarlo. También puedes escribir tu pregunta.',
+  'service-not-allowed': 'Tu navegador no permite el dictado aquí. Puedes escribir tu pregunta.',
+  'audio-capture': 'No encontré un micrófono. Revisa que esté conectado o escribe tu pregunta.',
+  network: 'El dictado necesita conexión a internet. Revisa tu conexión o escribe tu pregunta.',
+  'no-speech': 'No escuché nada. Pulsa el micrófono y habla cerca de él.',
+  'language-not-supported': 'Tu navegador no permite dictar en español de México. Escribe tu pregunta.',
+};
+const ERROR_STT_GENERICO = 'El dictado falló. Intenta de nuevo o escribe tu pregunta.';
+export function mensajeErrorSTT(codigo) {
+  if (codigo === 'aborted') return '';
+  return MENSAJES_ERROR_STT[codigo] || ERROR_STT_GENERICO;
+}
+
+/**
+ * Decide qué hacer con lo dictado. Sólo se envía solo un resultado final con confianza
+ * reportada y suficiente; una confianza ausente o en 0 (Safari, algunos Android) o un
+ * texto que sólo llegó como parcial se deja en la caja para revisar.
+ * @returns {'enviar'|'revisar'|'nada'}
+ */
+export function decideDictado({ texto, esFinal, confianza, cancelado: cancel = false }) {
+  if (cancel || !texto || !texto.trim()) return 'nada';
+  if (!esFinal) return 'revisar';
+  return Number(confianza) >= UMBRAL_DUDA ? 'enviar' : 'revisar';
+}
+
+// Aviso de privacidad del dictado: se muestra una vez, antes del primer uso del micrófono.
+const AVISO_DICTADO_KEY = 'epibot_aviso_dictado_v1';
+export const AVISO_DICTADO = 'El dictado usa el reconocimiento de voz de tu navegador: tu voz se envía al servicio de quien lo fabrica (por ejemplo Google, Apple o Microsoft) para convertirla en texto. EpiForecast-MX no graba ni guarda tu audio. Evita dictar nombres o datos personales.';
+function avisoAceptado() {
+  try { return localStorage.getItem(AVISO_DICTADO_KEY) === '1'; } catch (_) { return false; }
+}
 
 /**
  * Initialise the mic button and wire it to the input field.
@@ -33,6 +69,7 @@ export function initSTT(btn, inputField, onResult) {
   if (!STT_SUPPORTED) { btn.style.display = 'none'; return; }
 
   micBtn = btn;
+  micBtn.setAttribute('aria-pressed', 'false');
   placeholderOriginal = inputField.placeholder;
   let sent = false; // guard: only fire onResult once per session
 
@@ -44,7 +81,13 @@ export function initSTT(btn, inputField, onResult) {
   recognition.onstart = () => {
     listening = true;
     sent = false;
+    cancelado = false;
+    quitaDuda(inputField);
     micBtn.classList.add('mic-active');
+    micBtn.classList.remove('mic-bloqueado');
+    micBtn.removeAttribute('aria-disabled');
+    micBtn.setAttribute('aria-pressed', 'true');
+    micBtn.title = 'Detener el dictado';
     inputField.placeholder = 'Escuchando...';
   };
 
@@ -52,9 +95,10 @@ export function initSTT(btn, inputField, onResult) {
     recibido = true;
     let interim = '';
     let final = '';
+    let confianza = 0;
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const t = event.results[i][0].transcript;
-      if (event.results[i].isFinal) final += t;
+      if (event.results[i].isFinal) { final += t; confianza = event.results[i][0].confidence; }
       else interim += t;
     }
     // Show interim in input as visual feedback
@@ -62,40 +106,44 @@ export function initSTT(btn, inputField, onResult) {
     if (final && !sent) {
       sent = true;
       stopSTT(inputField);
-      // Mesa agéntica, fase 2: si el navegador duda de lo que oyó, no se envía solo; se deja para revisar.
-      const conf = event.results[event.results.length - 1][0].confidence;
-      if (conf > 0 && conf < UMBRAL_DUDA) { avisaDuda(inputField); return; }
-      onResult(final.trim());
+      // Mesa de voz F0: confianza ausente, en 0 o baja => se deja para revisar, no se envía sola.
+      const accion = decideDictado({ texto: final, esFinal: true, confianza, cancelado });
+      if (accion === 'revisar') { avisaDuda(inputField, Number(confianza) > 0); return; }
+      if (accion === 'enviar') onResult(final.trim());
     }
   };
 
   recognition.onerror = (event) => {
-    if (event.error !== 'no-speech' && event.error !== 'aborted') {
-      console.warn('SpeechRecognition error:', event.error);
-    }
     // Mesa de la plataforma (25-nov-2026): un error o un permiso negado nunca borra lo que la persona ya había escrito.
     if (!recibido) inputField.value = borrador;
+    const mensaje = cancelado ? '' : mensajeErrorSTT(event.error);
     if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
-      micBtn.title = 'El micrófono no está disponible en este navegador o en este sitio';
+      // Queda marcado, pero recuperable: el siguiente toque vuelve a intentarlo.
+      micBtn.title = 'El micrófono está bloqueado; pulsa para volver a intentarlo';
       micBtn.setAttribute('aria-disabled', 'true');
+      micBtn.classList.add('mic-bloqueado');
+    }
+    if (mensaje) {
+      huboError = true;
+      avisoVoz(inputField, mensaje, 'voz-error');
+      hablaAviso(mensaje);
     }
     stopSTT(inputField);
   };
 
-  // Safari: isFinal may never be true. When recognition ends,
-  // send whatever text is in the input field.
+  // Safari: isFinal puede no llegar nunca. Lo dictado se deja en la caja para revisar; no se envía solo.
   recognition.onend = () => {
-    // Sólo se envía lo dictado, nunca un borrador escrito antes de pulsar el micrófono.
+    // Sólo se trata lo dictado, nunca un borrador escrito antes de pulsar el micrófono.
     if (!recibido) {
       if (inputField.value !== borrador) inputField.value = borrador;
       if (listening) stopSTT(inputField);
       return;
     }
-    if (!sent && inputField.value.trim()) {
+    if (!sent) {
       sent = true;
-      const text = inputField.value.trim();
-      stopSTT(inputField);
-      onResult(text);
+      const accion = decideDictado({ texto: inputField.value, esFinal: false, cancelado });
+      if (listening) stopSTT(inputField);
+      if (accion === 'revisar' && !huboError) avisaDuda(inputField, false);
     } else if (listening) {
       stopSTT(inputField);
     }
@@ -105,8 +153,9 @@ export function initSTT(btn, inputField, onResult) {
     // El toque del micrófono interrumpe la lectura en curso y, en ese mismo gesto, habilita la voz en iPhone.
     stopSpeaking();
     desbloqueaVoz();
-    if (listening) stopSTT(inputField);
-    else startSTT(inputField);
+    if (listening) { cancelado = true; stopSTT(inputField); return; }
+    if (!avisoAceptado()) { muestraAvisoDictado(inputField); return; }
+    startSTT(inputField);
   });
   inputField.addEventListener('input', () => quitaDuda(inputField));
 }
@@ -115,6 +164,8 @@ function startSTT(inputField) {
   if (!recognition || listening) return;
   borrador = inputField.value;
   recibido = false;
+  cancelado = false;
+  huboError = false;
   try {
     recognition.start();
   } catch (_) { inputField.value = borrador; /* already started */ }
@@ -123,23 +174,64 @@ function startSTT(inputField) {
 const UMBRAL_DUDA = 0.55;
 let borrador = '';
 let recibido = false;
+let huboError = false;
 let placeholderOriginal = '';
-function avisaDuda(inputField) {
+
+/** Aviso en la barra de entrada, bajo la caja de texto; reemplaza al anterior. */
+function avisoVoz(inputField, texto, clase = '') {
+  if (typeof document === 'undefined') return;
   quitaDuda(inputField);
   const p = document.createElement('p');
-  p.className = 'voz-duda';
+  p.className = clase ? `voz-duda ${clase}` : 'voz-duda';
   p.setAttribute('role', 'status');
-  p.textContent = 'No estoy seguro de haber entendido. Revisa el texto y pulsa Enviar.';
-  inputField.closest('.input-wrapper')?.after(p);
-  inputField.focus();
+  p.textContent = texto;
+  const ancla = inputField?.closest?.('.input-wrapper') || document.querySelector('.input-wrapper');
+  ancla?.after?.(p);
+}
+function avisaDuda(inputField, conConfianzaBaja) {
+  avisoVoz(inputField, conConfianzaBaja
+    ? 'No estoy seguro de haber entendido. Revisa el texto y pulsa Enviar.'
+    : 'Revisa lo que entendí y pulsa Enviar, o corrígelo antes.');
+  inputField?.focus?.();
 }
 function quitaDuda(inputField) {
-  inputField?.closest('.input-bar')?.querySelectorAll('.voz-duda').forEach((x) => x.remove());
+  if (typeof document === 'undefined') return;
+  const barra = inputField?.closest?.('.input-bar') || document.querySelector('.input-bar');
+  barra?.querySelectorAll('.voz-duda').forEach((x) => x.remove());
+}
+
+function muestraAvisoDictado(inputField) {
+  const barra = inputField.closest('.input-bar');
+  barra?.querySelector('.voz-privacidad')?.remove();
+  const caja = document.createElement('div');
+  caja.className = 'voz-privacidad';
+  caja.setAttribute('role', 'dialog');
+  caja.setAttribute('aria-labelledby', 'vozPrivacidadTitulo');
+  caja.innerHTML = '<p id="vozPrivacidadTitulo" class="voz-privacidad__titulo">Antes de dictar</p>'
+    + '<p class="voz-privacidad__texto"></p>'
+    + '<div class="voz-privacidad__acciones">'
+    + '<button type="button" class="voz-privacidad__si">Entendido, dictar</button>'
+    + '<button type="button" class="voz-privacidad__no">Prefiero escribir</button></div>';
+  caja.querySelector('.voz-privacidad__texto').textContent = AVISO_DICTADO;
+  const cierra = () => { caja.remove(); inputField.focus(); };
+  caja.querySelector('.voz-privacidad__si').addEventListener('click', () => {
+    try { localStorage.setItem(AVISO_DICTADO_KEY, '1'); } catch (_) { /* storage bloqueado: se pregunta otra vez */ }
+    caja.remove();
+    startSTT(inputField);
+  });
+  caja.querySelector('.voz-privacidad__no').addEventListener('click', cierra);
+  caja.addEventListener('keydown', (e) => { if (e.key === 'Escape') cierra(); });
+  (inputField.closest('.input-wrapper') || inputField).after(caja);
+  caja.querySelector('.voz-privacidad__si').focus();
 }
 
 function stopSTT(inputField) {
   listening = false;
-  if (micBtn) micBtn.classList.remove('mic-active');
+  if (micBtn) {
+    micBtn.classList.remove('mic-active');
+    micBtn.setAttribute('aria-pressed', 'false');
+    if (!micBtn.classList.contains('mic-bloqueado')) micBtn.title = 'Hablar';
+  }
   if (inputField) inputField.placeholder = placeholderOriginal || inputField.placeholder;
   try { recognition.stop(); } catch (_) { /* not started */ }
 }
@@ -367,7 +459,7 @@ export function desbloqueaVoz() {
   } catch (_) { /* sin síntesis */ }
 }
 
-export function speak(markdown, speakerBtn, { completo = false } = {}) {
+export function speak(markdown, speakerBtn, { completo = false, reintento = false } = {}) {
   if (!TTS_SUPPORTED || !ttsEnabled) return;
 
   synth.cancel();
@@ -378,7 +470,12 @@ export function speak(markdown, speakerBtn, { completo = false } = {}) {
   // Ensure we have a Spanish voice — never speak in English
   const voice = ensureVoice();
   if (!voice) {
-    console.warn('TTS: no se encontro voz en espanol, omitiendo lectura');
+    // Las voces pueden cargar tarde: un reintento antes de concluir que no hay voz en español.
+    if (!reintento && !synth.getVoices().length) {
+      setTimeout(() => speak(markdown, speakerBtn, { completo, reintento: true }), 800);
+      return;
+    }
+    avisaSinVoz();
     return;
   }
 
@@ -421,6 +518,30 @@ export function speak(markdown, speakerBtn, { completo = false } = {}) {
   utter.onerror = cleanup;
 
   synth.speak(utter);
+}
+
+export const AVISO_SIN_VOZ = 'No puedo leer en voz alta: tu navegador no tiene instalada una voz en español. Puedes agregar una en la configuración de voz de tu sistema; las respuestas siguen en pantalla.';
+let sinVozAvisado = false;
+/** Voz F0: sin voz en español no se lee (nunca en inglés), pero se avisa una vez por sesión. */
+function avisaSinVoz() {
+  console.warn('TTS: no se encontró voz en español, omitiendo lectura');
+  if (sinVozAvisado) return;
+  sinVozAvisado = true;
+  avisoVoz(document.getElementById('inputField'), AVISO_SIN_VOZ, 'voz-error');
+}
+
+/** Dice un aviso corto (errores del dictado) si la lectura está activa y hay voz en español. */
+function hablaAviso(texto) {
+  if (!TTS_SUPPORTED || !ttsEnabled || !texto) return;
+  const voice = ensureVoice();
+  if (!voice) return;
+  try {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.voice = voice;
+    u.lang = voice.lang;
+    synth.speak(u);
+  } catch (_) { /* sin síntesis: queda el aviso visible */ }
 }
 
 /** Stop any ongoing speech. */

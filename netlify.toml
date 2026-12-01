@@ -68,6 +68,14 @@ command = "npm run test:dashboard && npm run test:boletin && npm run test:site &
     Referrer-Policy = "strict-origin-when-cross-origin"
     Permissions-Policy = "geolocation=(), microphone=(), camera=()"
 
+# Voz del EpiBot, F0 (mesa de voz, 30-nov-2026): el dictado necesita el micrófono. Sólo el EpiBot lo
+# pide, y sólo para su propio origen; el resto del sitio lo sigue negando con la regla de arriba.
+# Esta regla va después de `/*` para que su valor sea el último que lea el navegador.
+[[headers]]
+  for = "/epibot/*"
+  [headers.values]
+    Permissions-Policy = "geolocation=(), microphone=(self), camera=()"
+
 # Cache de larga duración para assets estáticos versionados/inmutables.
 # (Antes todo se servía con max-age=0; una imagen de 3.6 MB se revalidaba en cada visita.)
 [[headers]]
