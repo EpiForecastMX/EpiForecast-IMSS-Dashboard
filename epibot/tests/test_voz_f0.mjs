@@ -193,8 +193,9 @@ test('sin voz en español la lectura avisa en pantalla en lugar de callar', () =
   assert.doesNotMatch(speak, /omitiendo lectura'\);\s*return;/);
 });
 
-test('las versiones de caché se subieron con el cambio', () => {
-  assert.match(leer('epibot/js/app.js'), /from '\.\/voice\.js\?v=8'/);
-  assert.match(leer('epibot/index.html'), /js\/app\.js\?v=282/);
-  assert.match(leer('epibot/index.html'), /css\/shell\.css\?v=11/);
+test('las versiones de caché se subieron con el cambio (F0 o posterior)', () => {
+  const ver = (re, txt) => Number((txt.match(re) || [])[1]);
+  assert.ok(ver(/from '\.\/voice\.js\?v=(\d+)'/, leer('epibot/js/app.js')) >= 8);
+  assert.ok(ver(/js\/app\.js\?v=(\d+)/, leer('epibot/index.html')) >= 282);
+  assert.ok(ver(/css\/shell\.css\?v=(\d+)/, leer('epibot/index.html')) >= 11);
 });

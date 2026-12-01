@@ -3,7 +3,12 @@
  *
  * STT: Web Speech API (SpeechRecognition) - es-MX
  * TTS: Web Speech Synthesis API - es-MX, seleccion inteligente de voz
+ *
+ * Voz F1 (mesa de voz, 1-dic-2026): el texto se pasa por `paraVoz` (cifras dichas como se escriben) y se lee en cola,
+ * oración por oración, con un turno por lectura; el 911 y la Línea de la Vida nunca se omiten y un control siempre dice
+ * que no es un modelo validado.
  */
+import { paraVoz, oraciones, tiene911, LINEA_VIDA } from './voz_texto.js?v=1';
 
 // ---------------------------------------------------------------------------
 // Feature detection
@@ -24,6 +29,14 @@ let listening = false;
 let micBtn = null;
 // Voz F0 (mesa de voz, 30-nov-2026): el toque que detiene el dictado nunca envía.
 let cancelado = false;
+let campoDictado = null;
+
+/** Voz F1: al ocultar la pestaña se cancela el dictado (nunca envía) y se calla la lectura. */
+export function cancelaDictado() {
+  if (!listening) return;
+  cancelado = true;
+  stopSTT(campoDictado);
+}
 
 /** Mensajes visibles (y hablados) por error del reconocimiento; nunca un fallo mudo. */
 export const MENSAJES_ERROR_STT = {
@@ -69,6 +82,7 @@ export function initSTT(btn, inputField, onResult) {
   if (!STT_SUPPORTED) { btn.style.display = 'none'; return; }
 
   micBtn = btn;
+  campoDictado = inputField;
   micBtn.setAttribute('aria-pressed', 'false');
   placeholderOriginal = inputField.placeholder;
   let sent = false; // guard: only fire onResult once per session
@@ -258,15 +272,23 @@ export function wasVoiceQuery() { return lastSpokenFromVoice; }
 // Intelligent voice selection
 // ---------------------------------------------------------------------------
 
+/** Android escribe «es_MX»; el resto, «es-MX». */
+export function normalizaLang(lang) { return String(lang || '').replace('_', '-'); }
+
+/** Voz F1: el idioma manda (es-MX, luego es-US o es-419, luego es-ES); la calidad sólo desempata dentro de un idioma. */
+function puntajeIdioma(lang) {
+  const l = normalizaLang(lang).toLowerCase();
+  if (l === 'es-mx') return 1000;
+  if (l === 'es-us' || l === 'es-419') return 500;
+  if (l === 'es-es') return 200;
+  return l.startsWith('es') ? 100 : 0;
+}
+
 /** Score a voice for quality — higher = better. */
 function scoreVoice(v) {
-  const name = v.name.toLowerCase();
-  let score = 0;
-
-  // Language match
-  if (v.lang === 'es-MX') score += 100;
-  else if (v.lang.startsWith('es')) score += 50;
-  else return 0; // not Spanish
+  const name = String(v.name || '').toLowerCase();
+  let score = puntajeIdioma(v.lang);
+  if (!score) return 0; // not Spanish
 
   // Google cloud voices are the most natural-sounding
   if (name.includes('google')) score += 80;
@@ -294,20 +316,24 @@ function loadVoice() {
   if (!voices.length) return;
 
   // Log all Spanish voices for debugging
-  const spanishVoices = voices.filter(v => v.lang.startsWith('es'));
+  const spanishVoices = voices.filter(v => normalizaLang(v.lang).startsWith('es'));
   console.info('TTS voces disponibles (es*):', spanishVoices.map(v => `${v.name} [${v.lang}]`).join(', '));
 
-  // Score all voices and pick the best
-  const scored = voices
+  const mejor = eligeVoz(voices);
+  if (mejor) {
+    preferredVoice = mejor;
+    console.info(`TTS voz seleccionada: "${mejor.name}" (${mejor.lang})`);
+  }
+  voiceReady = true;
+}
+
+/** La mejor voz en español de la lista, o null. */
+export function eligeVoz(voices) {
+  const scored = (voices || [])
     .map(v => ({ voice: v, score: scoreVoice(v) }))
     .filter(v => v.score > 0)
     .sort((a, b) => b.score - a.score);
-
-  if (scored.length) {
-    preferredVoice = scored[0].voice;
-    console.info(`TTS voz seleccionada: "${preferredVoice.name}" (${preferredVoice.lang}, score: ${scored[0].score})`);
-  }
-  voiceReady = true;
+  return scored.length ? scored[0].voice : null;
 }
 
 /** Ensure a voice is loaded before speaking. Returns the best available voice. */
@@ -316,11 +342,8 @@ function ensureVoice() {
   // Voices might have loaded since init — retry
   loadVoice();
   if (preferredVoice) return preferredVoice;
-  // Last resort: grab any es-MX or es voice directly
-  const voices = synth.getVoices();
-  const fallback = voices.find(v => v.lang === 'es-MX')
-    || voices.find(v => v.lang === 'es-ES')
-    || voices.find(v => v.lang.startsWith('es'));
+  // Last resort: the best Spanish voice by language order
+  const fallback = eligeVoz(synth.getVoices());
   if (fallback) {
     preferredVoice = fallback;
     console.info(`TTS fallback voz: "${fallback.name}" (${fallback.lang})`);
@@ -356,6 +379,10 @@ function cleanForTTS(md) {
     .replace(/\n{2,}/g, '. ')
     .replace(/\n/g, ', ')
     .replace(/([.:;?!])\s*[.,]+/g, '$1')
+    // Voz F1: separadores «---» y comas dobles de las listas no se leen.
+    .replace(/(^|[\s.,])-{3,}(?=[\s.,]|$)/g, '$1')
+    .replace(/,(\s*,)+/g, ',')
+    .replace(/:\s*,\s*/g, ': ')
     .replace(/^[\s.,]+|[\s,]+$/g, '')
     .replace(/\s{2,}/g, ' ')
     .trim();
@@ -389,13 +416,29 @@ function hastaOracion(texto, max) {
   return { texto: fin > max / 4 ? corte.slice(0, fin + 1) : `${corte.replace(/\s+\S*$/, '')}…`, cortado: true };
 }
 
-/** La frase que trae el 911 (síntomas de alarma, crisis): nunca se omite al hablar. */
-function frase911(md) {
-  const linea = String(md).split('\n').find((l) => /\b911\b/.test(l));
+/** La frase de un contacto de ayuda (911 o Línea de la Vida): nunca se omite al hablar. Sin lookbehind (Safari < 16.4). */
+function fraseContacto(md, prueba) {
+  const linea = String(md).split('\n').find((l) => prueba(l));
   if (!linea) return '';
   const t = cleanForTTS(linea).replace(/^[,\s]+/, '');
-  const f = t.split(/(?<=[.?!])\s+/).find((x) => /\b911\b/.test(x)) || t;
+  const f = (t.match(/[^.?!]+[.?!]*/g) || [t]).map((x) => x.trim()).find((x) => prueba(x)) || t;
   return /[.?!]$/.test(f) ? f : `${f}.`;
+}
+const frase911 = (md) => fraseContacto(md, tiene911);
+const fraseLineaVida = (md) => fraseContacto(md, (x) => LINEA_VIDA.test(x));
+/** Un control (repite el año anterior) lo dice siempre, también en la frase corta. */
+const NO_VALIDADO = /no es un modelo validado/i;
+const CLAUSULA_CONTROL = 'Confiabilidad baja: no es un modelo validado.';
+
+/** Lo que nunca se omite al hablar: la cláusula del control, la Línea de la Vida y el 911, en ese orden. */
+function obligatorios(md, texto) {
+  const extra = [];
+  if (NO_VALIDADO.test(md) && !/no (es un modelo )?validado/i.test(texto)) extra.push(CLAUSULA_CONTROL);
+  const lv = LINEA_VIDA.test(md) && !LINEA_VIDA.test(texto) ? fraseLineaVida(md) : '';
+  const e9 = tiene911(md) && !tiene911(`${texto} ${lv}`) ? frase911(md) : '';
+  if (lv) extra.push(lv);
+  if (e9) extra.push(e9);
+  return extra.length ? ` ${extra.join(' ')}` : '';
 }
 
 const TABLA = /^\s*\|.*\|\s*$/m;
@@ -415,12 +458,15 @@ export function textoHablado(markdown, completo = false) {
   const voz = String(markdown).match(/<!--VOZ:([\s\S]*?)-->/);
   if (voz) {
     const r = hastaOracion(voz[1].trim(), completo ? 1500 : 900);
-    return `${r.texto}${r.cortado ? ' El resto está en pantalla.' : ''}`;
+    // Voz F1: el 911 también queda fuera del corte en la rama de la ficha de cita.
+    return `${r.texto}${obligatorios(`${voz[1]}\n${markdown}`, r.texto)}${r.cortado ? ' El resto está en pantalla.' : ''}`;
   }
   const md = String(markdown).split('<!--DETALLE-->')[0].replace(/<!--[\s\S]*?-->/g, '');
   const tabla = TABLA.test(md);
+  // Voz F1: los contactos de ayuda y la cláusula del control se buscan en toda la respuesta, también en el detalle.
+  const completa = String(markdown).replace(/<!--[\s\S]*?-->/g, '');
   const cierre = (texto, cortado) => {
-    const ayuda = /\b911\b/.test(md) && !/\b911\b/.test(texto) ? ` ${frase911(md)}` : '';
+    const ayuda = obligatorios(completa, texto);
     const aviso = tabla ? ' La tabla y el detalle están en pantalla.' : (cortado ? ` ${completo ? 'El resto' : 'El detalle'} está en pantalla.` : '');
     return `${texto}${ayuda}${aviso}`;
   };
@@ -459,10 +505,44 @@ export function desbloqueaVoz() {
   } catch (_) { /* sin síntesis */ }
 }
 
+/** Ajuste de velocidad y tono por tipo de voz. */
+function afina(utter, voice) {
+  const name = String(voice?.name || '').toLowerCase();
+  if (name.includes('google')) { utter.rate = 0.95; utter.pitch = 1.0; }
+  else if (name.includes('paulina') || name.includes('monica') || name.includes('mónica')) { utter.rate = 0.92; utter.pitch = 1.05; }
+  else { utter.rate = 0.9; utter.pitch = 1.02; }
+}
+
+// Voz F1: cada lectura tiene su turno. Los eventos de una lectura ya cancelada (llegan tarde, sobre todo en Chrome) no
+// tocan el estado de la siguiente: eso hacía que el botón de detener desapareciera mientras la voz seguía hablando.
+let turnoLectura = 0;
+let botonLectura = null;
+function marcaBoton(btn, leyendo) {
+  if (!btn) return;
+  btn.classList?.toggle?.('tts-speaking', leyendo);
+  btn.setAttribute?.('aria-pressed', leyendo ? 'true' : 'false');
+  const rotulo = leyendo ? 'Detener la lectura' : 'Escuchar respuesta';
+  btn.setAttribute?.('aria-label', rotulo);
+  btn.title = rotulo;
+}
+
+/** Calla la lectura en curso. Separada de `speak`: detener nunca empieza otra lectura. */
+export function cancelaLectura() {
+  turnoLectura += 1;
+  if (TTS_SUPPORTED) { try { synth.cancel(); } catch (_) { /* sin síntesis */ } }
+  marcaBoton(botonLectura, false);
+  botonLectura = null;
+  currentUtterance = null;
+  if (ttsSpeaking) setSpeaking(false);
+}
+
+/** El botón «Escuchar» de la respuesta que se está leyendo, si lo hay (para devolverle el foco al detener). */
+export function botonLeyendo() { return botonLectura; }
+
 export function speak(markdown, speakerBtn, { completo = false, reintento = false } = {}) {
   if (!TTS_SUPPORTED || !ttsEnabled) return;
 
-  synth.cancel();
+  cancelaLectura();
 
   const text = textoHablado(markdown, completo);
   if (!text) return;
@@ -470,54 +550,47 @@ export function speak(markdown, speakerBtn, { completo = false, reintento = fals
   // Ensure we have a Spanish voice — never speak in English
   const voice = ensureVoice();
   if (!voice) {
-    // Las voces pueden cargar tarde: un reintento antes de concluir que no hay voz en español.
-    if (!reintento && !synth.getVoices().length) {
-      setTimeout(() => speak(markdown, speakerBtn, { completo, reintento: true }), 800);
+    if (synth.getVoices().length) { avisaSinVoz(); return; }
+    // Las voces pueden cargar tarde: un reintento; si la lista sigue vacía (iOS), se habla con lang es-MX y el navegador
+    // elige su voz en español.
+    if (!reintento) {
+      const turno = turnoLectura;
+      setTimeout(() => { if (turno === turnoLectura) speak(markdown, speakerBtn, { completo, reintento: true }); }, 800);
       return;
     }
-    avisaSinVoz();
-    return;
   }
 
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.voice = voice;
-  utter.lang = voice.lang; // match the voice's actual lang tag
-
-  // Tune for naturalness depending on voice type
-  const name = voice.name.toLowerCase();
-  if (name.includes('google')) {
-    utter.rate = 0.95;
-    utter.pitch = 1.0;
-  } else if (name.includes('paulina') || name.includes('monica') || name.includes('mónica')) {
-    utter.rate = 0.92;
-    utter.pitch = 1.05;
-  } else {
-    utter.rate = 0.9;
-    utter.pitch = 1.02;
-  }
-
-  currentUtterance = utter;
-
-  // Chrome bug: long utterances get cut off. Workaround: keep-alive timer.
-  let resumeTimer = null;
-  utter.onstart = () => {
-    setSpeaking(true);
-    if (speakerBtn) speakerBtn.classList.add('tts-speaking');
-    // Chrome pauses after ~15s; this resumes it
-    resumeTimer = setInterval(() => {
-      if (synth.speaking && !synth.pending) synth.resume();
-    }, 10000);
-  };
-  const cleanup = () => {
-    setSpeaking(false);
+  const partes = oraciones(paraVoz(text));
+  if (!partes.length) return;
+  const mio = turnoLectura;
+  botonLectura = speakerBtn || null;
+  let i = 0;
+  const termina = () => {
+    if (mio !== turnoLectura) return;
+    marcaBoton(botonLectura, false);
+    botonLectura = null;
     currentUtterance = null;
-    if (speakerBtn) speakerBtn.classList.remove('tts-speaking');
-    if (resumeTimer) { clearInterval(resumeTimer); resumeTimer = null; }
+    setSpeaking(false);
   };
-  utter.onend = cleanup;
-  utter.onerror = cleanup;
-
-  synth.speak(utter);
+  const siguiente = () => {
+    if (mio !== turnoLectura) return;
+    if (i >= partes.length) { termina(); return; }
+    const utter = new SpeechSynthesisUtterance(partes[i++]);
+    if (voice) utter.voice = voice;
+    utter.lang = voice ? normalizaLang(voice.lang) : 'es-MX';
+    afina(utter, voice);
+    utter.onstart = () => {
+      if (mio !== turnoLectura || ttsSpeaking) return;
+      setSpeaking(true);
+      marcaBoton(botonLectura, true);
+    };
+    utter.onend = siguiente;
+    // Un error de la síntesis termina la lectura (sin bucles); la cancelación propia ya cambió el turno.
+    utter.onerror = termina;
+    currentUtterance = utter;
+    synth.speak(utter);
+  };
+  siguiente();
 }
 
 export const AVISO_SIN_VOZ = 'No puedo leer en voz alta: tu navegador no tiene instalada una voz en español. Puedes agregar una en la configuración de voz de tu sistema; las respuestas siguen en pantalla.';
@@ -536,19 +609,22 @@ function hablaAviso(texto) {
   const voice = ensureVoice();
   if (!voice) return;
   try {
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(texto);
+    cancelaLectura();
+    const u = new SpeechSynthesisUtterance(paraVoz(texto));
     u.voice = voice;
-    u.lang = voice.lang;
+    u.lang = normalizaLang(voice.lang);
     synth.speak(u);
   } catch (_) { /* sin síntesis: queda el aviso visible */ }
 }
 
 /** Stop any ongoing speech. */
-export function stopSpeaking() {
-  if (TTS_SUPPORTED) synth.cancel();
-  setSpeaking(false);
-  currentUtterance = null;
+export function stopSpeaking() { cancelaLectura(); }
+
+// Voz F1: al ocultar la pestaña (cambio de app, bloqueo del teléfono) se calla la lectura y se cancela el dictado.
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { cancelaLectura(); cancelaDictado(); }
+  });
 }
 
 export function isSpeaking() { return ttsSpeaking; }

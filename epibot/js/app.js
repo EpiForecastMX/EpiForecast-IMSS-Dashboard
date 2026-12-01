@@ -20,13 +20,16 @@ import { buildComparadorState } from './comparador_data.js?v=1';
 import { graficaObesidad } from './obesidad_charts.js?v=64';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
 import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
-import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz } from './voice.js?v=8';
+import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=9';
 
 // ---------------------------------------------------------------------------
 // DOM refs
 // ---------------------------------------------------------------------------
 
 const chatArea = document.getElementById('chatArea');
+// Voz F1: la lectura automática pertenece al turno que se dictó, no a la siguiente respuesta que llegue.
+let turnoEnvio = 0;
+let turnoPorVoz = -1;
 const inputField = document.getElementById('inputField');
 const sendBtn = document.getElementById('sendBtn');
 
@@ -477,7 +480,10 @@ async function init() {
 
   if (ttsStopBtn) {
     ttsStopBtn.addEventListener('click', () => {
+      // Voz F1: el foco no se pierde al ocultarse el botón; vuelve al «Escuchar» de la respuesta o a la caja de texto.
+      const destino = botonLeyendo() || inputField;
       stopSpeaking();
+      destino?.focus?.();
     });
   }
 
@@ -504,6 +510,8 @@ async function init() {
   // Show/hide stop button when TTS starts/stops
   onSpeakingStateChange((speaking) => {
     if (ttsStopBtn) ttsStopBtn.style.display = speaking ? '' : 'none';
+    // Voz F1: mientras habla la síntesis, el lector de pantalla no anuncia la conversación encima de ella.
+    chatArea.setAttribute('aria-live', speaking ? 'off' : 'polite');
   });
 
   // Prompt menu (burger)
@@ -622,6 +630,7 @@ async function init() {
 
 function resetChat() {
   reiniciaContexto();
+  turnoPorVoz = -1;
   history.length = 0;
   chartCounter = 0;
   lastChartQuery = '';
@@ -907,6 +916,8 @@ function setSendBusy(value) {
 
 async function handleSend() {
   desbloqueaVoz();
+  const turno = ++turnoEnvio;
+  if (wasVoiceQuery()) { setVoiceQuery(false); turnoPorVoz = turno; }
   // Deuda del detector, rondas 15 y 16 (Codex Sol): sólo se recortan espacios y saltos; un invisible o un tabulador al borde
   // llegan a la guarda, que los trata igual que el KB y la función RAG.
   const text = inputField.value.replace(/^[ \n\r]+|[ \n\r]+$/g, '');
@@ -1436,13 +1447,16 @@ function addBotMessage(markdown, source, suggestions, chartData, sources) {
   // TTS: bind speaker button + auto-speak if query was by voice
   const ttsBtn = div.querySelector('.tts-btn');
   if (ttsBtn) {
+    ttsBtn.setAttribute('aria-pressed', 'false');
     ttsBtn.addEventListener('click', () => {
+      // Voz F1: «Escuchar» alterna; pulsarlo mientras lee, detiene.
+      if (ttsBtn.getAttribute('aria-pressed') === 'true') { stopSpeaking(); ttsBtn.focus(); return; }
       desbloqueaVoz();
       speak(cleanMarkdown, ttsBtn, { completo: true });
     });
-    // Auto-speak when the user asked by voice
-    if (wasVoiceQuery()) {
-      setVoiceQuery(false);
+    // Auto-speak when the user asked by voice (sólo la respuesta de ese turno)
+    if (turnoPorVoz === turnoEnvio) {
+      turnoPorVoz = -1;
       requestAnimationFrame(() => speak(cleanMarkdown, ttsBtn));
     }
   }
