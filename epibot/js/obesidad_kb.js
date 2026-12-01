@@ -18,9 +18,10 @@ import {
 import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=61';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
-import { respuestaLlana, siguientes, confiabilidad, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
+import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
 import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
-import { serieDeVista } from './calculo/series.js?v=4';
+import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
+import { filaLegacyMixta } from './conversacion.js?v=33';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { DEFINICIONES } from './definiciones.js?v=1';
 
@@ -239,9 +240,16 @@ export function answerDiabetes(q, ent, s, d) {
  * Consultas que nombran varios padecimientos y al menos un release («comparar obesidad con
  * diabetes tipo 2»). Cada uno tiene su corte y sus motores: se dan sus totales y ninguna gráfica.
  */
+const LEGACY_MIXTO = new Set(['Dengue', 'Depresion', 'Parkinson', 'Alzheimer']);
+// Con sólo originales, las preguntas técnicas (motores, métricas, mapas, por sexo) siguen en sus manejadores propios.
+const TECNICA_LEGACY = /\b(motor\w*|modelos?|smape|mase|wape|metric\w*|mapa|grafica\w*|zoom|por sexo|historic\w*|tabla|semaforo|treemap|radar|timelapse|distribucion|ranking|top \d+)\b/;
 export function answerReleasesMixtos(q, ent, s, d) {
   const pads = ent.padecimientos || [];
-  if (pads.length < 2 || !pads.some(releaseDePad) || mencionaNoModelada(q)) return null;
+  if (pads.length < 2 || mencionaNoModelada(q)) return null;
+  // 1-dic-2026: «¿cómo está el dengue y la depresión en Chihuahua?» sólo contestaba depresión. Dos originales también se
+  // reparten aquí, salvo la pregunta técnica; un original junto a un release ya no pide «pregúntame por separado».
+  const nLegacy = pads.filter((p) => LEGACY_MIXTO.has(p)).length;
+  if (!pads.some(releaseDePad) && (nLegacy < 2 || TECNICA_LEGACY.test(q))) return null;
   // Decimosexta auditoría: con un id sensible entre los padecimientos, nunca se combinan cifras (guarda mixta compartida).
   if (pads.some((p) => releaseDePad(p)?.sensible)) {
     return globalThis.EPI_CATALOGO.respuestaMixtaSensible(q) ||
@@ -251,9 +259,16 @@ export function answerReleasesMixtos(q, ent, s, d) {
   }
   const sexo = ent.sexo && ent.sexo !== 'general' ? ent.sexo : 'general';
   const cifras = [];
+  const TEND = { sube: 'se espera que suba', baja: 'se espera que baje', estable: 'estable', incierto: 'sin señal clara', atipico: 'notificación atípica', pocos: 'muy pocos casos' };
   const filas = pads.map((pad) => {
     const r = releaseDePad(pad);
-    if (!r) return `- **${({ Depresion: 'Depresión' })[pad] || pad}**: pregúntame por este padecimiento por separado.`;
+    if (!r) {
+      const l = LEGACY_MIXTO.has(pad) ? filaLegacyMixta(pad, { ...ent, sexo }, d, { indicadores, confiabilidadLegacy }) : null;
+      if (!l) return `- **${({ Depresion: 'Depresión' })[pad] || pad}**: pregúntame por este padecimiento por separado.`;
+      cifras.push({ nombre: l.nombre, O4: l.ind.O4, F4: l.ind.F4, serie: serieLegacyCalc(d.zoom_series, pad, { estado: ent.estado, sexo }) });
+      const lugarL = ` en ${l.lugar}${l.sexo !== 'general' ? ` (${l.sexo})` : ''}`;
+      return `- **${l.nombre}**${lugarL}: ${ent0(l.ind.O4)} casos en las últimas 4 semanas; unos ${ent0(l.ind.F4)} en las próximas 4 (${TEND[l.ind.tendencia] || 'estable'}, confiabilidad ${l.nivel}).`;
+    }
     const v = d[r.dataKey];
     // Con un estado pedido, sólo la serie de ese estado; nunca el total nacional en su lugar.
     let x = v && !ent.estado ? (v.series[`nacional|mx|${sexo}`] || v.series['nacional|mx|general']) : null;
@@ -261,19 +276,22 @@ export function answerReleasesMixtos(q, ent, s, d) {
     const lugar = (ent.estado && x ? ` en ${nombreEstado(x.nombre)}` : ' en el país') + (x && x.sexo && x.sexo !== 'general' ? ` (${x.sexo})` : '');
     if (!x) return `- **${r.etiqueta}**: consulta [su página](../${r.pagina})${ent.estado ? ` para ${ent.estado}` : ''}.`;
     const ind = indicadores(v, x);
-    const TEND = { sube: 'se espera que suba', baja: 'se espera que baje', estable: 'estable', incierto: 'sin señal clara', atipico: 'notificación atípica', pocos: 'muy pocos casos' };
     if (!ind || ind.F4 == null) return `- **${r.etiqueta}**${lugar}: ${ent0(x.pronostico_52_total)} casos pronosticados en ${v.horizon_weeks} semanas. [Ver su página](../${r.pagina}).`;
-    cifras.push({ nombre: r.nombre, O4: ind.O4, F4: ind.F4 });
+    cifras.push({ nombre: r.nombre, O4: ind.O4, F4: ind.F4, serie: serieDeVista(v, { estado: ent.estado, sexo }) });
     return `- **${r.etiqueta}**${lugar}: ${ent0(ind.O4)} casos en las últimas 4 semanas; unos ${ent0(ind.F4)} en las próximas 4 (${TEND[ind.tendencia]}, confiabilidad ${confiabilidad(v, x, esControl(v)).nivel}). [Ver su página](../${r.pagina}).`;
   });
   // «¿Cuál va peor?»: se dice cuál tendrá más casos y cuál crece más, sin juzgar gravedad clínica.
   const veredicto = [];
+  const bajaR = RAPIDEZ_BAJA.test(q);
+  const ritmo = cifras.length >= 2 && (bajaR || RAPIDEZ.test(q))
+    ? lineaRitmo(cifras.filter((c) => c.serie).map((c) => ({ nombre: c.nombre, serie: c.serie })), bajaR ? 'baja' : 'sube') : null;
+  if (ritmo) veredicto.push(ritmo, '');
   if (cifras.length >= 2 && /\b(peor|mejor|mas casos|sube mas|crece mas|cual|preocup\w*|compar\w*|vs)\b/.test(q)) {
     const mas = [...cifras].sort((a, b) => b.F4 - a.F4);
     veredicto.push(`**Más casos esperados:** ${mas[0].nombre} (unos ${ent0(mas[0].F4)} frente a ${ent0(mas[1].F4)} en las próximas 4 semanas).`);
     const cambio = (c) => (c.O4 > 0 ? c.F4 / c.O4 - 1 : null);
     const crece = cifras.filter((c) => cambio(c) != null && Math.max(c.O4, c.F4) >= 20).sort((a, b) => cambio(b) - cambio(a));
-    if (crece.length >= 2 && cambio(crece[0]) > 0.1) veredicto.push(`**La que más crece:** ${crece[0].nombre} (${Math.round(cambio(crece[0]) * 100)} % más que en las 4 semanas anteriores).`);
+    if (ritmo) { /* el ritmo ya dijo cuál crece */ } else if (crece.length >= 2 && cambio(crece[0]) > 0.1) veredicto.push(`**La que más crece:** ${crece[0].nombre} (${Math.round(cambio(crece[0]) * 100)} % más que en las 4 semanas anteriores).`);
     else if (crece.length >= 2) veredicto.push('Ninguna muestra un aumento claro.');
     veredicto.push('Comparo casos notificados, no qué tan grave es cada enfermedad.', '');
   }

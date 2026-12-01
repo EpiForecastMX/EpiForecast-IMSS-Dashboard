@@ -7,7 +7,7 @@
  * - Equipo y profesores del proyecto.
  * - Listas de intención que usa el ruteo de kb.js (_resolve).
  */
-import { TOTAL_PUBLICADOS } from './conversacion.js?v=32';
+import { TOTAL_PUBLICADOS } from './conversacion.js?v=33';
 
 /** ¿La consulta contiene alguno de los disparadores? (subcadena, como siempre en kb.js) */
 export function any(q, triggers) { return triggers.some(t => q.includes(t)); }
