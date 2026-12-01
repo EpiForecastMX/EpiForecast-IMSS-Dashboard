@@ -20,7 +20,8 @@ import { buildComparadorState } from './comparador_data.js?v=1';
 import { graficaObesidad } from './obesidad_charts.js?v=64';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
 import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
-import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=9';
+import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=10';
+import { corrigeDictado } from './voz_correccion.js?v=1';
 
 // ---------------------------------------------------------------------------
 // DOM refs
@@ -466,7 +467,7 @@ async function init() {
       inputField.value = transcript;
       setVoiceQuery(true);
       handleSend();
-    });
+    }, { corrige: corrigeDictado });
   }
 
   const resetBtn = document.getElementById('resetBtn');

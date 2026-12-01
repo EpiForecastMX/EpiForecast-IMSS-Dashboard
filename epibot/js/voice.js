@@ -77,8 +77,9 @@ function avisoAceptado() {
  * @param {HTMLElement} btn - The mic toggle button
  * @param {HTMLInputElement} inputField - The text input
  * @param {Function} onResult - Called with the transcript (triggers send)
+ * @param {{ corrige?: (t: string) => { texto: string, sugerencias: string[] } }} [opciones] - Voz F2: corrección del dictado
  */
-export function initSTT(btn, inputField, onResult) {
+export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
   if (!STT_SUPPORTED) { btn.style.display = 'none'; return; }
 
   micBtn = btn;
@@ -120,10 +121,15 @@ export function initSTT(btn, inputField, onResult) {
     if (final && !sent) {
       sent = true;
       stopSTT(inputField);
+      // Voz F2: se corrige lo dictado (palabras partidas, crisis por sonido); con duda entre padecimientos, fichas.
+      const c = corrigeSeguro(corrige, final);
+      inputField.value = c.texto;
       // Mesa de voz F0: confianza ausente, en 0 o baja => se deja para revisar, no se envía sola.
-      const accion = decideDictado({ texto: final, esFinal: true, confianza, cancelado });
+      const accion = decideDictado({ texto: c.texto, esFinal: true, confianza, cancelado });
+      if (accion === 'nada') return;
+      if (c.sugerencias.length) { muestraSugerencias(inputField, c.sugerencias, onResult); return; }
       if (accion === 'revisar') { avisaDuda(inputField, Number(confianza) > 0); return; }
-      if (accion === 'enviar') onResult(final.trim());
+      onResult(c.texto.trim());
     }
   };
 
@@ -157,7 +163,12 @@ export function initSTT(btn, inputField, onResult) {
       sent = true;
       const accion = decideDictado({ texto: inputField.value, esFinal: false, cancelado });
       if (listening) stopSTT(inputField);
-      if (accion === 'revisar' && !huboError) avisaDuda(inputField, false);
+      if (accion === 'revisar' && !huboError) {
+        const c = corrigeSeguro(corrige, inputField.value);
+        inputField.value = c.texto;
+        if (c.sugerencias.length) muestraSugerencias(inputField, c.sugerencias, onResult);
+        else avisaDuda(inputField, false);
+      }
     } else if (listening) {
       stopSTT(inputField);
     }
@@ -172,6 +183,40 @@ export function initSTT(btn, inputField, onResult) {
     startSTT(inputField);
   });
   inputField.addEventListener('input', () => quitaDuda(inputField));
+}
+
+/** La corrección nunca rompe el dictado: si falla, queda el texto tal cual. */
+function corrigeSeguro(corrige, texto) {
+  try {
+    const c = corrige ? corrige(texto) : null;
+    if (c && typeof c.texto === 'string' && c.texto.trim()) return { texto: c.texto, sugerencias: c.sugerencias || [] };
+  } catch (_) { /* sin corrección */ }
+  return { texto, sugerencias: [] };
+}
+
+/** Voz F2: fichas «¿Dijiste…?» bajo la caja; una toca y se envía esa frase. */
+function muestraSugerencias(inputField, sugerencias, onResult) {
+  if (typeof document === 'undefined') return;
+  quitaDuda(inputField);
+  const caja = document.createElement('div');
+  caja.className = 'voz-duda voz-sugerencias';
+  caja.setAttribute('role', 'group');
+  caja.setAttribute('aria-label', '¿Dijiste…?');
+  const rotulo = document.createElement('span');
+  rotulo.className = 'voz-sugerencias__rotulo';
+  rotulo.textContent = '¿Dijiste…?';
+  caja.appendChild?.(rotulo);
+  for (const s of sugerencias) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'voz-sugerencias__opcion';
+    b.textContent = s;
+    b.addEventListener('click', () => { quitaDuda(inputField); inputField.value = s; onResult(s); });
+    caja.appendChild?.(b);
+  }
+  const ancla = inputField?.closest?.('.input-wrapper') || document.querySelector('.input-wrapper');
+  ancla?.after?.(caja);
+  hablaAviso('No estoy seguro de qué padecimiento dijiste. Elige una opción o corrige el texto.');
 }
 
 function startSTT(inputField) {

@@ -813,3 +813,5 @@ body.keyboard-open .cc-topbar{display:flex}.input-wrapper .prompt-toggle,.input-
 /* Voz F1 (mesa de voz, 1-dic-2026): objetivos táctiles de 44 × 44 px para dictar, escuchar, detener y silenciar, también en móvil. */
 .input-wrapper .mic-btn,#micBtn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.msg-action-btn.tts-btn,#ttsStopBtn,#ttsMuteBtn{min-width:44px;min-height:44px}.msg-action-btn.tts-btn[aria-pressed="true"]{color:#17644d;background:#e5f0df}
 @media(max-width:600px){.input-wrapper .mic-btn,#micBtn{width:44px!important;min-width:44px!important}.msg-action-btn.tts-btn{min-width:44px;min-height:44px}}
+/* Voz F2: fichas «¿Dijiste…?» del dictado. */
+.voz-sugerencias{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.voz-sugerencias__rotulo{font-weight:600;color:#40594f}.voz-sugerencias__opcion{min-height:44px;padding:8px 14px;border:1px solid #b8cdb9;border-radius:8px;background:#fff;color:#17644d;font:inherit;cursor:pointer}.voz-sugerencias__opcion:hover,.voz-sugerencias__opcion:focus-visible{background:#edf3e9}
