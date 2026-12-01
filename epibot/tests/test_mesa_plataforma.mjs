@@ -25,9 +25,11 @@ test('dictado: un error o un permiso negado conserva el borrador; el fin sin dic
   let rec = null;
   globalThis.window = globalThis;
   globalThis.SpeechRecognition = class { constructor() { rec = this; } start() { this.onstart?.(); } stop() {} };
+  // Voz F0 (30-nov-2026): el primer dictado pide aceptar el aviso de privacidad; aquí ya está aceptado.
+  globalThis.localStorage = { getItem: (k) => (k === 'epibot_aviso_dictado_v1' ? '1' : null), setItem() {} };
   const { initSTT } = await import('../js/voice.js');
   const escucha = {};
-  const btn = { style: {}, title: '', classList: { add() {}, remove() {} }, setAttribute(k, v) { this[k] = v; }, addEventListener: (e, f) => { escucha[e] = f; } };
+  const btn = { style: {}, title: '', classList: { add() {}, remove() {}, contains: () => false }, setAttribute(k, v) { this[k] = v; }, removeAttribute(k) { delete this[k]; }, addEventListener: (e, f) => { escucha[e] = f; } };
   const campo = { value: '', placeholder: 'Pregunta', addEventListener() {}, classList: { add() {}, remove() {} } };
   const enviados = [];
   initSTT(btn, campo, (t) => enviados.push(t));

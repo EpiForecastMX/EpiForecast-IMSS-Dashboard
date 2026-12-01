@@ -799,3 +799,14 @@ body.keyboard-open .cc-topbar{display:flex}.input-wrapper .prompt-toggle,.input-
   .comparador-col + .comparador-col { border-left: 0; border-top: 1px solid #dbe3dc; padding-top: 14px; }
   .comparador-vs-label { width: 56px; }
 }
+/* Voz F0 (mesa de voz, 30-nov-2026): errores del dictado, micrófono bloqueado y aviso de privacidad. */
+.voz-duda { max-width: 920px; margin-left: auto; margin-right: auto; }
+.voz-duda.voz-error { color: #8c2f1c; }
+.mic-btn.mic-bloqueado { color: #8c2f1c; opacity: .75; }
+.voz-privacidad { max-width: 920px; margin: 8px auto 0; padding: 12px 14px; border: 1px solid #c9d6cd; border-radius: 10px; background: #fff; color: #173c33; font-size: 13px; line-height: 1.5; }
+.voz-privacidad__titulo { margin: 0 0 4px; font-weight: 700; }
+.voz-privacidad__texto { margin: 0 0 10px; }
+.voz-privacidad__acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.voz-privacidad__acciones button { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #17644d; font: inherit; font-weight: 600; cursor: pointer; }
+.voz-privacidad__si { background: #17644d; color: #fff; }
+.voz-privacidad__no { background: #fff; color: #17644d; }
