@@ -276,6 +276,26 @@ export function answerLegacyComparacion(q, ent, s, d, { indicadores, lineaRitmo,
     `<!--ESTADOS:${JSON.stringify({ modo: 'comparacion', titulo: `${LEGACY_NOMBRE[pad]}: comparación de estados, ${sexo === 'general' ? 'ambos sexos' : sexo}`, filas: filas.map((f) => [f.nombre, Math.round(f.ind.O4), Math.round(f.ind.F4)]) })}-->`].join('\n');
 }
 
+/**
+ * Fila de un padecimiento original dentro de una respuesta con varios padecimientos («¿cómo está el dengue y la depresión en
+ * Chihuahua?», 1-dic-2026): antes la respuesta se quedaba con uno o pedía preguntarlo por separado. Devuelve las cifras de
+ * las últimas 4 semanas y las próximas 4, con la confiabilidad, o null si no hay serie para ese lugar y sexo.
+ */
+export function filaLegacyMixta(pad, ent, d, { indicadores, confiabilidadLegacy }) {
+  const z = d?.zoom_series;
+  if (!LEGACY_PAD[pad] || !z) return null;
+  const sexo = ent.sexo && ent.sexo !== 'general' ? ent.sexo : 'general';
+  let geo = ent.estado ? norm0(ent.estado) : 'nacional';
+  if (geo === 'mexico' && z[`${LEGACY_PAD[pad]}|estado de mexico|${sexo}`]) geo = 'estado de mexico';
+  const b = serieLegacy(z, pad, geo, sexo);
+  if (!b) return null;
+  const x = { ...b, nivel: geo === 'nacional' ? 'nacional' : 'estado', nombre: geo === 'nacional' ? 'Nacional' : nombreDeClave(geo), id: geo, sexo };
+  const ind = indicadores({ uncertainty_label: '', observation_cutoff: null }, x);
+  if (!ind || ind.F4 == null) return null;
+  const nivel = (confiabilidadLegacy(x, b.zz).match(/Confiabilidad: (\w+)/) || [])[1] || 'media';
+  return { nombre: LEGACY_NOMBRE[pad], consulta: LEGACY_PAD[pad], lugar: geo === 'nacional' ? 'el país' : nombreDeClave(geo), sexo, ind, nivel };
+}
+
 // Plan canónico 2.2 para los originales: una pregunta por el error o la confiabilidad lleva el zoom de seguimiento (observado
 // frente al pronóstico desde el corte), no la serie larga. Misma expresión que PREGUNTA_ERROR de obesidad_kb.js (una prueba lo
 // comprueba); aquí se repite para no crear una dependencia circular.
