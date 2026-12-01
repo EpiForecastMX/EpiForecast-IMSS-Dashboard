@@ -191,5 +191,5 @@ test('versiones de caché de F2', () => {
   assert.match(leer('epibot/js/app.js'), /from '\.\/voz_correccion\.js\?v=1'/);
   assert.match(leer('epibot/js/app.js'), /\{ corrige: corrigeDictado \}\);/);
   assert.ok(Number((leer('epibot/index.html').match(/js\/app\.js\?v=(\d+)/) || [])[1]) >= 284);
-  assert.match(leer('epibot/index.html'), /css\/shell\.css\?v=13/);
+  assert.ok(Number((leer('epibot/index.html').match(/css\/shell\.css\?v=(\d+)/) || [])[1]) >= 13);
 });

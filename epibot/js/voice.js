@@ -84,7 +84,8 @@ function avisoAceptado() {
 export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
   // Voz F3: con la voz en la nube pedida, se puede dictar aunque el navegador no tenga reconocimiento (Firefox).
   const nubePosible = nubePedida() && puedeGrabar();
-  if (!STT_SUPPORTED && !nubePosible) { btn.style.display = 'none'; return; }
+  // Voz F3+: sin dictado posible (Firefox, navegadores dentro de otras apps) el botón explica por qué, no desaparece.
+  if (!STT_SUPPORTED && !nubePosible) { marcaSinDictado(btn, inputField); return; }
   if (nubePosible) estadoNube();
 
   micBtn = btn;
@@ -187,6 +188,22 @@ export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
 }
 
 let procesaFinal = () => {};
+
+/** Navegadores dentro de otras apps (Facebook, Instagram, WhatsApp, LINE, TikTok): no traen dictado. */
+export function esNavegadorDeApp(ua = globalThis.navigator?.userAgent || '') {
+  return /FBAN|FBAV|Instagram|WhatsApp|\bLine\/|musical_ly|TikTok|Snapchat/i.test(ua);
+}
+export function mensajeSinDictado(ua = globalThis.navigator?.userAgent || '') {
+  return esNavegadorDeApp(ua)
+    ? 'El navegador de esta app no permite dictar. Abre la página en Safari o Chrome, o escribe tu pregunta.'
+    : 'Tu navegador no permite dictar por voz. Prueba con Chrome, Edge o Safari, o escribe tu pregunta.';
+}
+function marcaSinDictado(btn, inputField) {
+  btn.classList.add('mic-no-disponible');
+  btn.setAttribute('aria-disabled', 'true');
+  btn.title = 'El dictado no está disponible en este navegador';
+  btn.addEventListener('click', () => avisoVoz(inputField, mensajeSinDictado(), 'voz-error'));
+}
 let grabacion = null;
 
 /** ¿Se dicta en la nube? Pedida, con grabadora, y el servidor dice que está activa. */
@@ -543,8 +560,10 @@ let onSpeakingChange = null;
 /** Register a callback for speaking state changes. */
 export function onSpeakingStateChange(cb) { onSpeakingChange = cb; }
 
+let turnoArrancado = -1;
 function setSpeaking(val) {
   ttsSpeaking = val;
+  if (val) turnoArrancado = turnoLectura;
   if (onSpeakingChange) onSpeakingChange(val);
 }
 
@@ -673,6 +692,22 @@ function marcaBoton(btn, leyendo) {
   btn.title = rotulo;
 }
 
+/**
+ * Voz F3+: si la lectura automática no empezó a sonar a tiempo (iOS la bloquea fuera del toque), se calla y se avisa.
+ * El reintento por voces tardías conserva el turno: `speak` lo vuelve a llamar con `reintento` y el mismo vigía sigue.
+ */
+let turnoVigilado = -1;
+function vigilaArranque(turno, ms) {
+  turnoVigilado = turno;
+  setTimeout(() => {
+    // Ya sonó (aunque haya terminado) o ya es otra lectura: nada que avisar.
+    if (ttsSpeaking || turnoArrancado === turnoVigilado || turnoVigilado !== turnoLectura) return;
+    turnoVigilado = -1;
+    cancelaLectura();
+    avisoVoz(globalThis.document?.getElementById?.('inputField'), AVISO_LECTURA_BLOQUEADA);
+  }, ms);
+}
+
 /** Calla la lectura en curso. Separada de `speak`: detener nunca empieza otra lectura. */
 export function cancelaLectura() {
   turnoLectura += 1;
@@ -687,14 +722,23 @@ export function cancelaLectura() {
 /** El botón «Escuchar» de la respuesta que se está leyendo, si lo hay (para devolverle el foco al detener). */
 export function botonLeyendo() { return botonLectura; }
 
-export function speak(markdown, speakerBtn, { completo = false, reintento = false } = {}) {
+export const AVISO_LECTURA_BLOQUEADA = 'No pude leer la respuesta en voz alta. Toca «Escuchar» en la respuesta para oírla.';
+
+/**
+ * @param {{ completo?: boolean, reintento?: boolean, forzar?: boolean, automatica?: boolean }} opciones
+ *   `forzar`: la persona pulsó «Escuchar»; suena aunque la voz automática esté en silencio.
+ *   `automatica`: lectura tras una pregunta dictada; si no arranca (iPhone fuera del gesto), se avisa en pantalla.
+ */
+export function speak(markdown, speakerBtn, { completo = false, reintento = false, forzar = false, automatica = false } = {}) {
   const nube = nubePedida() && !!estadoConocido()?.activa;
-  if ((!TTS_SUPPORTED && !nube) || !ttsEnabled) return;
+  if ((!TTS_SUPPORTED && !nube) || (!ttsEnabled && !forzar)) return;
 
   cancelaLectura();
 
   const text = textoHablado(markdown, completo);
   if (!text) return;
+  if (automatica && !reintento) vigilaArranque(turnoLectura, nube ? 5000 : 3000);
+  else if (automatica && reintento && turnoVigilado === turnoLectura - 1) turnoVigilado = turnoLectura;
 
   if (nube) {
     // Voz F3: la nube lee las mismas oraciones; si falla a la mitad, el navegador sigue desde ahí.
@@ -721,7 +765,7 @@ export function speak(markdown, speakerBtn, { completo = false, reintento = fals
     // elige su voz en español.
     if (!reintento) {
       const turno = turnoLectura;
-      setTimeout(() => { if (turno === turnoLectura) speak(markdown, speakerBtn, { completo, reintento: true }); }, 800);
+      setTimeout(() => { if (turno === turnoLectura) speak(markdown, speakerBtn, { completo, reintento: true, forzar, automatica }); }, 800);
       return;
     }
   }
