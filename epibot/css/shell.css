@@ -810,3 +810,6 @@ body.keyboard-open .cc-topbar{display:flex}.input-wrapper .prompt-toggle,.input-
 .voz-privacidad__acciones button { min-height: 44px; padding: 8px 14px; border-radius: 8px; border: 1px solid #17644d; font: inherit; font-weight: 600; cursor: pointer; }
 .voz-privacidad__si { background: #17644d; color: #fff; }
 .voz-privacidad__no { background: #fff; color: #17644d; }
+/* Voz F1 (mesa de voz, 1-dic-2026): objetivos táctiles de 44 × 44 px para dictar, escuchar, detener y silenciar, también en móvil. */
+.input-wrapper .mic-btn,#micBtn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important}.msg-action-btn.tts-btn,#ttsStopBtn,#ttsMuteBtn{min-width:44px;min-height:44px}.msg-action-btn.tts-btn[aria-pressed="true"]{color:#17644d;background:#e5f0df}
+@media(max-width:600px){.input-wrapper .mic-btn,#micBtn{width:44px!important;min-width:44px!important}.msg-action-btn.tts-btn{min-width:44px;min-height:44px}}
