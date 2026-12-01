@@ -187,9 +187,9 @@ test('crisis: «quisiera estar muerto» y «me voy a quitar la vida» ya dan la 
 });
 
 test('versiones de caché de F2', () => {
-  assert.match(leer('epibot/js/app.js'), /from '\.\/voice\.js\?v=10'/);
+  assert.ok(Number((leer('epibot/js/app.js').match(/from '\.\/voice\.js\?v=(\d+)'/) || [])[1]) >= 10);
   assert.match(leer('epibot/js/app.js'), /from '\.\/voz_correccion\.js\?v=1'/);
   assert.match(leer('epibot/js/app.js'), /\{ corrige: corrigeDictado \}\);/);
-  assert.match(leer('epibot/index.html'), /js\/app\.js\?v=284/);
+  assert.ok(Number((leer('epibot/index.html').match(/js\/app\.js\?v=(\d+)/) || [])[1]) >= 284);
   assert.match(leer('epibot/index.html'), /css\/shell\.css\?v=13/);
 });

@@ -9,6 +9,8 @@
  * que no es un modelo validado.
  */
 import { paraVoz, oraciones, tiene911, LINEA_VIDA } from './voz_texto.js?v=1';
+import { nubePedida, puedeGrabar, estadoNube, estadoConocido, avisoNube, avisoNubeAceptado, aceptaAvisoNube, graba, transcribeNube,
+  desbloqueaAudio, leeNube, callaNube } from './voz_nube.js?v=1';
 
 // ---------------------------------------------------------------------------
 // Feature detection
@@ -80,14 +82,29 @@ function avisoAceptado() {
  * @param {{ corrige?: (t: string) => { texto: string, sugerencias: string[] } }} [opciones] - Voz F2: corrección del dictado
  */
 export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
-  if (!STT_SUPPORTED) { btn.style.display = 'none'; return; }
+  // Voz F3: con la voz en la nube pedida, se puede dictar aunque el navegador no tenga reconocimiento (Firefox).
+  const nubePosible = nubePedida() && puedeGrabar();
+  if (!STT_SUPPORTED && !nubePosible) { btn.style.display = 'none'; return; }
+  if (nubePosible) estadoNube();
 
   micBtn = btn;
   campoDictado = inputField;
   micBtn.setAttribute('aria-pressed', 'false');
   placeholderOriginal = inputField.placeholder;
   let sent = false; // guard: only fire onResult once per session
+  procesaFinal = (final, confianza) => {
+    // Voz F2: se corrige lo dictado (palabras partidas, crisis por sonido); con duda entre padecimientos, fichas.
+    const c = corrigeSeguro(corrige, final);
+    inputField.value = c.texto;
+    // Mesa de voz F0: confianza ausente, en 0 o baja => se deja para revisar, no se envía sola.
+    const accion = decideDictado({ texto: c.texto, esFinal: true, confianza, cancelado });
+    if (accion === 'nada') return;
+    if (c.sugerencias.length) { muestraSugerencias(inputField, c.sugerencias, onResult); return; }
+    if (accion === 'revisar') { avisaDuda(inputField, Number(confianza) > 0); return; }
+    onResult(c.texto.trim());
+  };
 
+  if (!STT_SUPPORTED) { conectaBoton(btn, inputField); return; }
   recognition = new SpeechRecognition();
   recognition.lang = 'es-MX';
   recognition.continuous = false;
@@ -121,15 +138,7 @@ export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
     if (final && !sent) {
       sent = true;
       stopSTT(inputField);
-      // Voz F2: se corrige lo dictado (palabras partidas, crisis por sonido); con duda entre padecimientos, fichas.
-      const c = corrigeSeguro(corrige, final);
-      inputField.value = c.texto;
-      // Mesa de voz F0: confianza ausente, en 0 o baja => se deja para revisar, no se envía sola.
-      const accion = decideDictado({ texto: c.texto, esFinal: true, confianza, cancelado });
-      if (accion === 'nada') return;
-      if (c.sugerencias.length) { muestraSugerencias(inputField, c.sugerencias, onResult); return; }
-      if (accion === 'revisar') { avisaDuda(inputField, Number(confianza) > 0); return; }
-      onResult(c.texto.trim());
+      procesaFinal(final, confianza);
     }
   };
 
@@ -174,15 +183,102 @@ export function initSTT(btn, inputField, onResult, { corrige = null } = {}) {
     }
   };
 
+  conectaBoton(btn, inputField);
+}
+
+let procesaFinal = () => {};
+let grabacion = null;
+
+/** ¿Se dicta en la nube? Pedida, con grabadora, y el servidor dice que está activa. */
+const usaNube = () => nubePedida() && puedeGrabar() && !!estadoConocido()?.activa;
+
+function conectaBoton(btn, inputField) {
   btn.addEventListener('click', () => {
     // El toque del micrófono interrumpe la lectura en curso y, en ese mismo gesto, habilita la voz en iPhone.
     stopSpeaking();
     desbloqueaVoz();
     if (listening) { cancelado = true; stopSTT(inputField); return; }
+    if (usaNube()) {
+      if (!avisoNubeAceptado()) { muestraAvisoNubeDictado(inputField); return; }
+      dictaNube(inputField);
+      return;
+    }
+    if (!STT_SUPPORTED) { avisoVoz(inputField, 'La voz mejorada no está disponible ahora y este navegador no tiene dictado propio. Escribe tu pregunta.', 'voz-error'); return; }
     if (!avisoAceptado()) { muestraAvisoDictado(inputField); return; }
     startSTT(inputField);
   });
   inputField.addEventListener('input', () => quitaDuda(inputField));
+}
+
+function marcaEscuchando(inputField) {
+  listening = true;
+  quitaDuda(inputField);
+  micBtn.classList.add('mic-active');
+  micBtn.classList.remove('mic-bloqueado');
+  micBtn.removeAttribute('aria-disabled');
+  micBtn.setAttribute('aria-pressed', 'true');
+  micBtn.title = 'Detener el dictado';
+  inputField.placeholder = 'Escuchando...';
+}
+
+/** Voz F3: graba, manda el audio a voz-stt y sigue el mismo camino que un resultado final del navegador. */
+async function dictaNube(inputField) {
+  borrador = inputField.value;
+  cancelado = false;
+  huboError = false;
+  marcaEscuchando(inputField);
+  try {
+    grabacion = await graba();
+  } catch (_) {
+    grabacion = null;
+    stopSTT(inputField);
+    const m = mensajeErrorSTT('not-allowed');
+    micBtn.setAttribute('aria-disabled', 'true');
+    micBtn.classList.add('mic-bloqueado');
+    avisoVoz(inputField, m, 'voz-error');
+    hablaAviso(m);
+    return;
+  }
+  const r = await grabacion.fin;
+  grabacion = null;
+  if (listening) stopSTT(inputField);
+  if (!r || cancelado) { inputField.value = borrador; return; }
+  inputField.placeholder = 'Transcribiendo...';
+  try {
+    const { texto, confianza } = await transcribeNube(r);
+    inputField.placeholder = placeholderOriginal || inputField.placeholder;
+    if (!texto.trim()) { avisoVoz(inputField, mensajeErrorSTT('no-speech'), 'voz-error'); return; }
+    procesaFinal(texto, confianza);
+  } catch (_) {
+    inputField.placeholder = placeholderOriginal || inputField.placeholder;
+    inputField.value = borrador;
+    avisoVoz(inputField, 'La voz mejorada no respondió; vuelve a pulsar el micrófono para dictar con la voz del navegador.', 'voz-error');
+  }
+}
+
+/** Voz F3: aviso de la voz en la nube antes del primer dictado; sin aceptarlo no sale audio. */
+function muestraAvisoNubeDictado(inputField) {
+  const barra = inputField.closest?.('.input-bar');
+  barra?.querySelector?.('.voz-privacidad')?.remove();
+  const caja = document.createElement('div');
+  caja.className = 'voz-privacidad';
+  caja.setAttribute('role', 'dialog');
+  caja.setAttribute('aria-labelledby', 'vozNubeTitulo');
+  caja.innerHTML = '<p id="vozNubeTitulo" class="voz-privacidad__titulo">Voz mejorada (prueba)</p>'
+    + '<p class="voz-privacidad__texto"></p>'
+    + '<div class="voz-privacidad__acciones">'
+    + '<button type="button" class="voz-privacidad__si">Acepto y dicto</button>'
+    + '<button type="button" class="voz-privacidad__no">Usar el dictado del navegador</button></div>';
+  caja.querySelector('.voz-privacidad__texto').textContent = avisoNube(estadoConocido()?.proveedor);
+  caja.querySelector('.voz-privacidad__si').addEventListener('click', () => { aceptaAvisoNube(); caja.remove(); dictaNube(inputField); });
+  caja.querySelector('.voz-privacidad__no').addEventListener('click', () => {
+    caja.remove();
+    try { sessionStorage.removeItem('epibot_voz_nube'); } catch (_) { /* nada */ }
+    if (STT_SUPPORTED) { if (avisoAceptado()) startSTT(inputField); else muestraAvisoDictado(inputField); } else inputField.focus();
+  });
+  caja.addEventListener('keydown', (e) => { if (e.key === 'Escape') { caja.remove(); inputField.focus(); } });
+  (inputField.closest?.('.input-wrapper') || inputField).after(caja);
+  caja.querySelector('.voz-privacidad__si').focus();
 }
 
 /** La corrección nunca rompe el dictado: si falla, queda el texto tal cual. */
@@ -292,7 +388,8 @@ function stopSTT(inputField) {
     if (!micBtn.classList.contains('mic-bloqueado')) micBtn.title = 'Hablar';
   }
   if (inputField) inputField.placeholder = placeholderOriginal || inputField.placeholder;
-  try { recognition.stop(); } catch (_) { /* not started */ }
+  if (grabacion) { try { grabacion.detener(cancelado); } catch (_) { /* nada */ } }
+  try { recognition?.stop(); } catch (_) { /* not started */ }
 }
 
 // ---------------------------------------------------------------------------
@@ -395,6 +492,9 @@ function ensureVoice() {
   }
   return preferredVoice;
 }
+
+// Voz F3: con la voz en la nube pedida, se pregunta al servidor si está activa antes del primer toque.
+if (nubePedida()) estadoNube();
 
 if (TTS_SUPPORTED) {
   loadVoice();
@@ -541,6 +641,8 @@ export function textoHablado(markdown, completo = false) {
 let vozDesbloqueada = false;
 /** iOS sólo deja hablar si la síntesis se inició dentro de un gesto: una frase muda en el toque la habilita. */
 export function desbloqueaVoz() {
+  // Voz F3: con la voz en la nube, el <audio> único se desbloquea en cada toque (iPhone).
+  if (nubePedida()) desbloqueaAudio();
   if (!TTS_SUPPORTED || vozDesbloqueada) return;
   try {
     const u = new SpeechSynthesisUtterance(' ');
@@ -574,6 +676,7 @@ function marcaBoton(btn, leyendo) {
 /** Calla la lectura en curso. Separada de `speak`: detener nunca empieza otra lectura. */
 export function cancelaLectura() {
   turnoLectura += 1;
+  callaNube();
   if (TTS_SUPPORTED) { try { synth.cancel(); } catch (_) { /* sin síntesis */ } }
   marcaBoton(botonLectura, false);
   botonLectura = null;
@@ -585,12 +688,30 @@ export function cancelaLectura() {
 export function botonLeyendo() { return botonLectura; }
 
 export function speak(markdown, speakerBtn, { completo = false, reintento = false } = {}) {
-  if (!TTS_SUPPORTED || !ttsEnabled) return;
+  const nube = nubePedida() && !!estadoConocido()?.activa;
+  if ((!TTS_SUPPORTED && !nube) || !ttsEnabled) return;
 
   cancelaLectura();
 
   const text = textoHablado(markdown, completo);
   if (!text) return;
+
+  if (nube) {
+    // Voz F3: la nube lee las mismas oraciones; si falla a la mitad, el navegador sigue desde ahí.
+    const partes = oraciones(paraVoz(text));
+    const mio = turnoLectura;
+    botonLectura = speakerBtn || null;
+    leeNube(partes, {
+      vigente: () => mio === turnoLectura,
+      alEmpezar: () => { if (mio === turnoLectura) { setSpeaking(true); marcaBoton(botonLectura, true); } },
+    }).then((i) => {
+      if (mio !== turnoLectura) return;
+      if (i >= partes.length) { marcaBoton(botonLectura, false); botonLectura = null; setSpeaking(false); return; }
+      if (TTS_SUPPORTED && ensureVoice()) hablaNavegador(partes.slice(i), speakerBtn, ensureVoice());
+      else { marcaBoton(botonLectura, false); botonLectura = null; setSpeaking(false); }
+    });
+    return;
+  }
 
   // Ensure we have a Spanish voice — never speak in English
   const voice = ensureVoice();
@@ -605,7 +726,11 @@ export function speak(markdown, speakerBtn, { completo = false, reintento = fals
     }
   }
 
-  const partes = oraciones(paraVoz(text));
+  hablaNavegador(oraciones(paraVoz(text)), speakerBtn, voice);
+}
+
+/** Lee las oraciones con la síntesis del navegador, en cola y con el turno vigente. */
+function hablaNavegador(partes, speakerBtn, voice) {
   if (!partes.length) return;
   const mio = turnoLectura;
   botonLectura = speakerBtn || null;
