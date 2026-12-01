@@ -282,9 +282,10 @@ test('CSS: dictar, escuchar, detener y silenciar miden al menos 44 × 44 px', ()
   assert.match(css, /\.msg-action-btn\.tts-btn,#ttsStopBtn,#ttsMuteBtn\{min-width:44px;min-height:44px\}/);
 });
 
-test('versiones de caché de F1', () => {
-  assert.match(leer('epibot/js/app.js'), /from '\.\/voice\.js\?v=9'/);
+test('versiones de caché de F1 (o posteriores)', () => {
+  const ver = (re, txt) => Number((txt.match(re) || [])[1]);
+  assert.ok(ver(/from '\.\/voice\.js\?v=(\d+)'/, leer('epibot/js/app.js')) >= 9);
   assert.match(leer('epibot/js/voice.js'), /from '\.\/voz_texto\.js\?v=1'/);
-  assert.match(leer('epibot/index.html'), /js\/app\.js\?v=283/);
-  assert.match(leer('epibot/index.html'), /css\/shell\.css\?v=12/);
+  assert.ok(ver(/js\/app\.js\?v=(\d+)/, leer('epibot/index.html')) >= 283);
+  assert.ok(ver(/css\/shell\.css\?v=(\d+)/, leer('epibot/index.html')) >= 12);
 });
