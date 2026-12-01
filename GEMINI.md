@@ -28,12 +28,15 @@ que terminaban dejando el checkout en una rama de trabajo.
 
 # GEMINI.md — Contexto operativo de EpiForecast-IMSS-Dashboard
 
-## EpiBot y sitio: checkpoint 24/25-nov-2026 (en `main`, sin desplegar)
+## EpiBot y sitio: checkpoint 24/25-nov-2026 (desplegado el 30-nov-2026)
 
-Prevalece sobre las secciones inferiores del EpiBot. **Lo servido**, sitio y EpiBot, es el PR #112 (`edbff2c`, `app.js?v=238`).
-**Integrado y sin desplegar:** PR #113 a #146 (`main` `5bf4a787`, `app.js?v=259`): no hay despliegues desde el 24-nov-2026 a
-las 5:41 (hora del este) y, según el autor, Netlify no tendrá servicio hasta el 1-dic-2026; hasta entonces un push a `main`
-no publica. Al volver, desplegar `main` y comprobar por contenido la versión servida. **Plan vigente del EpiBot:**
+Prevalece sobre las secciones inferiores del EpiBot. **Lo servido**, sitio y EpiBot, es `main` `6c469f20` (PR #113 a #171,
+`app.js?v=281`), desplegado el 30-nov-2026 (deploy de Netlify `6b0e17241b377c521248b503`, `ready`) tras reponer los créditos de
+la cuenta: del 24 al 29-nov todos los builds salieron «Skipped due to account builds usage exceeded» y no se reintentan solos;
+si vuelve a pasar, lanzar el build de producción por la API (`POST /api/v1/sites/<id>/builds`) o desde la consola de Netlify.
+Verificado en vivo: catálogo, `assets/boletin/actual.json` (boletín 45), `epibot/knowledge.json` y `epibot/rag_index.json`
+byte-idénticos a `main`; la función `rag` responde `gemini:true` con 1,151 fragmentos; EpiBot, galería y radar sin errores
+de consola. Los HTML servidos difieren de `main` sólo por la reescritura de enlaces de Pretty URLs de Netlify. **Plan vigente del EpiBot:**
 `docs/PLAN_EPIBOT_CANON_2026-11-26.md` (mesa de ocho del 26-nov); `docs/PLAN_EPIBOT_CONVERSACIONAL_2026-11-24.md` y
 `docs/PLAN_EPIBOT_AGENTICO_2026-11-25.md` son historia; actas en `/Users/haowei/Documents/Integrador/planes/mesa_*_2026-11-2*/` (carpeta del espacio de trabajo, fuera de ambos repositorios).
 
@@ -54,8 +57,8 @@ no publica. Al volver, desplegar `main` y comprobar por contenido la versión se
 - **Bandera y respaldo:** el planificador va detrás de `?agente=1` (o `localStorage.epibot_agente=1`) y no mostró ganancia
   medida en la batería ciega *dev* (187 frente a 187); su activación requiere la fase 5 del plan. El respaldo con Ollama
   (`EPI_LLM_RESPALDO`) queda apagado: los dos modelos probados cometieron errores clínicos. En Netlify no definir
-  `EPI_LLM_RESPALDO` ni `EPI_LLM_LOCAL`. La clave de la API de Gemini probada el 25-nov responde 402 (la de producción no
-  se ha verificado); el plan Ultra del autor sí cubre Antigravity (`agy`).
+  `EPI_LLM_RESPALDO` ni `EPI_LLM_LOCAL`. La clave de la API de Gemini probada el 25-nov respondía 402 (la de producción respondió el
+  30-nov, `gemini:true`); el plan Ultra del autor sí cubre Antigravity (`agy`).
 - **Al publicar un padecimiento:** su definición en `epibot/js/definiciones.js` si no es sensible (lo exige `tests/test_nlu.mjs`)
   y su área clínica en `assets/site/areas.mjs` (lo exige `tests/areas.test.mjs`). Tras el paso semanal, `npm run
   resumen:build` en `epibot/`.
