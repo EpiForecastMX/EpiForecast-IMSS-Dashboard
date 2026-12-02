@@ -83,6 +83,28 @@ def celdas(ws):
     return out
 
 
+MILES = re.compile(r'\d{3}')
+
+
+def cifras_de_fila(ws):
+    """Une los grupos de miles de una cifra de la fila antes de asignarla a una columna.
+
+    «1 139 688» llega como tres palabras; asignadas por separado, el «1» puede quedar más
+    cerca del borde derecho de la columna vecina. Sólo se une un grupo de exactamente tres
+    dígitos pegado (menos de 5 pt) a una palabra de dígitos: un guion u otro símbolo nunca
+    se funde con una cifra.
+    """
+    out = []
+    for w in sorted(ws, key=lambda a: a['x']):
+        if (out and MILES.fullmatch(w['t']) and out[-1]['t'].isdigit()
+                and -1 < w['x'] - out[-1]['r'] < 5):
+            out[-1]['t'] += w['t']
+            out[-1]['r'] = w['r']
+        else:
+            out.append(w.copy())
+    return out
+
+
 # Símbolos de la simbología del boletín, como se imprimen (sin el punto final opcional).
 SIMBOLOS = {'-': GUION, 'n.d.': 'n.d.', 'n.d': 'n.d.', 'n.a.': 'n.a.', 'n.a': 'n.a.',
             's.n.': 's.n.', 's.n': 's.n.'}
@@ -166,8 +188,13 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
     total = next(w for w in ws if w['t'] == 'TOTAL')
     cs = celdas(sin_guiones_pegados([w for w in ws if abs(w['y'] - total['y']) < 2
                                      and w['x'] > 120]))
-    sems = sorted([w for w in ws if w['t'] == 'Sem.' and w['y'] < 230], key=lambda a: a['x'])
-    cis = sorted([ln for ln in ls if 'CIE-' in ln['t'] and 90 < ln['y'] < 175],
+    # El encabezado se ubica por su estructura y no por coordenadas fijas: la altura de los
+    # nombres cambia entre ediciones y desplaza toda la cabecera. Los rótulos «Sem.» cierran
+    # el encabezado (las notas al pie, que también citan «CIE-», quedan bajo TOTAL).
+    sems = sorted([w for w in ws if w['t'] == 'Sem.' and w['y'] < total['y']],
+                  key=lambda a: a['x'])
+    piso = max((s['y'] for s in sems), default=total['y'])
+    cis = sorted([ln for ln in ls if 'CIE-' in ln['t'] and 90 < ln['y'] < piso],
                  key=lambda a: a['x'])
     estadios = any(w['t'].startswith('Estadio') for w in ws) or any(
         'inmunodeficiencia' in ln['t'] for ln in ls)
@@ -181,7 +208,10 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
         return []
     # El boletín de la semana 1 todavía puede observar el año anterior.
     anios_txt = {str(anio), str(anio - 1)}
-    marcas = [w for w in ws if w['t'] in anios_txt and 145 < w['y'] < 220]
+    # El rótulo de año va entre los «CIE-10ª REV.» y los «Sem.»; arriba queda el título del
+    # cuadro («… del 2026») y abajo las cifras, que también pueden valer 2025 o 2026.
+    techo_anio = min((c['y'] for c in cis), default=145)
+    marcas = [w for w in ws if w['t'] in anios_txt and techo_anio < w['y'] < piso]
     if not marcas:
         problemas.append(dict(pagina=pn, tipo='año', detalle='sin rótulo de año en el cuadro'))
         return []
@@ -235,7 +265,7 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
             fila = sin_guiones_pegados([w for w in ws if abs(w['y'] - st['y']) < 2
                                         and w['x'] > 125])
             crudos = ['' for _ in grupo]
-            for w in sorted(fila, key=lambda a: a['x']):
+            for w in cifras_de_fila(fila):
                 k = min(range(len(cs)), key=lambda i: abs(cs[i]['r'] - w['r']))
                 if cs[k] in grupo:
                     crudos[grupo.index(cs[k])] += w['t']
