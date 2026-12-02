@@ -44,6 +44,14 @@
     return m ? 'semana ' + Number(m[2]) + ' de ' + m[1] : 'sin dato';
   }
 
+  /** «semana 45 de 2026 (8 al 14 de noviembre)»; sin rango si boletin-linea.js no cargó (mesa del 1-dic-2026). */
+  function semanaConRango(etq) {
+    var m = /^(\d{4})-W(\d{2})$/.exec(etq || '');
+    var B = g.EpiBoletin;
+    if (!m || !B || typeof B.rangoSemana !== 'function') return semanaTexto(etq);
+    return semanaTexto(etq) + ' (' + B.rangoSemana(Number(m[1]), Number(m[2])) + ')';
+  }
+
   /* Rezago impreso de cada original (mesa de la plataforma, 25-nov-2026): hero_series.json rotula el último dato con la
    * semana del boletín; el cuadro 17 (Depresión, Parkinson, Alzheimer) llega hasta la semana anterior. Misma regla que
    * REZAGO_LEGACY de epibot/js/calculo/series.js y LEGACY_META de assets/dashboard/unified.mjs. */
@@ -63,7 +71,7 @@
       key: s.key, label: s.label, cie: s.cie, origen: 'legacy',
       motor: s.motor,
       estado: 'Cohorte original · motor nacional ' + s.motor,
-      corte: s.corte, corteRotulo: 'Corte del modelo',
+      corte: s.corte, corteRotulo: 'Pronóstico calculado con datos hasta',
       ultima_observada: semanaMenos(s.ultima_observada, REZAGO[s.key] || 0),
       casos: s.casos, casosTexto: 'en 52 semanas desde el corte (modelo nacional)',
       emitido: null,
@@ -94,7 +102,7 @@
       // Portafolio igual al control (un año de historia): control publicado, nunca «validación en curso» (misma frase que
       // assets/dashboard/unified.mjs ETIQUETA_SIN_ALTERNATIVA).
       estado: v.portafolio_igual_al_control === true ? 'Control estacional publicado: con un año de historia no hubo alternativa que elegir, no validado y sin validación prospectiva propia · pronóstico puntual sin intervalos' : v.publication_label,
-      corte: semana(v.origin), corteRotulo: 'Datos del pronóstico hasta',
+      corte: semana(v.origin), corteRotulo: 'Pronóstico calculado con datos hasta',
       ultima_observada: semana(v.observation_cutoff),
       casos: x.pronostico_52_total == null ? null : Math.round(x.pronostico_52_total),
       casosTexto: 'en ' + v.horizon_weeks + ' semanas desde el corte',
@@ -267,7 +275,7 @@
       meta.estado.textContent = s.estado || 'sin dato';
       meta.corteRot.textContent = s.corteRotulo;
       meta.corte.textContent = semanaTexto(s.corte);
-      meta.obs.textContent = semanaTexto(s.ultima_observada);
+      meta.obs.textContent = semanaConRango(s.ultima_observada);
       meta.casos.textContent = s.casos == null ? 'sin dato' : fmt(s.casos) + ' casos ' + s.casosTexto;
       meta.emision.textContent = s.emitido
         ? new Date(s.emitido).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric' })

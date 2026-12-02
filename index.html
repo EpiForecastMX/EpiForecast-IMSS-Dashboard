@@ -30,7 +30,7 @@
   <meta name="theme-color" content="#123F35" />
 
   <link rel="stylesheet" href="assets/site/site.css?v=5">
-  <link rel="stylesheet" href="home.css?v=9">
+  <link rel="stylesheet" href="home.css?v=10">
 <script defer src="epibot/js/release_catalog.js?v=62"></script>
 </head>
 <body class="home">
@@ -93,7 +93,12 @@
 <section class="home-hero" id="hero" aria-labelledby="hero-title">
   <div class="wrap home-hero__grid">
     <div class="home-hero__copy">
-      <p class="edition"><span class="dot" aria-hidden="true"></span>Edición de la semana 46, 2026</p>
+      <p class="edition"><span class="dot" aria-hidden="true"></span>Boletín 46 · 2026</p>
+      <p class="home-hero__boletin" id="boletinLinea" hidden></p>
+      <details class="home-hero__nota">
+        <summary>¿Por qué el último dato es de la semana anterior al boletín?</summary>
+        <p>Cada boletín informa, en casi todos los padecimientos, la semana anterior a su número; algunos, como Dengue, informan la misma semana. El modelo no se recalcula cada semana: se fija en un corte y cada dato nuevo se compara contra lo pronosticado.</p>
+      </details>
       <h1 id="hero-title">Cada padecimiento, <span class="serif-em">su pronóstico.</span></h1>
       <p class="lead">Compara los casos notificados al SINAVE en ciento cuarenta y seis padecimientos (cuatro de la cohorte original y ciento cuarenta y dos releases, incluidos controles estacionales) con su serie a 52 semanas desde el origen, en todo el país, por entidad y por sexo.</p>
       <div class="home-hero__actions">
@@ -138,8 +143,8 @@
       </ul>
       <dl class="preview__meta">
         <div class="preview__meta-estado"><dt>Estado</dt><dd id="pvEstado">—</dd></div>
-        <div><dt id="pvCorteRot">Corte</dt><dd id="pvCorte">—</dd></div>
-        <div><dt>Último observado</dt><dd id="pvObs">—</dd></div>
+        <div><dt id="pvCorteRot">Pronóstico calculado con datos hasta</dt><dd id="pvCorte">—</dd></div>
+        <div><dt>Último dato observado</dt><dd id="pvObs">—</dd></div>
       </dl>
       <details class="preview__more">
         <summary>Origen y detalle</summary>
@@ -1550,7 +1555,8 @@
   </script>
   <script defer src="assets/site/nota-ancla.js?v=1"></script>
   <script defer src="assets/site/site-nav.js?v=4"></script>
-  <script defer src="home-preview.js?v=5"></script>
+  <script defer src="assets/site/boletin-linea.js?v=1"></script>
+  <script defer src="home-preview.js?v=6"></script>
   <script defer src="home.js?v=4"></script>
 </body>
 </html>

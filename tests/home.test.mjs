@@ -189,7 +189,7 @@ test('enlaces relativos de la portada: todos llevan a un archivo existente', () 
 });
 
 test('contratos conservados: banner, dateline, motor líder, knowledge sin caché y fuera bento', () => {
-  assert.match(HOME, /Edición de la semana \d+, \d{4}/);
+  assert.match(HOME, /Boletín \d+ · \d{4}/);
   assert.match(HOME, /id="b-motor-pct">([^<]*)<\/span>%<\/b><span>[^<]*<span id="b-motor">([^<]*)</);
   assert.match(HOME, /fetch\(\s*['"]epibot\/knowledge\.json['"]\s*,\s*\{\s*cache\s*:\s*['"]no-store['"]/);
   assert.doesNotMatch(HOME, /fetch\(['"]bento\.json['"]/);
@@ -223,7 +223,7 @@ test('hito 1b: knowledge.json sólo al abrir el detalle de la cohorte (no-store 
   assert.match(ks, /addEventListener\('toggle'/);
   assert.ok(ks.indexOf("addEventListener('toggle'") > ks.indexOf('function cargar()'), 'la petición vive dentro de cargar()');
   const srcs = [...HOME.matchAll(/<script defer src="([^"?]+)\?v=\d+"><\/script>/g)].map((m) => m[1]);
-  assert.deepEqual(srcs, ['epibot/js/release_catalog.js', 'assets/site/nota-ancla.js', 'assets/site/site-nav.js', 'home-preview.js', 'home.js']);
+  assert.deepEqual(srcs, ['epibot/js/release_catalog.js', 'assets/site/nota-ancla.js', 'assets/site/site-nav.js', 'assets/site/boletin-linea.js', 'home-preview.js', 'home.js']);
 });
 
 test('bordes de controles ≥ 3:1 sobre los fondos donde se usan; separadores aparte', () => {

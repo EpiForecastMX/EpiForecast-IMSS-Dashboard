@@ -4,7 +4,7 @@
 // como marcado y los href pasan por safeHref (sólo rutas del sitio). No se pintan métricas de error.
 // ?v= en el import: subir el número junto con el de Reports/index.html (import y modulepreload).
 // Probado con DOM simulado en tests/galeria_controller.test.mjs.
-import * as C from './galeria_core.mjs?v=3';
+import * as C from './galeria_core.mjs?v=4';
 import { validateCatalog } from '../assets/dashboard/unified.mjs';
 import { statusText } from '../assets/dashboard/units.mjs';
 import { COHORTS } from '../assets/dashboard/data.mjs';
@@ -232,7 +232,7 @@ function renderDetailHead(entry) {
   $('gDetailStatus').replaceChildren(...statusNodes);
   $('gDetailLinks').replaceChildren(...linksFor(entry));
   const facts = [
-    [f.corteRotulo, f.corte], ['Último observado', f.observado], ['Emisión', f.emision],
+    [f.corteRotulo, f.corte], ['Último dato observado', f.observado], ['Emisión', f.emision],
     ['Series', `${NF.format(f.series)} (${f.sexos})`], ['Intervalos', caps.intervalo], ['Valores', f.redondeo],
   ];
   $('gFacts').replaceChildren(...facts.map(([k, v]) => el('div', {}, el('dt', {}, k), el('dd', {}, v))));
@@ -606,7 +606,7 @@ function openViewer(index, from) {
     const item = src.item(it.key);
     links.unshift(el('a', { class: 'text-link', href: encodeURI(C.pngFor(item, state.grafica)) }, 'Abrir la lámina PNG'));
     links.push(el('a', { class: 'text-link', href: `../${entry.page}` }, 'Método'));
-    $('gViewerMeta').textContent = `${g.label} · ${f.origen} · último observado: ${f.observado}`;
+    $('gViewerMeta').textContent = `${g.label} · ${f.origen} · último dato observado: ${f.observado}`;
     if (C.LEGACY_VIVO.includes(state.grafica)) {
       viewerState('Cargando la gráfica…');
       cohorte(entry).then((zoom) => {

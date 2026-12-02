@@ -97,6 +97,10 @@
 .home-senales__estado--sin-modelo { background: #eef1f3; color: #44525c; }
 .home-senales__ayuda { margin: 14px 0 0; font-size: 15px; color: var(--body); }
 .home-hero__mezcla { margin: 12px 0 0; font-size: 15px; color: var(--body); max-width: 52ch; }
+.home-hero__boletin { margin: -8px 0 12px; font-size: 14px; color: var(--body); max-width: 60ch; }
+.home-hero__nota { margin: 0 0 16px; font-size: 14px; color: var(--body); max-width: 60ch; }
+.home-hero__nota summary { cursor: pointer; font-weight: 600; }
+.home-hero__nota p { margin: 6px 0 0; }
 @media (max-width: 760px) {
   .home-senales__cols { grid-template-columns: 1fr; }
   .home-senales li { grid-template-columns: 1fr; }
