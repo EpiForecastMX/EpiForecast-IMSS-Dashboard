@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "observado_hasta": "2026-W45",
+  "observado_hasta": "2026-W46",
   "cobertura": "Nacional · general · cuatro padecimientos",
   "notas": [
     "W7–W23: comparación retrospectiva neuro; no se acredita un archivo emitido en febrero. Dengue sólo tiene archivo anterior desde W22.",
-    "W24–W45: pronósticos del CSV archivado el 5 de junio, anteriores al periodo comparado.",
-    "W38–W45: seguimiento del motor actual, con corte W37. Su ajuste histórico no se compara.",
+    "W24–W46: pronósticos del CSV archivado el 5 de junio, anteriores al periodo comparado.",
+    "W38–W46: seguimiento del motor actual, con corte W37. Su ajuste histórico no se compara.",
     "Los periodos difieren; sus resúmenes no constituyen un ranking entre rondas.",
     "Estados, regiones y sexos no tienen una comparación anterior habilitada en esta función."
   ],
@@ -24,11 +24,11 @@
     },
     "knowledge": {
       "archivo": "knowledge.json",
-      "sha256": "15ed529359bc314a703126bce7270334a78219f3bbc4c2995f7c2ad6e77dc731"
+      "sha256": "a81c8f4dad10cb14fb1d7ce07acdc57baf93fac332d2c0a53b41debccf9fc691"
     },
     "zoom": {
       "archivo": "zoom_series.json",
-      "sha256": "33ee8bec04a7575a8a848a6360c7a9a0640ca2f0d90a7550ae060b291290ccc3"
+      "sha256": "4a064994485bb60e84948f9b8ea8c7e7ee52f6d8ccc3ce7422d190171b6e487e"
     }
   },
   "horizonte_actual": {
@@ -586,6 +586,18 @@
           "procedencia_anterior": "snapshot_junio",
           "fase_anterior": "archivo_previo",
           "motivo_ausencia": ""
+        },
+        {
+          "semana": 46,
+          "etiqueta": "2026-W46",
+          "inicio": "2026-11-15",
+          "fin": "2026-11-21",
+          "real": 2992,
+          "anterior": 3000.0,
+          "actual": 3057,
+          "procedencia_anterior": "snapshot_junio",
+          "fase_anterior": "archivo_previo",
+          "motivo_ausencia": ""
         }
       ]
     },
@@ -1129,6 +1141,18 @@
           "real": 115,
           "anterior": 151.71,
           "actual": 146,
+          "procedencia_anterior": "snapshot_junio",
+          "fase_anterior": "archivo_previo",
+          "motivo_ausencia": ""
+        },
+        {
+          "semana": 46,
+          "etiqueta": "2026-W46",
+          "inicio": "2026-11-15",
+          "fin": "2026-11-21",
+          "real": 158,
+          "anterior": 149.61,
+          "actual": 145,
           "procedencia_anterior": "snapshot_junio",
           "fase_anterior": "archivo_previo",
           "motivo_ausencia": ""
@@ -1678,6 +1702,18 @@
           "procedencia_anterior": "snapshot_junio",
           "fase_anterior": "archivo_previo",
           "motivo_ausencia": ""
+        },
+        {
+          "semana": 46,
+          "etiqueta": "2026-W46",
+          "inicio": "2026-11-15",
+          "fin": "2026-11-21",
+          "real": 45,
+          "anterior": 41.06,
+          "actual": 39,
+          "procedencia_anterior": "snapshot_junio",
+          "fase_anterior": "archivo_previo",
+          "motivo_ausencia": ""
         }
       ]
     },
@@ -2221,6 +2257,18 @@
           "real": 660,
           "anterior": 230.72,
           "actual": 226,
+          "procedencia_anterior": "snapshot_junio",
+          "fase_anterior": "archivo_previo",
+          "motivo_ausencia": ""
+        },
+        {
+          "semana": 46,
+          "etiqueta": "2026-W46",
+          "inicio": "2026-11-15",
+          "fin": "2026-11-21",
+          "real": 758,
+          "anterior": 224.75,
+          "actual": 216,
           "procedencia_anterior": "snapshot_junio",
           "fase_anterior": "archivo_previo",
           "motivo_ausencia": ""
