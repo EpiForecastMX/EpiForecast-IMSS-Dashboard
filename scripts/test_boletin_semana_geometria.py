@@ -71,11 +71,12 @@ class Pagina:
         return palabras
 
 
-def pagina_estatal(desplazamiento: float = 0.0):
+def pagina_estatal(desplazamiento: float = 0.0, impresos: dict | None = None):
     """Cuadro de un bloque (Sem., H, M, Acum. 2025) con 32 entidades y su TOTAL.
 
     `desplazamiento` baja toda la cabecera y la tabla, como ocurrió en la pág. 71 del
-    boletín 46 frente a la misma página del boletín 45.
+    boletín 46 frente a la misma página del boletín 45. `impresos` reemplaza el texto de
+    celdas TOTAL por índice de columna (p. ej. {3: '######'}).
     """
     d = desplazamiento
     p = Pagina()
@@ -97,8 +98,11 @@ def pagina_estatal(desplazamiento: float = 0.0):
         p.linea([w for v, b in zip(valores, BORDES) for w in p.cifra(v, b, y)])
         y += 12
     totales = [CDMX[k] + COMUN[k] * (len(ENTIDADES) - 1) for k in range(4)]
-    p.linea([('TOTAL', 70, 94, y + 6)]
-            + [w for v, b in zip(totales, BORDES) for w in p.cifra(v, b, y + 6)])
+    celdas = []
+    for k, (v, b) in enumerate(zip(totales, BORDES)):
+        texto = (impresos or {}).get(k)
+        celdas += [(texto, b - DIGITO * len(texto), b, y + 6)] if texto else p.cifra(v, b, y + 6)
+    p.linea([('TOTAL', 70, 94, y + 6)] + celdas)
     return p.raiz, totales
 
 
