@@ -96,7 +96,7 @@ test('la leyenda usa el color de la curva de cada serie', async () => {
 
 test('rótulos: corte y último observado distintos; total con su periodo; emisión legacy «fecha no documentada»', async () => {
   await boot();
-  assert.equal($('pvCorteRot').textContent, 'Corte del modelo');
+  assert.equal($('pvCorteRot').textContent, 'Pronóstico calculado con datos hasta');
   assert.equal($('pvCorte').textContent, 'semana 37 de 2026');
   // Depresión: el cuadro 17 del boletín 46 llega hasta la semana 45 (mesa de la plataforma, 25-nov-2026).
   assert.equal($('pvObs').textContent, 'semana 45 de 2026');

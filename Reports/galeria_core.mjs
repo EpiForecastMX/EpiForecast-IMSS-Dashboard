@@ -426,7 +426,7 @@ export function entryFacts(entry) {
     estado: label,
     estadoDetalle: detalle,
     corte: semanaTxt(entry.origin),
-    corteRotulo: legacy ? 'Corte del modelo' : 'Datos del pronóstico hasta',
+    corteRotulo: 'Pronóstico calculado con datos hasta',
     origen: legacy ? `corte del modelo: ${semanaTxt(entry.origin)}` : `pronóstico con datos hasta la ${semanaTxt(entry.origin)}`,
     observado: semanaTxt(entry.lastObservation),
     emision: entry.emittedAt
