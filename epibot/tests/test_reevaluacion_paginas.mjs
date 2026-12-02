@@ -7,9 +7,10 @@ import { resolve } from 'path';
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const leer = (...p) => readFileSync(resolve(ROOT, ...p), 'utf-8');
 const catalogo = JSON.parse(leer('publication', 'catalog.json'));
+// Pulmón, Hodgkin y leucemia se retiraron en el boletín 46 (veredicto prospectivo desfavorable): ya no tienen página.
+const RETIRADOS_B46 = ['cancer_pulmon_c33', 'linfoma_hodgkin_c81', 'leucemia_c91'];
 const REEVALUADOS = {
-  aceptados: ['cancer_pulmon_c33', 'cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_hodgkin_c81',
-    'linfoma_no_hodgkin_c82', 'leucemia_c91', 'cancer_pancreas_c26'],
+  aceptados: ['cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_no_hodgkin_c82', 'cancer_pancreas_c26'],
   controles: ['cancer_higado_c22', 'cancer_esofago_c15'],
 };
 
@@ -47,4 +48,5 @@ test('cada página reevaluada explica la sustitución del release y su carácter
     assert.doesNotMatch(html, /se emitió una sola vez/, d);
   }
   for (const d of REEVALUADOS.controles) assert.match(leer(`${d}.html`), /volvió a ser rechazado/, d);
+  for (const d of RETIRADOS_B46) assert.ok(!existsSync(resolve(ROOT, `${d}.html`)), `${d}: página retirada`);
 });

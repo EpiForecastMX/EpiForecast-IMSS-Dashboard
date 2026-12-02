@@ -93,8 +93,8 @@ Enfermedad febril exantemática,U97,Vigilancia sindromática,46,72,31021,13255,N
 Parálisis flácida aguda  (menores de 15 años),U98,Vigilancia sindromática,46,12,365,434,Control publicado,Seguimiento,
 Síndrome coqueluchoide,U99,Vigilancia sindromática,46,16,1226,5094,Control publicado,Seguimiento,
 Bocio endémico,E01,No transmisibles,47,30,691,635,Control publicado,Seguimiento,
-Diabetes mellitus (tipo I),E10,No transmisibles,47,91,3582,3511,Publicada,Seguimiento,
-Diabetes mellitus (tipo II),E11-E14,No transmisibles,47,10847,526728,490166,Publicada,Seguimiento,
+Diabetes mellitus (tipo I),E10,No transmisibles,47,91,3582,3511,Retirada,Revisión metodológica,
+Diabetes mellitus (tipo II),E11-E14,No transmisibles,47,10847,526728,490166,Retirada,Revisión metodológica,
 Intoxicación aguda por alcohol,F10.0,No transmisibles,48,376,18108,19048,Publicada,Seguimiento,
 Fiebre reumática aguda,I00-I02,No transmisibles,48,9,1030,821,Control publicado,Seguimiento,
 Hipertensión arterial,I10-I15,No transmisibles,49,12768,573698,548184,Publicada,Seguimiento,
@@ -134,15 +134,15 @@ Tumor maligno del cuello del útero,C53,Displasias y neoplasias,61,78,3939,4469,
 Displasia cervical leve y moderada,N87.0-N87.1,Displasias y neoplasias,62,611,32303,41441,Control publicado,Seguimiento,
 Displasia cervical severa y CaCu in situ,"N87.2, D06",Displasias y neoplasias,62,66,4636,5389,Control publicado,Seguimiento,
 Tumor maligno de la próstata,C61,Displasias y neoplasias,63,172,7515,6495,Control publicado,Seguimiento,46.3
-Tumor maligno del cuerpo del útero,C54,Displasias y neoplasias,63,73,3110,3019,Publicada,Seguimiento,38.8
+Tumor maligno del cuerpo del útero,C54,Displasias y neoplasias,63,73,3110,3019,Retirada,Revisión metodológica,38.8
 Tumor maligno del ovario,C56,Displasias y neoplasias,63,89,3289,2991,Publicada,Seguimiento,42.5
-"Tumor maligno de traquea, bronquios y pulmón",C33-C34,Displasias y neoplasias,64,42,2330,2118,Publicada,Seguimiento,35.8
+"Tumor maligno de traquea, bronquios y pulmón",C33-C34,Displasias y neoplasias,64,42,2330,2118,Retirada,Revisión metodológica,35.8
 Tumor maligno del estómago,C16,Displasias y neoplasias,64,37,2127,2220,Publicada,Seguimiento,33.4
 Tumor maligno del colon y recto,C18-C21,Displasias y neoplasias,64,134,6562,6164,Publicada,Seguimiento,44.1
 Tumor maligno del hígado y de las vías biliares intrahepáticas,C22,Displasias y neoplasias,65,40,1699,1576,Control publicado,Seguimiento,37.0
-Linfoma Hodking,C81,Displasias y neoplasias,65,18,795,1286,Publicada,Seguimiento,
+Linfoma Hodking,C81,Displasias y neoplasias,65,18,795,1286,Retirada,Revisión metodológica,
 Linfoma no Hodking,C82-C85,Displasias y neoplasias,65,61,2297,2655,Publicada,Seguimiento,37.4
-Leucemia,C91-C95,Displasias y neoplasias,66,50,2275,2449,Publicada,Seguimiento,31.9
+Leucemia,C91-C95,Displasias y neoplasias,66,50,2275,2449,Retirada,Revisión metodológica,31.9
 Tumor maligno del esófago,C15,Displasias y neoplasias,66,11,541,523,Control publicado,Seguimiento,
 Tumor maligno del páncreas,C26,Displasias y neoplasias,66,28,1566,1463,Publicada,Seguimiento,35.8
 partes del Sistema Nervioso Central,C70-C72,Displasias y neoplasias,67,26,1094,1011,Publicada,Seguimiento,

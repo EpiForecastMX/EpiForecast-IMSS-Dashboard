@@ -112,11 +112,15 @@ function fueraDeNombresMayores(qq, e, otras) {
   return resto.includes(` ${e._n} `);
 }
 
+// Retiro del boletín 46 (1-dic-2026): una categoría con el pronóstico retirado la responde el aviso de retiro de kb.js
+// (lista `retiradas` del catálogo), sin cifras; el radar no la ofrece en su lugar.
+export const ESTADO_RETIRADA = 'Retirada';
+
 /** Categorías no modeladas que nombra la consulta (ya normalizada). Vacío si no hay o es sensible. */
 export function buscaEnRadar(q, radar) {
   if (!radar || SENSIBLE.test(q)) return [];
   const qq = ` ${normaliza(q)} `;
-  const candidatas = radar.diseases.filter((e) => !e.platform_id && !SENSIBLE.test(e._n));
+  const candidatas = radar.diseases.filter((e) => !e.platform_id && e.status !== ESTADO_RETIRADA && !SENSIBLE.test(e._n));
   for (const [re, nombre] of ALIAS) {
     if (re.test(qq)) {
       const r = candidatas.filter((e) => nombre.test(e._n));
@@ -137,7 +141,7 @@ export function buscaEnRadar(q, radar) {
 export function nombreCompletoEnRadar(q, radar) {
   if (!radar || SENSIBLE.test(q)) return [];
   const qq = ` ${normaliza(q)} `;
-  return radar.diseases.filter((e) => !e.platform_id && !SENSIBLE.test(e._n) &&
+  return radar.diseases.filter((e) => !e.platform_id && e.status !== ESTADO_RETIRADA && !SENSIBLE.test(e._n) &&
     e._n.split(' ').length >= 2 && qq.includes(` ${e._n} `));
 }
 
@@ -161,6 +165,7 @@ function estadoPlataforma(e, radar) {
     return 'Se analizó y se **rechazó** en la prueba de 2025: no hay pronóstico publicado. Su evidencia está en [Analizados y rechazados](../rechazados.html). ' + referencia(e, radar);
   }
   if (e.status === 'Agregado') return 'Es un **agregado** del boletín que suma varias categorías; no se modela.';
+  if (e.status === ESTADO_RETIRADA) return 'Su pronóstico se **retiró** en el boletín 46 tras un veredicto prospectivo desfavorable: no hay pronóstico publicado.';
   const g = grupoNoModelable(e);
   if (g) {
     return `Estado en la plataforma: **no modelable** (${GRUPOS_NO_MODELABLES[g].etiqueta.toLowerCase()}). Motivo medido: ${minusculaInicial(e.reason)} ` +
@@ -174,6 +179,7 @@ function estadoPlataforma(e, radar) {
 function estadoBreve(e) {
   if (e.status === 'Rechazada') return 'EpiForecast-MX **no modela** este padecimiento: se **rechazó** en la prueba de 2025 y no hay pronóstico publicado.';
   if (e.status === 'Agregado') return 'Es un **agregado** del boletín que suma varias categorías; no se modela.';
+  if (e.status === ESTADO_RETIRADA) return 'EpiForecast-MX **ya no publica pronóstico** de este padecimiento: se retiró en el boletín 46 tras un veredicto prospectivo desfavorable.';
   const g = grupoNoModelable(e);
   if (g) return `EpiForecast-MX **no modela** este padecimiento: es **no modelable** (${GRUPOS_NO_MODELABLES[g].etiqueta.toLowerCase()}) y no hay pronóstico.`;
   return 'EpiForecast-MX **no modela** este padecimiento todavía: no hay modelo ni pronóstico.';

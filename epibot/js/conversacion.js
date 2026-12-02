@@ -6,7 +6,7 @@
  * la cadena de kb.js. Ninguno da consejo médico ni cifras inventadas: el ranking sale de resumen_padecimientos.json, que
  * genera scripts/build_resumen_padecimientos.mjs desde las vistas publicadas.
  */
-import { RELEASES } from './release_config.js?v=61';
+import { RELEASES } from './release_config.js?v=62';
 import { LINEA_ALARMA, SIGNOS_ALARMA_GENERALES } from './clinica.js?v=3';
 import { fechaEpiLegacy } from './calculo/series.js?v=4';
 import { semanaTxt, semanaDeEtiqueta, botonesPeriodo, BOTON_NOTA } from './resumen_llano.js?v=12';
@@ -24,7 +24,7 @@ const sigue = (xs) => `\n<!--SIGUE:${JSON.stringify(xs)}-->`;
 
 const EJEMPLOS = [
   { t: '¿Cómo va el dengue en Veracruz?', q: '¿cómo va el dengue en Veracruz?' },
-  { t: '¿Sube la diabetes en Nuevo León?', q: '¿está subiendo la diabetes en Nuevo León?' },
+  { t: '¿Sube la hipertensión en Nuevo León?', q: '¿está subiendo la hipertensión en Nuevo León?' },
   { t: '¿Qué enfermedades van al alza?', q: '¿qué enfermedades van al alza?' },
   { t: '¿Qué es la escabiosis?', q: '¿qué es la escabiosis?' },
 ];
@@ -754,7 +754,7 @@ const FAQ = [
   [/\b(que (tipo de |clase de )?datos (tienes|tiene|manejas|maneja|hay|usas|usa)|solo (datos )?epidemiologicos|que informacion (tienes|tiene|manejas))\b/,
     () => `Tengo los **casos nuevos notificados cada semana** al Boletín Epidemiológico de la Secretaría de Salud, por estado y por sexo, para ${TOTAL_PUBLICADOS()} padecimientos, y un pronóstico para cada uno. No tengo datos por edad ni por municipio, defunciones ni expedientes de pacientes.`],
   [/\b(comparar (el numero de )?casos|comparar (entre )?(estados|padecimientos)|como (se puede|puedo) comparar|datos (de manera )?mas detallad\w*|mas detalle de los datos|descargar los datos|bajar los datos)\b/,
-    'Pídemelo directo: por ejemplo, «dengue en Jalisco vs Veracruz» o «diabetes en Sonora mujeres». La página de cada padecimiento en epiforecast.mx muestra la serie semanal completa por estado y sexo.'],
+    'Pídemelo directo: por ejemplo, «dengue en Jalisco vs Veracruz» o «hipertensión en Sonora mujeres». La página de cada padecimiento en epiforecast.mx muestra la serie semanal completa por estado y sexo.'],
   [/\b((proporcionarte|darte|decirte|compartirte) (mi|mis) (edad|peso|estatura|datos|informacion)|recomendaciones (especificas|personales|personalizadas))\b/,
     'No necesito tus datos personales y no doy recomendaciones médicas personalizadas: para eso, tu médico o tu centro de salud. Lo que sí puedo es decirte cómo van los padecimientos en tu estado, también por sexo.'],
   [/\b(dieta saludable|comer sano|mantener(me)? (una )?(buena )?salud|mantener(me)? saludable|mantener (la|una|tu|mi|su) (buena )?salud|rutina de ejercicio|hacer ejercicio|estar (mas )?sano|consejos? (de|para) (la )?salud|proteger a mis hij\w*|protegerlos|como (puedo )?saber si tengo algo|algo no esta bien en mi cuerpo|me siento raro|mejorar (mi|su) salud|ayudar a la gente a mejorar)\b/,
@@ -892,7 +892,7 @@ export function answerVago(q, ent) {
     return '¿Qué más quieres revisar? Puedo decirte cómo va un padecimiento en tu estado o qué está subiendo en el país.\n<!--SIN_GRAFICA-->' + sigue(EJEMPLOS.slice(0, 3));
   }
   if (/^(casos|datos|y que|y|que|info|informacion|pronostico|pronosticos|enfermedades|padecimientos|cifras|numeros|cuantos|cuantas|y eso que|mmm y eso que|y eso|de eso que te dije|de eso|eso)$/.test(q.replace(/^(mmm+|eh+|ah+|oye) /, ''))) {
-    return '¿De qué padecimiento o estado? Por ejemplo: «dengue en Veracruz», «¿qué enfermedades van al alza?» o «diabetes en Nuevo León».\n<!--SIN_GRAFICA-->' + sigue(EJEMPLOS);
+    return '¿De qué padecimiento o estado? Por ejemplo: «dengue en Veracruz», «¿qué enfermedades van al alza?» o «hipertensión en Nuevo León».\n<!--SIN_GRAFICA-->' + sigue(EJEMPLOS);
   }
   return null;
 }
@@ -910,7 +910,7 @@ export function answerSemanaFutura(q, ent, s, d) {
     // Mesa del 28-nov-2026 (F002): sin padecimiento ni año distinto, se dice qué hay de esa semana y se pide el padecimiento.
     const anio = q.match(/\b(20\d{2})\b/);
     if ((anio && Number(anio[1]) !== meta.year) || ent.estado || !/^(datos|casos|cifras|info\w*)? ?(de )?(la )?semana \d{1,2}$/.test(q.replace(/^(dame|quiero|muestrame) (los )?/, ''))) return null;
-    return `La semana ${n} de ${meta.year} ya está en el boletín. ¿De qué padecimiento quieres los datos? Por ejemplo, «dengue en la semana ${n}» o «¿cómo va la diabetes en Jalisco?». ` +
+    return `La semana ${n} de ${meta.year} ya está en el boletín. ¿De qué padecimiento quieres los datos? Por ejemplo, «dengue en la semana ${n}» o «¿cómo va la hipertensión en Jalisco?». ` +
       `${lineaUltimoBoletin(d)}\n<!--SIN_GRAFICA-->` + sigue(EJEMPLOS.slice(0, 3));
   }
   return `La semana ${n} todavía no tiene boletín publicado. El más reciente llega hasta la **semana ${meta.week} de ${meta.year}** ` +

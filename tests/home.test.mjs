@@ -65,7 +65,7 @@ test('respuestas viejas: una selección superada llega marcada como stale', asyn
   const f = fakeFetch();
   const m = P.crearModelo({ fetchJson: f, releases: RELEASES });
   await m.iniciar();
-  const lenta = m.seleccionar('release:diabetes_t2');
+  const lenta = m.seleccionar('release:embarazo_diabetes_o24');
   const rapida = m.seleccionar('legacy:dengue');
   const [a, b] = await Promise.all([lenta, rapida]);
   assert.equal(a.stale, true);
@@ -166,10 +166,10 @@ test('congresos: WCP, MICAI y CALASS destacados, todos listados, enlaces reales 
   assert.match(leer('netlify.toml'), /from = "\/micai\.html"\s*\n\s*to = "\/micai2026\.html"/);
 });
 
-test('catálogo: 152 tarjetas con id del catálogo, enlace a la galería, grupos en HTML válido y cifra estática al día', () => {
+test('catálogo: 146 tarjetas con id del catálogo, enlace a la galería, grupos en HTML válido y cifra estática al día', () => {
   const ids = new Set(catalog.diseases.map((d) => d.id));
   const cards = [...HOME.matchAll(/<article class="condition-card" data-p="([a-z0-9_]+)"/g)].map((m) => m[1]);
-  assert.equal(cards.length, 152);
+  assert.equal(cards.length, 146);
   assert.deepEqual(new Set(cards), ids);
   for (const id of cards) assert.ok(HOME.includes(`href="Reports/index.html?p=${id}">Ver en la galería`), id);
   const select = HOME.match(/<select id="conditionGroup">([\s\S]*?)<\/select>/)[1];

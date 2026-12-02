@@ -68,7 +68,7 @@ test('cobertura y textos del radar cuentan las no modelables; el HTML estático 
   const { textosRadar } = await imp('assets/boletin/textos.mjs');
   const c = summarizeCoverage(data.diseases);
   assert.equal(c.unmodelable, 32);
-  assert.equal(c.published, 152);
+  assert.equal(c.published, 146); // 152 menos los seis retirados en el boletín 46
   const t = textosRadar(data, actual, null);
   assert.equal(t.no_modelables, '32');
   assert.equal(t.no_modelables_palabras, 'Treinta y dos');
@@ -100,8 +100,8 @@ test('no_modelables.html: tablas generadas de la foto vigente, 32 filas con cifr
     assert.ok(fila.includes(e.reason.replace(/&/g, '&amp;')), id);
     assert.ok(fila.includes(`>${e.code}<`), id);
   }
-  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 45 de 2026/);
-  assert.match(html, /<div class="v">152<\/div><div class="l">Padecimientos con pronóstico publicado/);
+  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 46 de 2026/);
+  assert.match(html, /<div class="v">146<\/div><div class="l">Padecimientos con pronóstico publicado/);
   assert.doesNotMatch(html, /\s--\s|—[^<]*—/, 'sin guiones para incisos');
   for (const g of ['solo_nacional', 'sin_casos', 'sem_menos_uno', 'sin_pliegues']) assert.match(html, new RegExp(`id="grupo-${g}"`));
 });

@@ -139,10 +139,11 @@ test('memoria de lugar: presentación, «en mi estado» y el padecimiento que si
   assert.equal(yo.handler, 'answerPresentacion');
   assert.match(yo.md, /estás en \*\*Baja California\*\*/);
   assert.doesNotMatch(yo.md, /Quisiste decir/);
-  assert.match((await conversa('Hola, soy enfermera en Mexicali', 'quiero saber de diabetes tipo 1 en mi estado')).md, /Diabetes tipo I en Baja California/);
+  // Boletín 46: la diabetes tipo I se retiró; la memoria de lugar se prueba con varicela.
+  assert.match((await conversa('Hola, soy enfermera en Mexicali', 'quiero saber de varicela en mi estado')).md, /Varicela en Baja California/);
   assert.match((await conversa('vamos a quintana roo con mi abuelita', 'hay muchas infecciones respiratorias')).md, /en Quintana Roo:\*\*/);
   // Sin lugar dicho, «mi estado» sigue pidiendo el estado.
-  assert.match((await conversa('diabetes tipo 1 en mi estado')).md, /No sé en qué estado estás/);
+  assert.match((await conversa('varicela en mi estado')).md, /No sé en qué estado estás/);
   // Pedir el país explícitamente no hereda el estado.
   assert.match((await conversa('soy médico en Puebla', 'varicela nacional')).md, /Varicela en el país/);
 });

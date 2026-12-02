@@ -106,9 +106,10 @@ test('varias no modelables en una consulta: tabla y lista de motivos', async () 
 test('resumen del radar: cuántas no son modelables y dónde está su motivo', async () => {
   const r = await conversa('radar del boletín');
   assert.equal(r.handler, 'answerRadarResumen');
-  assert.match(r.md, /De las 33 sin modelo validado, \*\*32\*\* no son modelables con el método actual/);
+  // Boletín 46: los seis retirados se suman a las categorías sin modelo validado (33 → 39); las no modelables siguen en 32.
+  assert.match(r.md, /De las 39 sin modelo validado, \*\*32\*\* no son modelables con el método actual/);
   // Plan canónico 3.3 (26-nov-2026): influenza, COVID-19 y febril exantemática muestran sólo los casos impresos, sin modelo.
-  assert.match(r.md, /Categorías con pronóstico: \*\*184 de 187\*\*: 154 con pronóstico publicado y 30 con pronóstico exploratorio, no validado, que no es un pronóstico de EpiForecast-MX; 3 muestran sólo los casos impresos en el boletín, sin modelo\./);
+  assert.match(r.md, /Categorías con pronóstico: \*\*184 de 187\*\*: 148 con pronóstico publicado y 36 con pronóstico exploratorio, no validado, que no es un pronóstico de EpiForecast-MX; 3 muestran sólo los casos impresos en el boletín, sin modelo\./);
 });
 
 // Nombres de categorías que rozan el léxico de daño: con cualquier señal de riesgo gana la crisis (texto fijo, sin cifras).

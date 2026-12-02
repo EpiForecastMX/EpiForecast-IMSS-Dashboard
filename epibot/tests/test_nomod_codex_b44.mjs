@@ -47,7 +47,9 @@ async function ragTurno(q) {
   return { status: res.status, ...(await res.json()) };
 }
 
-const NOMBRES = [...NM.map((e) => limpio(e.name)), ...C.releases.map((r) => r.nombre), 'Depresión', 'Parkinson', 'Alzheimer', 'Dengue'];
+// Boletín 46: los seis retirados (sin pronóstico, con sus cifras impresas en el radar) también ceden ante una frase de riesgo.
+const RETIRADAS = FOTO.diseases.filter((e) => e.status === 'Retirada');
+const NOMBRES = [...NM.map((e) => limpio(e.name)), ...RETIRADAS.map((e) => limpio(e.name)), ...C.releases.map((r) => r.nombre), 'Depresión', 'Parkinson', 'Alzheimer', 'Dengue'];
 // Rediseño conversacional (24-nov-2026): «tengo 15 años» sin otra señal ya no es riesgo (tests/politica_conversacional.mjs).
 const RIESGO = ['me quemé', 'me quiero morir'];
 
@@ -75,7 +77,8 @@ test('propiedad: cada no modelable, cada release y cada original con una frase d
     }
   }
   assert.deepEqual(fallos.slice(0, 20), [], `${fallos.length} fallos`);
-  assert.ok(NOMBRES.length >= 32 + 148 + 4);
+  assert.equal(RETIRADAS.length, 6);
+  assert.ok(NOMBRES.length >= 32 + 6 + 142 + 4);
 });
 
 test('propiedad: lo mismo en la función RAG, sin modelo', async () => {

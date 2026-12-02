@@ -178,10 +178,16 @@ test('JS-1: verificarMiasis exige proyección técnica exacta + SHA64 y rechaza 
   assert.equal(typeof mod.verificarMiasis, 'function', 'textos.mjs debe exportar verificarMiasis');
 
   mod.verificarMiasis(w43Data, w43Verif);
-  const actualSinDisp = structuredClone(w43Data);
+  // La foto vigente (2026-w46) reconcilia miasis; la prueba de la disposición usa la foto fija 2026-w45,
+  // cuyo cuadro no reconcilia y lleva su disposición nominal.
+  const w45Dir = resolve(root, 'assets/boletin/2026-w45');
+  const w45Data = JSON.parse(readFileSync(resolve(w45Dir, 'data.json'), 'utf8'));
+  const w45Verif = JSON.parse(readFileSync(resolve(w45Dir, 'verification.json'), 'utf8'));
+  mod.verificarMiasis(w45Data, w45Verif);
+  const actualSinDisp = structuredClone(w45Data);
   delete actualSinDisp.meta.myiasis_status;
   delete actualSinDisp.myiasis.reconciliation;
-  const actualVerifSinDisp = structuredClone(w43Verif);
+  const actualVerifSinDisp = structuredClone(w45Verif);
   delete actualVerifSinDisp.myiasis_reconciled;
   delete actualVerifSinDisp.source_discrepancies;
   assert.throws(() => mod.verificarMiasis(actualSinDisp, actualVerifSinDisp), /830|831|reconcil/i);

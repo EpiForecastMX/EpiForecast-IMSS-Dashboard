@@ -35,11 +35,11 @@ const diseaseButton = (id) => dom.$('gDiseases').querySelectorAll('button').find
 const vistaHits = (id) => dom.requests.filter((u) => u.endsWith(`publication/${id}/vista.json`)).length;
 const label = (id) => CATALOG.diseases.find((d) => d.id === id).label;
 
-test('inicio: sólo el catálogo, 152 padecimientos y ninguna vista', async () => {
+test('inicio: sólo el catálogo, 146 padecimientos y ninguna vista', async () => {
   await boot();
   assert.deepEqual(dom.requests, ['../assets/dashboard/catalog.json']);
-  assert.equal(dom.$('gDiseases').children.length, 152);
-  assert.match(dom.$('gSummary').textContent, /^152 padecimientos · 16,046 series$/);
+  assert.equal(dom.$('gDiseases').children.length, 146);
+  assert.match(dom.$('gSummary').textContent, /^146 padecimientos · 15,454 series$/);
 });
 
 test('A1: elegir un padecimiento mientras carga «Todas las series» no deja que la carga pise la selección', async () => {
@@ -51,7 +51,7 @@ test('A1: elegir un padecimiento mientras carga «Todas las series» no deja que
   diseaseButton('asma_j45').click();
   await tick();
   // Llegan todas las respuestas pendientes (de la corrida abandonada y de la selección).
-  for (let i = 0; i < 152 && pend.length; i++) { const [u, d] = pend.shift(); d.resolve(okFile(root, u.replace(/^\.\.\//, ''))); await tick(); }
+  for (let i = 0; i < 146 && pend.length; i++) { const [u, d] = pend.shift(); d.resolve(okFile(root, u.replace(/^\.\.\//, ''))); await tick(); }
   await tick(20);
   assert.match(dom.location.search, /p=asma_j45/);
   assert.equal(dom.$('gDetailTitle').textContent, label('asma_j45'));
@@ -111,7 +111,7 @@ test('A2: HTTP 503 seguido de éxito, y reintento por padecimiento en la lista c
   await tick(60);
   const li = dom.$('gAllErrors').children.find((x) => x.dataset.p === 'asma_j45');
   assert.ok(li, 'error visible para asma');
-  assert.match(dom.$('gAllStatus').textContent, /151 de 152 padecimientos cargados · 1 con error/);
+  assert.match(dom.$('gAllStatus').textContent, /145 de 146 padecimientos cargados · 1 con error/);
   li.querySelector('button').click();
   await tick(10);
   assert.equal(vistaHits('asma_j45'), 2);
@@ -127,7 +127,7 @@ test('catálogo inválido con HTTP 200: error humano y «Reintentar» lo vuelve 
   dom.$('gCatalogRetry').click();
   await tick(10);
   assert.equal(calls, 2);
-  assert.equal(dom.$('gDiseases').children.length, 152);
+  assert.equal(dom.$('gDiseases').children.length, 146);
 });
 
 test('M3: con la fuente fallida no aparece «0 resultados» y los filtros quedan deshabilitados', async () => {
@@ -152,7 +152,7 @@ test('M3: si fallan todas las fuentes de la lista completa se informa el error, 
   await tick(80);
   assert.equal(dom.$('gDetailError').hidden, false);
   assert.equal(dom.$('gCardsEmpty').hidden, true);
-  assert.match(dom.$('gAllStatus').textContent, /0 de 152 padecimientos cargados · 152 con error/);
+  assert.match(dom.$('gAllStatus').textContent, /0 de 146 padecimientos cargados · 146 con error/);
 });
 
 test('M1: si falla la lámina de Zoom 5 años no se sustituye en silencio por el histórico', async () => {
@@ -213,7 +213,7 @@ test('catálogo: filtro «Validación» inequívoco y mini-gráficas con el colo
   assert.match(PAGE, /<option value="">Todos los estados de validación<\/option>/);
   assert.match(PAGE, /Mini-gráfica: casos observados, últimas 26 semanas/);
   const lines = dom.$('gDiseases').querySelectorAll('polyline');
-  assert.equal(lines.length, 152);
+  assert.equal(lines.length, 146);
   // Tema oscuro (24-nov-2026): el trazo va como estilo con var(--c-obs) para seguir al esquema sin redibujar.
   assert.ok(lines.every((l) => /^var\(--c-obs, #173c33\)$/.test(l.style?.stroke ?? '')), 'color de observado, no de pronóstico');
   const chip = dom.$('gDiseases').querySelector('.g-chip');
@@ -267,7 +267,9 @@ test('P5 cronología en detalle: A51 muestra control sin validar (1/4, nunca PAS
   assert.equal(chip.textContent, 'Control estacional publicado');
   const fullStatus = statusEl.textContent;
   assert.match(fullStatus, /sin contraste prospectivo/);
-  assert.match(fullStatus, /\b2\/4 semanas\b/);
+  // El registro técnico avanza con cada boletín (2/4 en el 45, 3/4 en el 46) y nunca dice PASS.
+  const semanasA51 = JSON.parse(readFileSync(resolve(root, 'publication/sifilis_adquirida_a51/vista.json'), 'utf8')).weeks_available;
+  assert.match(fullStatus, new RegExp(`\\b${semanasA51}/4 semanas\\b`));
   assert.doesNotMatch(fullStatus, /\bPASS\b|Validación prospectiva en curso|Validación prospectiva superada/);
   const cronoEl = statusEl.querySelector('.g-status__cronologia');
   assert.ok(cronoEl, 'debe renderizar la nota de cronología en el detalle');

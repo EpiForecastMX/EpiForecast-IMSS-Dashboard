@@ -66,14 +66,18 @@ test('planificador: valida pasos con listas cerradas y repara con reglas fijas',
   assert.equal(nlu.idDelCatalogo('varicela', cat)?.id, 'varicela_b01');
   assert.equal(nlu.idDelCatalogo('diabetes', cat), null, 'ambiguo: no se adivina');
   const pasos = nlu.normalizaPasos([
-    { intencion: 'tendencia', padecimientos: ['diabetes_t1', 'diabetes_t2'], estados: ['Jalisco'] },
+    { intencion: 'tendencia', padecimientos: ['varicela_b01', 'hipertension_i10'], estados: ['Jalisco'] },
     { intencion: 'tendencia', padecimientos: [], estados: [] },
   ]);
   assert.equal(pasos.length, 3);
   assert.equal(pasos[2].intencion, 'ranking');
   const v = pasos.map((p) => nlu.validaPaso(p, cat));
   assert.ok(v.every(Boolean));
-  assert.equal(nlu.consultaDePaso(v[0]), '¿está subiendo diabetes tipo 1 en Jalisco?');
+  assert.equal(nlu.consultaDePaso(v[0]), '¿está subiendo varicela en Jalisco?');
+  // Retiro del boletín 46: los ids retirados ya no están en la lista cerrada.
+  for (const id of ['diabetes_t1', 'diabetes_t2', 'leucemia_c91', 'cancer_pulmon_c33', 'linfoma_hodgkin_c81', 'cancer_cuerpo_utero_c54']) {
+    assert.equal(nlu.validaPaso({ intencion: 'estado_actual', padecimientos: [id] }, cat), null, id);
+  }
   // Inválidos: id inventado, estado inexistente, comparación con un solo estado.
   assert.equal(nlu.validaPaso({ intencion: 'estado_actual', padecimientos: ['zombificacion'] }, cat), null);
   assert.equal(nlu.validaPaso({ intencion: 'estado_actual', padecimientos: ['varicela_b01'], estados: ['Atlántida'] }, cat), null);

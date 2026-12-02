@@ -49,7 +49,6 @@ test('rag.mjs deriva los releases publicados del catálogo y de su shard', () =>
     { nombre: 'Efectos del calor y de la luz', cie: ['T67', 'X30'] },
     { nombre: 'Tumor maligno del colon y recto', cie: ['C18', 'C19', 'C20', 'C21'] },
     { nombre: 'Tumor maligno del cuello del útero', cie: ['C53'] },
-    { nombre: 'Tumor maligno del cuerpo del útero', cie: ['C54'] },
     { nombre: 'Tumores malignos del encéfalo y otras partes del sistema nervioso central', cie: ['C70', 'C71', 'C72'] },
     { nombre: 'Tumor maligno del esófago', cie: ['C15'] },
     { nombre: 'Tumor maligno del estómago', cie: ['C16'] },
@@ -59,7 +58,6 @@ test('rag.mjs deriva los releases publicados del catálogo y de su shard', () =>
     { nombre: 'Tumor maligno del ovario', cie: ['C56'] },
     { nombre: 'Tumor maligno del páncreas', cie: ['C26'] },
     { nombre: 'Tumor maligno de la próstata', cie: ['C61'] },
-    { nombre: 'Tumor maligno de tráquea, bronquios y pulmón', cie: ['C33', 'C34'] },
     { nombre: 'Tumor maligno del riñón', cie: ['C64'] },
     { nombre: 'Candidiasis urogenital', cie: ['B37.3', 'B37.4'] },
     { nombre: 'Enfermedad cerebrovascular', cie: ['I60', 'I61', 'I62', 'I63', 'I64', 'I65', 'I66', 'I67', 'I69'] },
@@ -75,8 +73,6 @@ test('rag.mjs deriva los releases publicados del catálogo y de su shard', () =>
     { nombre: 'Desnutrición leve', cie: ['E44.1'] },
     { nombre: 'Desnutrición moderada', cie: ['E44.0'] },
     { nombre: 'Desnutrición severa', cie: ['E40', 'E41', 'E42', 'E43'] },
-    { nombre: 'Diabetes mellitus tipo I', cie: ['E10'] },
-    { nombre: 'Diabetes mellitus tipo II', cie: ['E11', 'E12', 'E13', 'E14'] },
     { nombre: 'Lesión autoinfligida intencionalmente por disparo de arma corta', cie: ['X72'] },
     { nombre: 'Displasia cervical leve y moderada', cie: ['N87.0', 'N87.1'] },
     { nombre: 'Displasia cervical severa y CaCu in situ', cie: ['N87.2', 'D06'] },
@@ -119,9 +115,7 @@ test('rag.mjs deriva los releases publicados del catálogo y de su shard', () =>
     { nombre: 'Leishmaniasis cutánea', cie: ['B55.1'] },
     { nombre: 'Lepra', cie: ['A30'] },
     { nombre: 'Leptospirosis', cie: ['A27'] },
-    { nombre: 'Leucemia', cie: ['C91', 'C92', 'C93', 'C94', 'C95'] },
     { nombre: 'Linfogranuloma venéreo por Clamidias', cie: ['A55'] },
-    { nombre: 'Linfoma de Hodgkin', cie: ['C81'] },
     { nombre: 'Linfoma no Hodgkin', cie: ['C82', 'C83', 'C84', 'C85'] },
     { nombre: 'Mal del pinto', cie: ['A67'] },
     { nombre: 'Meningitis tuberculosa', cie: ['A17.0'] },
@@ -193,16 +187,21 @@ test('un release no publicado, oculto o sin canal epibot no entra al alcance', (
   assert.equal(ctx.releasesDesdeCatalogo(cat, leerShard).length, 0);
 });
 
-test('las CIFRAS CLAVE nombran los ciento cincuenta y dos padecimientos modelados', () => {
+test('las CIFRAS CLAVE nombran los ciento cuarenta y seis padecimientos modelados', () => {
   const rel = ctx.releasesDesdeCatalogo(CAT, leerShard);
   const s = ctx.structuredSummary(KB, rel);
   const linea = s.split('\n').find((l) => l.startsWith('Alcance vigente'));
   assert.ok(linea, s);
-  assert.match(linea, /modela ciento cincuenta y dos padecimientos/);
-  for (const p of ['Depresión (F32)', 'Parkinson (G20)', 'Alzheimer (G30)', 'Dengue', 'Obesidad (E66)', 'Anorexia, bulimia y otros trastornos alimentarios (F50)', 'Diabetes mellitus tipo I (E10)', 'Diabetes mellitus tipo II (E11, E12, E13, E14)',
+  assert.match(linea, /modela ciento cuarenta y seis padecimientos/);
+  for (const p of ['Depresión (F32)', 'Parkinson (G20)', 'Alzheimer (G30)', 'Dengue', 'Obesidad (E66)', 'Anorexia, bulimia y otros trastornos alimentarios (F50)',
     'Infección de vías urinarias (N30, N34, N39.0)', 'Úlceras, gastritis y duodenitis (K25, K26, K27, K28, K29)',
     'Infecciones respiratorias agudas (J00, J01, J03 excepto J03.0, J04, J05, J06, J20, J21)', 'Gingivitis y enfermedad periodontal (K05)', 'Asma (J45, J46)', 'Tumor maligno de la mama (C50)', 'Tumor maligno del cuello del útero (C53)']) {
     assert.ok(linea.includes(p), `${p} en: ${linea}`);
+  }
+  // Retiro del boletín 46: los seis retirados ya no entran al alcance vigente.
+  for (const p of ['Diabetes mellitus tipo I (E10)', 'Diabetes mellitus tipo II', 'Leucemia (C91', 'Linfoma de Hodgkin (C81)',
+    'Tumor maligno del cuerpo del útero (C54)', 'Tumor maligno de tráquea, bronquios y pulmón (C33']) {
+    assert.ok(!linea.includes(p), `${p} retirado en: ${linea}`);
   }
   assert.match(linea, /Ningún otro padecimiento está modelado/);
 });

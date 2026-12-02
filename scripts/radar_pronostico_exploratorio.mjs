@@ -59,6 +59,9 @@ export function motivoSinModelo(e) {
   if (e.status === 'Rechazada') {
     return 'Rechazada: su portafolio no superó la prueba única de 2025 y no se publica; la evidencia está en la sección de analizados y rechazados.';
   }
+  if (e.status === 'Retirada') {
+    return 'Retirada: su pronóstico se retiró en el boletín 46 por decisión del autor, tras un veredicto prospectivo desfavorable frente al control.';
+  }
   return `Sin pronóstico publicado (estado en el radar: ${e.status}).`;
 }
 

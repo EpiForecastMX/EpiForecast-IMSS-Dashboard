@@ -153,21 +153,21 @@
 </article>
 <article class="coverage-panel">
 <div class="eyebrow">HUELLA DE LA PLATAFORMA</div>
-<h2><span data-radar="categorias_publicadas_palabras">Ciento cincuenta y cuatro</span> categorías con pronóstico publicado.</h2>
-<p class="ring-sub">Más <span data-radar="exploratorias">30</span> con pronóstico exploratorio, no validado: <span data-radar="con_pronostico">184</span> de <span data-radar="categorias_total">187</span> tienen la opción «Pronóstico».</p>
+<h2><span data-radar="categorias_publicadas_palabras">Ciento cuarenta y ocho</span> categorías con pronóstico publicado.</h2>
+<p class="ring-sub">Más <span data-radar="exploratorias">36</span> con pronóstico exploratorio, no validado: <span data-radar="con_pronostico">184</span> de <span data-radar="categorias_total">187</span> tienen la opción «Pronóstico».</p>
 <div class="ring-wrap">
-<div class="ring" id="ringPronostico" role="img" data-radar-aria="anillo_aria" aria-label="184 de 187 categorías con pronóstico: 154 con pronóstico publicado (82.4 %) y 30 con pronóstico exploratorio, no validado (16 %); 3 sólo con los casos impresos, sin modelo." data-radar-estilo="anillo_estilo" style="--publicado:82.4%;--con-pronostico:98.4%">
-<span aria-hidden="true"><span data-radar="categorias_publicadas">154</span><small>PRONÓSTICO PUBLICADO</small></span>
+<div class="ring" id="ringPronostico" role="img" data-radar-aria="anillo_aria" aria-label="184 de 187 categorías con pronóstico: 148 con pronóstico publicado (79.1 %) y 36 con pronóstico exploratorio, no validado (19.3 %); 3 sólo con los casos impresos, sin modelo." data-radar-estilo="anillo_estilo" style="--publicado:79.1%;--con-pronostico:98.4%">
+<span aria-hidden="true"><span data-radar="categorias_publicadas">148</span><small>PRONÓSTICO PUBLICADO</small></span>
 </div>
 <ul class="ring-legend" aria-label="Leyenda del anillo">
-<li class="ring-legend-publicado"><b><span data-radar="categorias_publicadas">154</span></b> con pronóstico publicado</li>
-<li class="ring-legend-exploratorio"><b><span data-radar="exploratorias">30</span></b> con pronóstico exploratorio, no validado</li>
+<li class="ring-legend-publicado"><b><span data-radar="categorias_publicadas">148</span></b> con pronóstico publicado</li>
+<li class="ring-legend-exploratorio"><b><span data-radar="exploratorias">36</span></b> con pronóstico exploratorio, no validado</li>
 </ul>
 </div>
-<p><span data-radar="panorama_resumen">152 padecimientos publicados cubren 154 categorías del boletín. Dengue se reporta en tres formas clínicas. Las 33 restantes no tienen modelo validado (32 no son modelables con el método actual y 1 fue rechazada en su prueba): 30 muestran un pronóstico exploratorio, no validado, que no es un pronóstico de EpiForecast-MX, y 3 muestran sólo los casos impresos en el boletín, sin modelo.</span></p>
+<p><span data-radar="panorama_resumen">146 padecimientos publicados cubren 148 categorías del boletín. Dengue se reporta en tres formas clínicas. Las 39 restantes no tienen modelo validado (32 no son modelables con el método actual, 1 fue rechazada en su prueba y 6 tuvieron su pronóstico retirado tras su validación prospectiva): 36 muestran un pronóstico exploratorio, no validado, que no es un pronóstico de EpiForecast-MX, y 3 muestran sólo los casos impresos en el boletín, sin modelo.</span></p>
 <a href="no_modelables.html" class="text-link">Ver las categorías sin modelo validado →</a><br>
 <a href="#cobertura" class="text-link">Revisar cobertura y excepciones →</a>
-<details class="coverage-foot-details"><summary>Excepciones de publicación</summary><div class="coverage-foot">F50, isquémica, cerebrovascular, IRA, gingivitis y cáncer de mama: control estacional publicado.<br>Cuello del útero: publicado sin desglose por sexo.<br>Diez cánceres desde 2023: publicados con la política de historia corta.<br>Riñón, próstata, huesos, hígado y esófago: control estacional publicado.<br>Covid-19: rechazado, solo en <a href="rechazados.html">su sección de evidencia</a>.<br><span data-radar="no_modelables_palabras">Treinta y dos</span> categorías no son modelables con el método actual (sin modelo validado): <a href="no_modelables.html">motivo medido y cifras impresas de cada una</a>. Sin pronóstico publicado: tienen un pronóstico exploratorio, no validado, en el radar.</div></details>
+<details class="coverage-foot-details"><summary>Excepciones de publicación</summary><div class="coverage-foot">F50, isquémica, cerebrovascular, IRA, gingivitis y cáncer de mama: control estacional publicado.<br>Cuello del útero: publicado sin desglose por sexo.<br>Seis cánceres desde 2023: publicados con la política de historia corta.<br>Diabetes tipo I y II, cuerpo del útero, pulmón, linfoma de Hodgkin y leucemia: pronóstico retirado en el boletín 46 tras un veredicto prospectivo desfavorable.<br>Riñón, próstata, huesos, hígado y esófago: control estacional publicado.<br>Covid-19: rechazado, solo en <a href="rechazados.html">su sección de evidencia</a>.<br><span data-radar="no_modelables_palabras">Treinta y dos</span> categorías no son modelables con el método actual (sin modelo validado): <a href="no_modelables.html">motivo medido y cifras impresas de cada una</a>. Sin pronóstico publicado: tienen un pronóstico exploratorio, no validado, en el radar.</div></details>
 </article>
 </div></section>
 <section id="catalogo">
@@ -199,6 +199,7 @@
 <option value="new">Por incorporar</option>
 <option value="No modelable">No modelable</option>
 <option value="Rechazada">Rechazada</option>
+<option value="Retirada">Retirada</option>
 </select>
 <select id="priority" aria-label="Filtrar prioridad">
 <option value="">Todas las prioridades</option>
@@ -418,7 +419,7 @@
 </dialog>
 <div id="error" hidden>
 </div>
-<script type="module" src="/assets/boletin/radar.js?v=20261201a">
+<script type="module" src="/assets/boletin/radar.js?v=20261201b">
 </script>
 <script type="module" src="/assets/boletin/pronostico_vista.mjs?v=24"></script>
 <script src="/assets/boletin/curves.js?v=20261125b" defer></script>

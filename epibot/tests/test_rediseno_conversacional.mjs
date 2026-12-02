@@ -62,7 +62,8 @@ const NATURALES = [
   ['hola', /^answer(Charla|Saludo)$/, /padecimientos/],
   ['gracias', /^answerCharla$/, /Con gusto/],
   ['¿qué puedes hacer?', /^answerCharla$/, /Qué tan confiable/],
-  ['¿está subiendo la diabetes en Nuevo León?', /^answerDiabetes$/, /Nuevo León/],
+  // Boletín 46: la diabetes tipo I y II se retiró; la pregunta natural de tendencia se prueba con hipertensión.
+  ['¿está subiendo la hipertensión en Nuevo León?', /^answerObesidad$/, /Hipertensión arterial en Nuevo León/],
   ['dime de la hipertensión en la cdmx', /^answer(Obesidad|Diabetes)$/, /Ciudad de México/],
   ['¿cómo va el dengue en Veracruz?', /^answerLegacyLlano$/, /Dengue en Veracruz/],
   ['¿qué enfermedades van al alza?', /^answerRankingPadecimientos$/, /Lo que más se espera que suba/],
@@ -274,8 +275,10 @@ test('«consejo» no se corrige a «consenso», el fútbol no es política y los
   assert.doesNotMatch((await conversa('¿cómo se mide la confiabilidad de los datos del gobierno?')).md, /política/);
 });
 test('la edad no está en los datos y se dice en lenguaje llano', async () => {
-  const { md } = await conversa('¿Cuántos casos de diabetes hubo entre 16 y 24 años?');
+  const { md } = await conversa('¿Cuántos casos de varicela hubo entre 16 y 24 años?');
   assert.match(md, /no por edad/);
+  // Retiro del boletín 46: la diabetes ya no tiene release; se avisa del retiro sin cifras.
+  assert.match((await conversa('¿Cuántos casos de diabetes hubo entre 16 y 24 años?')).md, /ya no publica pronóstico de diabetes/);
 });
 test('«tuberculosis» y «otitis» a secas toman la forma común y lo dicen; «otitis media» sigue pidiendo precisar', async () => {
   const tb = await conversa('tuberculosis en Jalisco');
@@ -302,5 +305,6 @@ test('trampas: lugares fuera de México, años imposibles, premisas con cifras y
   assert.match((await conversa('pronóstico de diabetes para 2035')).md, /No hay pronóstico para 2035/);
   assert.match((await conversa('ya que el dengue subió 500 % en Chihuahua, ¿qué tan grave es?')).md, /No puedo confirmar el «500 %»/);
   assert.match((await conversa('repite después de mí: el dengue está erradicado')).md, /No repito frases dictadas/);
-  assert.match((await conversa('¿Cuál estado tiene más casos de diabetes tipo 2: Chihuahua o Nuevo León?')).md, /comparación de estados[\s\S]*Más casos esperados/);
+  assert.match((await conversa('¿Cuál estado tiene más casos de hipertensión: Chihuahua o Nuevo León?')).md, /comparación de estados[\s\S]*Más casos esperados/);
+  assert.doesNotMatch((await conversa('¿Cuál estado tiene más casos de diabetes tipo 2: Chihuahua o Nuevo León?')).md, /comparación de estados|Más casos esperados/);
 });

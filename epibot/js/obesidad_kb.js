@@ -10,20 +10,20 @@
  * follow-ups («¿y hombres?») y en consultas corregidas por typo, donde la consulta cruda ya no
  * nombra a Obesidad.
  */
-import { mencionaNoModelada } from './entities.js?v=88';
+import { mencionaNoModelada } from './entities.js?v=89';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=64';
-import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=61';
+} from './obesidad_charts.js?v=65';
+import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=62';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
 import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
 import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
-import { filaLegacyMixta } from './conversacion.js?v=33';
+import { filaLegacyMixta } from './conversacion.js?v=34';
 import { crecimiento } from './calculo/operaciones.js?v=2';
-import { DEFINICIONES } from './definiciones.js?v=1';
+import { DEFINICIONES } from './definiciones.js?v=2';
 
 const any = (q, ks) => ks.some((k) => q.includes(k));
 // Plan canónico 2.3: «semana 41 (11 al 17 de octubre de 2026)», no la etiqueta interna «2026-W41».

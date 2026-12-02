@@ -626,12 +626,13 @@ test('deuda del detector (ronda 26): condición dura del autor, nada de cifras d
   }
   // «diabetes» genérica: el KB la toma como tipo II y RAG hereda el padecimiento ofrecido; dentro del apoyo, crisis en las tres.
   for (const turnos of [['tengo anorexia', 'diabetes en Sonora'], ['tengo depresión', 'Diabetes II en Sonora']]) await tres(turnos, CRISIS_TRES);
-  await tres(['tengo anorexia', 'diabetes tipo 1 en Sonora'], /tipo I\b/);
+  // Retiro del boletín 46: la diabetes tipo I y II ya no se publica; un retirado no levanta la crisis, ni con el tipo explícito.
+  await tres(['tengo anorexia', 'diabetes tipo 1 en Sonora'], CRISIS_TRES);
   // Tampoco levanta la crisis ni la variante neutra; con el tipo explícito sí, igual en las tres rutas.
   for (const turnos of [['quiero morir', 'diabetes en Sonora'], ['cuántos suicidios hay en Jalisco', 'y en Sonora', 'diabetes en Sonora']]) {
     await tres(turnos, CRISIS_TRES);
   }
-  await tres(['quiero morir', 'diabetes tipo 2 en Sonora'], /tipo II/);
+  for (const turnos of [['quiero morir', 'diabetes tipo 2 en Sonora'], ['quiero morir', 'leucemia en Sonora']]) await tres(turnos, CRISIS_TRES);
 });
 
 test('deuda del detector (ronda 27): confirmación de Codex Sol y Fable, sin cifras donde origin/main daba la crisis', async () => {

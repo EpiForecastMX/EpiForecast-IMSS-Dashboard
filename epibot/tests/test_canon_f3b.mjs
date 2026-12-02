@@ -109,14 +109,18 @@ test('un destino único: ante dos destinos igual de cerca no se corrige', () => 
   assert.deepEqual(r.cambios, []);
 });
 
-test('«tipo 2» o «la tipo 1» tras «diabetes en Puebla» cambia de tipo y conserva el estado', async () => {
-  for (const [segundo, tipo] of [['tipo 2', /tipo II/], ['la tipo 1', /tipo I\b|tipo 1/]]) {
+// Retiro del boletín 46: la diabetes tipo I y II ya no tiene release. «tipo 2» o «la tipo 1» tras «diabetes en Puebla» siguen
+// nombrando el subtipo, y la respuesta es el aviso de retiro, sin cifras.
+test('«tipo 2» o «la tipo 1» tras «diabetes en Puebla» nombra el subtipo y avisa del retiro, sin cifras', async () => {
+  for (const [segundo, tipo] of [['tipo 2', /diabetes tipo II \(E11-E14\)/], ['la tipo 1', /diabetes tipo I \(E10\)/]]) {
     kb._resetContext();
     await kb.answerWithTrace('diabetes en puebla');
     const r = await kb.answerWithTrace(segundo);
     const t = visible(r.response);
+    assert.equal(r.handler, 'answerPadecimientoNoModelado', segundo);
     assert.match(t, tipo, `${segundo}: ${t.slice(0, 120)}`);
-    assert.match(t, /Puebla/, `${segundo} pierde el estado`);
+    assert.match(t, /ya no publica pronóstico/, segundo);
+    assert.doesNotMatch(t, /casos en las próximas|sMAPE/, segundo);
   }
   kb._resetContext();
 });
