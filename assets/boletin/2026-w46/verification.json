@@ -1,0 +1,54 @@
+{
+  "schema": "boletin_radar.v1",
+  "source_pdf_sha256": "a19acfc41fdfabc3f7d15cd4894097a3166cabf1de70ddd8029f9b74c8b18594",
+  "source_period": "2026-W46",
+  "checked": "2026-12-01",
+  "state_blocks": 181,
+  "states_per_block": 32,
+  "state_columns_reconciled": true,
+  "national_rows": 77,
+  "national_values_verified": 385,
+  "categories_excluding_aggregate": 187,
+  "published_platform_entries": 152,
+  "scope": "Fixed snapshot of notified cases and incorporation proposal; no new forecast models.",
+  "printed_markers": {
+    "-": 6034,
+    "n.d.": 14
+  },
+  "dash_semantics_overrides": [
+    {
+      "id": "p10b2",
+      "semantica": "no_publicado"
+    },
+    {
+      "id": "p33b1",
+      "semantica": "no_publicado"
+    }
+  ],
+  "illegible_totals": [
+    {
+      "page": 42,
+      "block": 3,
+      "name": "Infección asociada a la atención de la salud",
+      "code": "S/C",
+      "column": "Acum. 2025",
+      "printed": "######",
+      "value_used": 103965,
+      "basis": "suma_entidades",
+      "disposition_sha256": "e23474b577ed26c193d22f3328fb5fa8a56e829a7a9ff08f618da24694a517d6",
+      "id": "p42b3"
+    },
+    {
+      "page": 50,
+      "block": 3,
+      "name": "Gingivitis y enfermedad periodontal",
+      "code": "K05",
+      "column": "Acum. 2025",
+      "printed": "######",
+      "value_used": 1108428,
+      "basis": "suma_entidades",
+      "disposition_sha256": "e23474b577ed26c193d22f3328fb5fa8a56e829a7a9ff08f618da24694a517d6",
+      "id": "p50b3"
+    }
+  ]
+}
