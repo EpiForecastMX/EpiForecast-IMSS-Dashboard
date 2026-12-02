@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from boletin_celdas import GUION, reconcilia, suma
+from boletin_totales_ilegibles import FUENTE as FUENTE_ILEGIBLE, ILEGIBLE
 from boletin_discrepancias_fuente import (
     COLUMNAS_CONTEO_MIASIS,
     aplicar_a_miasis,
@@ -76,6 +77,28 @@ def celdas(ws):
             continue
         vistos.add(clave)
         if out and w['x'] - out[-1]['r'] < 5:
+            out[-1]['t'] += w['t']
+            out[-1]['r'] = w['r']
+        else:
+            out.append(w.copy())
+    return out
+
+
+MILES = re.compile(r'\d{3}')
+
+
+def cifras_de_fila(ws):
+    """Une los grupos de miles de una cifra de la fila antes de asignarla a una columna.
+
+    «1 139 688» llega como tres palabras; asignadas por separado, el «1» puede quedar más
+    cerca del borde derecho de la columna vecina. Sólo se une un grupo de exactamente tres
+    dígitos pegado (menos de 5 pt) a una palabra de dígitos: un guion u otro símbolo nunca
+    se funde con una cifra.
+    """
+    out = []
+    for w in sorted(ws, key=lambda a: a['x']):
+        if (out and MILES.fullmatch(w['t']) and out[-1]['t'].isdigit()
+                and -1 < w['x'] - out[-1]['r'] < 5):
             out[-1]['t'] += w['t']
             out[-1]['r'] = w['r']
         else:
@@ -160,14 +183,24 @@ def encabezado_texto(p) -> str:
     return texto if 'CUADRO' in texto and 'hasta' in texto else ''
 
 
-def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
-    """Bloques (padecimientos) de una página de cuadro estatal, con sus 32 entidades."""
+def bloques_estatales(pn: int, p, anio: int, problemas: list,
+                      ilegibles: dict | None = None) -> list:
+    """Bloques (padecimientos) de una página de cuadro estatal, con sus 32 entidades.
+
+    `ilegibles` es la disposición nominal de totales impresos «######» de este PDF
+    (boletin_totales_ilegibles.cargar); sin ella, esa celda es un problema y nada se suple.
+    """
     ws, ls = sin_duplicados(palabras(p)), sin_duplicados(lineas(p))
     total = next(w for w in ws if w['t'] == 'TOTAL')
     cs = celdas(sin_guiones_pegados([w for w in ws if abs(w['y'] - total['y']) < 2
                                      and w['x'] > 120]))
-    sems = sorted([w for w in ws if w['t'] == 'Sem.' and w['y'] < 230], key=lambda a: a['x'])
-    cis = sorted([ln for ln in ls if 'CIE-' in ln['t'] and 90 < ln['y'] < 175],
+    # El encabezado se ubica por su estructura y no por coordenadas fijas: la altura de los
+    # nombres cambia entre ediciones y desplaza toda la cabecera. Los rótulos «Sem.» cierran
+    # el encabezado (las notas al pie, que también citan «CIE-», quedan bajo TOTAL).
+    sems = sorted([w for w in ws if w['t'] == 'Sem.' and w['y'] < total['y']],
+                  key=lambda a: a['x'])
+    piso = max((s['y'] for s in sems), default=total['y'])
+    cis = sorted([ln for ln in ls if 'CIE-' in ln['t'] and 90 < ln['y'] < piso],
                  key=lambda a: a['x'])
     estadios = any(w['t'].startswith('Estadio') for w in ws) or any(
         'inmunodeficiencia' in ln['t'] for ln in ls)
@@ -181,7 +214,10 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
         return []
     # El boletín de la semana 1 todavía puede observar el año anterior.
     anios_txt = {str(anio), str(anio - 1)}
-    marcas = [w for w in ws if w['t'] in anios_txt and 145 < w['y'] < 220]
+    # El rótulo de año va entre los «CIE-10ª REV.» y los «Sem.»; arriba queda el título del
+    # cuadro («… del 2026») y abajo las cifras, que también pueden valer 2025 o 2026.
+    techo_anio = min((c['y'] for c in cis), default=145)
+    marcas = [w for w in ws if w['t'] in anios_txt and techo_anio < w['y'] < piso]
     if not marcas:
         problemas.append(dict(pagina=pn, tipo='año', detalle='sin rótulo de año en el cuadro'))
         return []
@@ -209,8 +245,17 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
         nombre = re.sub(r'[§&]', '', ' '.join(nombres[j])).strip()
         codigo = re.sub(r'CIE-10ª\s*REV\.?', '', ' '.join(codigos[j])).strip()
         etiqueta = dict(pagina=pn, bloque=j + 1, nombre=nombre, codigo=codigo)
+        dispuestas = [c for c in (ilegibles or {}).get('celdas', [])
+                      if c['pagina'] == pn and c['bloque'] == j + 1]
+        suplir = {}
         try:
-            totales = [valor(c['t']) for c in grupo]
+            totales = []
+            for k, c in enumerate(grupo):
+                if dispuestas and ILEGIBLE.fullmatch(c['t']):
+                    suplir[k] = c['t']
+                    totales.append(None)
+                else:
+                    totales.append(valor(c['t']))
         except ValueError as e:
             problemas.append(dict(etiqueta, tipo='total_ilegible', detalle=str(e)))
             continue
@@ -230,21 +275,53 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
         if len(columnas) != len(totales):
             problemas.append(dict(etiqueta, tipo='columnas', columnas=columnas, totales=totales))
             continue
-        filas, ilegibles = [], []
+        disposicion = {}
+        for k, impreso in suplir.items():
+            c = next((c for c in dispuestas if c['columna'] == columnas[k]
+                      and c['nombre'] == nombre and c['codigo'] == codigo
+                      and c['impreso'] == impreso), None)
+            if c is None:
+                problemas.append(dict(etiqueta, tipo='total_ilegible', detalle=impreso,
+                                      columna=columnas[k],
+                                      disposicion='ninguna celda de la disposición coincide'))
+                break
+            disposicion[k] = c
+        if len(disposicion) != len(suplir):
+            continue
+        filas, ilegibles_fila = [], []
         for st in entidades:
             fila = sin_guiones_pegados([w for w in ws if abs(w['y'] - st['y']) < 2
                                         and w['x'] > 125])
             crudos = ['' for _ in grupo]
-            for w in sorted(fila, key=lambda a: a['x']):
+            for w in cifras_de_fila(fila):
                 k = min(range(len(cs)), key=lambda i: abs(cs[i]['r'] - w['r']))
                 if cs[k] in grupo:
                     crudos[grupo.index(cs[k])] += w['t']
             try:
                 filas.append(dict(state=st['t'], values=[valor(t) for t in crudos]))
             except ValueError:
-                ilegibles.append(dict(entidad=st['t'], celdas=crudos))
-        if ilegibles:
-            problemas.append(dict(etiqueta, tipo='celdas_ilegibles', detalle=ilegibles))
+                ilegibles_fila.append(dict(entidad=st['t'], celdas=crudos))
+        if ilegibles_fila:
+            problemas.append(dict(etiqueta, tipo='celdas_ilegibles', detalle=ilegibles_fila))
+            continue
+        suplidos = []
+        for k, c in disposicion.items():
+            columna = [f['values'][k] for f in filas]
+            if not all(isinstance(v, int) for v in columna):
+                problemas.append(dict(etiqueta, tipo='total_ilegible_entidades_sin_cifra',
+                                      columna=columnas[k], valores=columna))
+                break
+            if sum(columna) != c['suma_entidades']:
+                problemas.append(dict(etiqueta, tipo='total_ilegible_suma_distinta',
+                                      columna=columnas[k], suma_entidades=sum(columna),
+                                      disposicion=c['suma_entidades']))
+                break
+            totales[k] = sum(columna)
+            c['_usada'] = True
+            suplidos.append(dict(columna=columnas[k], indice=k, impreso=c['impreso'],
+                                 valor=totales[k], fuente=FUENTE_ILEGIBLE,
+                                 rotulo=ilegibles['rotulo'], _celda=c))
+        if len(suplidos) != len(disposicion):
             continue
         # Sólo se comparan valores comparables: un guion no aporta cifra impresa y un n.d. o
         # s.n. impide comprobar la columna (boletin_celdas.reconcilia).
@@ -264,6 +341,8 @@ def bloques_estatales(pn: int, p, anio: int, problemas: list) -> list:
                         cumulative=acumulados(columnas, totales, observado),
                         previous=previo_valor,
                         anio_observado=observado, estadios=estadios))
+        if suplidos:
+            out[-1]['totales_ilegibles'] = suplidos
     return out
 
 
@@ -444,9 +523,13 @@ def simbologia(paginas_texto: list) -> dict | None:
 
 
 def leer(pdf: Path, anio: int, texto: bytes | None = None,
-         disposiciones: dict | None = None) -> dict:
+         disposiciones: dict | None = None, totales_ilegibles: dict | None = None) -> dict:
     """Extrae todo el boletín; lanza ErrorExtraccion con cada problema encontrado."""
     problemas: list = []
+    # Copia: las marcas de uso no deben tocar la disposición cargada.
+    ilegibles = None if totales_ilegibles is None else dict(
+        rotulo=totales_ilegibles['rotulo'],
+        celdas=[dict(c) for c in totales_ilegibles['celdas']])
     problemas_miasis: list = []
     texto = texto if texto is not None else texto_layout(pdf)
     paginas_texto = texto.decode('utf-8', 'replace').split('\f')
@@ -462,7 +545,7 @@ def leer(pdf: Path, anio: int, texto: bytes | None = None,
             paginas_estatales.append(pn)
             titulos[pn] = encabezado_texto(p)
             try:
-                estatales += bloques_estatales(pn, p, anio, problemas)
+                estatales += bloques_estatales(pn, p, anio, problemas, ilegibles)
             except StopIteration:
                 problemas.append(dict(pagina=pn, tipo='estructura_estatal'))
         elif es_pagina_nacional(ls):
@@ -481,6 +564,11 @@ def leer(pdf: Path, anio: int, texto: bytes | None = None,
         problemas.append(dict(tipo='miasis_paginas_multiples', paginas=paginas_miasis))
     else:
         problemas += aplicar_a_miasis(mias, problemas_miasis, disposiciones)
+    for c in (ilegibles or {}).get('celdas', []):
+        if not c.get('_usada'):
+            # Celda listada que no se aplicó: no existe, no es «#…#» o falló su comprobación.
+            problemas.append(dict(tipo='total_ilegible_disposicion_sin_aplicar',
+                                  **{k: v for k, v in c.items() if not k.startswith('_')}))
     if not estatales:
         problemas.append(dict(tipo='sin_cuadros_estatales'))
     if not nacionales:

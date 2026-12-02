@@ -41,6 +41,7 @@ import boletin_semana_activa as activa  # noqa: E402
 import boletin_semana_cortes as cortes  # noqa: E402
 import boletin_semana_extrae as extrae  # noqa: E402
 import boletin_semana_historia as historia  # noqa: E402
+import boletin_totales_ilegibles as bti  # noqa: E402
 from boletin_celdas import GUION, es_marcador, numero  # noqa: E402
 from boletin_guardas_radar import (  # noqa: E402
     bajo_directorio,
@@ -193,6 +194,15 @@ def construir(ext: dict, previa: dict, ocr: dict, anio: int, semana: int) -> tup
                  group=previos[ident]['group'], columns=b['columns'], totals=b['totals'],
                  states=b['states'], reconciled=True, state_count=len(b['states']),
                  weekly=b['weekly'], cumulative=b['cumulative'], previous=b['previous'])
+        if b.get('totales_ilegibles'):
+            # Sólo de esta foto y de su disposición: nunca se hereda de la anterior.
+            previo = f"Acum. {b['anio_observado'] - 1}"
+            r['totales_ilegibles'] = [
+                dict(columna=t['columna'], indice=t['indice'], impreso=t['impreso'],
+                     valor=t['valor'], fuente=t['fuente'], rotulo=t['rotulo'],
+                     campo='previous' if t['columna'] == previo
+                     else 'weekly' if t['indice'] == 0 else 'cumulative')
+                for t in b['totales_ilegibles']]
         texto = ext['titulos'].get(b['page']) or ocr.get(b['page'], '')
         c = cortes.corte(texto, b['nombre'])
         if c is None:
@@ -270,6 +280,7 @@ def construir(ext: dict, previa: dict, ocr: dict, anio: int, semana: int) -> tup
         orden += ['aggregate', 'platform_id', 'status', 'source_note']
         orden += [CAMPO_NO_MODELABLE] if r.get(CAMPO_NO_MODELABLE) else []
         orden += [CAMPO_GUION] if r.get(CAMPO_GUION) else []
+        orden += ['totales_ilegibles'] if r.get('totales_ilegibles') else []
         orden += ['observed_week', 'cut_text',
                   'variables', 'active_states', 'score_parts', 'score', 'reason', 'priority']
         salida.append({k: r[k] for k in orden})
@@ -297,6 +308,16 @@ def marcadores(enfermedades: list, nacional: list) -> dict:
 
 
 # Escritura ------------------------------------------------------------------------------
+def nota_ilegibles(enfermedades: list) -> str:
+    """Cola del texto de reconciliación cuando un total impreso «######» se suplió."""
+    n = sum(len(d.get('totales_ilegibles', [])) for d in enfermedades)
+    if not n:
+        return ''
+    return (f'; {n} {"total impreso ilegible" if n == 1 else "totales impresos ilegibles"} '
+            '(«######») sustituido' + ('' if n == 1 else 's') +
+            ' por la suma de las 32 entidades, por disposición nominal del autor')
+
+
 def leer_semana(texto: str) -> tuple:
     hallados = Counter(re.findall(r'Semana (\d{1,2}), (20\d\d)', texto))
     if not hallados:
@@ -324,6 +345,12 @@ def generar(args) -> dict:
                 [dict(tipo='disposicion_solo_pruebas_no_publicable',
                       detalle='un registro solo_pruebas exige --sin-activar y --sin-historia')],
             )
+    ilegibles = None
+    if getattr(args, 'totales_ilegibles', None):
+        try:
+            ilegibles = bti.cargar(Path(args.totales_ilegibles).expanduser(), sha)
+        except bti.ErrorTotalesIlegibles as e:
+            raise Fallo('Disposición de totales ilegibles rechazada', [e.problema]) from e
     previa_dir = Path(args.anterior).expanduser()
     previa = json.loads((previa_dir / 'data.json').read_text(encoding='utf-8'))
     texto = extrae.texto_layout(pdf)
@@ -332,7 +359,9 @@ def generar(args) -> dict:
         raise Fallo('La semana indicada no coincide con el PDF',
                     [dict(indicada=[args.anio, args.semana], pdf=[anio, semana])])
     try:
-        ext = extrae.leer(pdf, anio, texto, disposiciones=disposiciones)
+        # La opción sólo se pasa cuando existe: sin ella, la lectura es la de siempre.
+        ext = extrae.leer(pdf, anio, texto, disposiciones=disposiciones,
+                          **({'totales_ilegibles': ilegibles} if ilegibles else {}))
     except extrae.ErrorExtraccion as e:
         raise Fallo('El PDF no se pudo leer sin ambigüedad', e.problemas) from e
     except bdf.ErrorDisposicion as e:
@@ -357,7 +386,7 @@ def generar(args) -> dict:
                 categories=len(enfermedades) - agregados, aggregate_rows=agregados,
                 platform_published=plataforma,
                 reconciliation=f'{bloques}/{bloques} bloques; 32 entidades por bloque; '
-                               'tolerancia cero',
+                               'tolerancia cero' + nota_ilegibles(enfermedades),
                 registry_sha256=(hashlib.sha256(Path(args.registro).expanduser().read_bytes()).hexdigest()
                                  if args.registro else previa['meta']['registry_sha256']))
     # Si esta corrida no extrae un bloque de simbología, reutiliza el de la foto inmediata
@@ -402,6 +431,13 @@ def generar(args) -> dict:
             ]
         except bdf.ErrorDisposicion as e:
             raise Fallo('Disposición de discrepancia de fuente rechazada', [e.problema]) from e
+    suplidos = [(b, t['_celda']) for b in ext['estatales'] for t in b.get('totales_ilegibles', [])]
+    if suplidos:
+        ids = {(d['page'], d['name'], d['code']): d['id'] for d in enfermedades if d['states']}
+        verificacion['illegible_totals'] = [
+            bti.proyeccion_publica(dict(id=ids[(b['page'], b['nombre'], b['codigo'])]), c,
+                                   ilegibles['file_sha256'])
+            for b, c in suplidos]
     if avisos:
         verificacion['warnings'] = avisos
     nombre_pdf = Path(args.url_fuente.split('?')[0]).name.lower()
@@ -458,6 +494,10 @@ def main(argv=None) -> int:
     p.add_argument('--discrepancias-fuente',
                    help='JSON nominal de disposición para discrepancias impresas en miasis '
                         '(nunca se hereda)')
+    p.add_argument('--totales-ilegibles',
+                   help='JSON nominal (boletin_totales_ilegibles.v1) que autoriza usar la suma '
+                        'de las 32 entidades en totales impresos «######» de este PDF '
+                        '(nunca se hereda)')
     p.add_argument('--raiz', default=str(RAIZ), help='raíz del sitio')
     p.add_argument('--reemplazar', action='store_true', help='sobrescribe una foto existente')
     p.add_argument('--sin-activar', action='store_true',
@@ -475,6 +515,13 @@ def main(argv=None) -> int:
         if args.salida and bajo_directorio(ruta_disp, Path(args.salida).expanduser()):
             print('ERROR: --discrepancias-fuente no puede ubicarse dentro de la carpeta de salida pública',
                   file=sys.stderr)
+            return 1
+    if args.totales_ilegibles:
+        ruta_ti = Path(args.totales_ilegibles).expanduser()
+        if en_cualquier_sitio_publico(ruta_ti, raiz) or (
+                args.salida and bajo_directorio(ruta_ti, Path(args.salida).expanduser())):
+            print('ERROR: --totales-ilegibles debe conservarse fuera del sitio público y de la '
+                  'carpeta de salida', file=sys.stderr)
             return 1
     actual = raiz / 'assets/boletin/actual.json'
     if not args.anterior:

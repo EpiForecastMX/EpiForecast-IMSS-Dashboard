@@ -105,4 +105,4 @@ export function cierreDe(md, tipo) {
 }
 
 export const SIN_BASE_CIERRE = 'Para darte el resumen necesito primero la consulta: dime el padecimiento y el lugar, por ejemplo ' +
-  '«dengue en Veracruz para nota» o «diabetes en Nuevo León para junta».\n<!--SIN_GRAFICA-->';
+  '«dengue en Veracruz para nota» o «hipertensión en Nuevo León para junta».\n<!--SIN_GRAFICA-->';

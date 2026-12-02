@@ -53,7 +53,7 @@ test('acumulado: con año, observado del año y continuación hasta fin de año,
 });
 
 test('ranking: un solo color, los 32 nombres y la advertencia de pocas semanas', () => {
-  const c = graficaObesidad(vista('diabetes_t2'), 'ranking de diabetes tipo 2', {}, { tipo: 'ranking' });
+  const c = graficaObesidad(vista('embarazo_diabetes_o24'), 'ranking de diabetes en el embarazo', {}, { tipo: 'ranking' });
   assert.equal(c.labels.length, 32);
   assert.equal(typeof c.datasets[0].backgroundColor, 'string');
   assert.equal(c.options.scales.y.ticks.autoSkip, false);

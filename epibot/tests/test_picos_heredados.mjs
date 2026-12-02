@@ -2,7 +2,7 @@
 // se contextualiza en la página y en el corpus, sin tocar el dato ni el release.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'fs';
+import { existsSync, readFileSync } from 'fs';
 import { resolve } from 'path';
 
 import { buildChunks } from '../scripts/lib/corpus.mjs';
@@ -19,17 +19,18 @@ test('la semana MMWR sale del ds de la vista (lunes de un periodo que empieza en
   assert.deepEqual(semanaDe('2027-01-04'), [2027, 1]);
 });
 
-test('Hodgkin: el pico de Morelos de 2025-W43 se repite en 2026-W42', () => {
-  const [p, ...resto] = picosHeredados(vista('linfoma_hodgkin_c81'));
+// Retiro del boletín 46: linfoma de Hodgkin (pico de Morelos 2025-W43) y pulmón salieron del sitio; la desnutrición
+// moderada toma su lugar como caso con el corrimiento de las 53 semanas de 2025.
+test('Desnutrición moderada: el pico de Oaxaca de 2025-W52 se repite en 2026-W51', () => {
+  const [p, ...resto] = picosHeredados(vista('desnutricion_moderada_e440'));
   assert.equal(resto.length, 0);
-  assert.equal(p.estado, 'Morelos');
-  assert.deepEqual(p.semanaObservada, [2025, 43]);
-  assert.deepEqual(p.semanaPronosticada, [2026, 42]);
-  assert.equal(p.observado, 213);
-  assert.equal(p.pronosticado, 213);
-  assert.equal(p.nacional, 227);
-  assert.equal(p.medianaNacional, 17.5);
-  assert.ok(Math.abs(p.participacion - 93.83) < 0.01 && Math.abs(p.veces - 12.97) < 0.01);
+  assert.equal(p.estado, 'Oaxaca');
+  assert.deepEqual(p.semanaObservada, [2025, 52]);
+  assert.deepEqual(p.semanaPronosticada, [2026, 51]);
+  assert.equal(p.observado, 139);
+  assert.equal(p.pronosticado, 139);
+  assert.equal(p.nacional, 249);
+  assert.ok(Math.abs(p.participacion - 55.82) < 0.01);
 });
 
 // Alta20c (15-nov-2026) añade cinco controles con pico heredado: absceso hepático (Estado de México 2026-W01,
@@ -40,14 +41,15 @@ test('Hodgkin: el pico de Morelos de 2025-W43 se repite en 2026-W42', () => {
 // adquirida (Coahuila, 250 casos en fuente abierta p. 24 PDF W12, proyectado en 2027-W11).
 // alta_b44 (19-nov-2026): ocho releases más heredan un pico aislado (abeja, avispa, conjuntivitis hemorrágica, ESAVI,
 // ideación suicida R45.8, teniasis, VIH y VPH), cotejado contra el raw en planes/alta_b44_2026-11-19/frontend/fichas/.
-test('sólo veintisiete releases publicados heredan un pico aislado de su fuente', () => {
+// Boletín 46: pulmón y linfoma de Hodgkin se retiraron del sitio y salen de la lista (de veintisiete a veinticinco).
+test('sólo veinticinco releases publicados heredan un pico aislado de su fuente', () => {
   const { resumen } = revisa(ROOT);
   const con = Object.entries(resumen).filter(([, n]) => n).map(([id]) => id).sort();
   assert.deepEqual(con, [
     'abeja_u604', 'absceso_hepatico_a064', 'alimentaria_a05', 'avispa_u605', 'cancer_ovario_c56', 'cancer_pancreas_c26',
-    'cancer_prostata_c61', 'cancer_pulmon_c33', 'cerebrovascular_i60', 'conjuntivitis_hemorragica_b303',
+    'cancer_prostata_c61', 'cerebrovascular_i60', 'conjuntivitis_hemorragica_b303',
     'desnutricion_moderada_e440', 'desnutricion_severa_e40', 'displasia_leve_n87', 'enterobiasis_b80', 'esavi_y58',
-    'hepatitis_c_b17', 'ideacion_suicida_r458', 'linfoma_hodgkin_c81', 'paratifoidea_a011', 'peaton_v01',
+    'hepatitis_c_b17', 'ideacion_suicida_r458', 'paratifoidea_a011', 'peaton_v01',
     'plaguicidas_t60', 'protozoarios_a07', 'reumatica_i00', 'sifilis_adquirida_a51', 'teniasis_b68', 'vih_b20', 'vph_b97',
   ]);
   const picosA51 = picosHeredados(vista('sifilis_adquirida_a51'));
@@ -74,16 +76,19 @@ test('no se marca un pico sin volumen, con vecinas altas o que el pronóstico no
 
 test('cada página publicada lleva exactamente la nota que su vista exige', () => {
   assert.deepEqual(revisa(ROOT).errores, []);
-  const hodgkin = readFileSync(resolve(ROOT, 'linfoma_hodgkin_c81.html'), 'utf-8');
-  assert.match(hodgkin, /data-pico="Morelos\|2025-W43"/);
-  assert.match(hodgkin, /213 casos de Morelos: 93\.8 % de los 227 nacionales/);
-  assert.doesNotMatch(hodgkin, /errata/i);
+  const desn = readFileSync(resolve(ROOT, 'desnutricion_moderada_e440.html'), 'utf-8');
+  assert.match(desn, /data-pico="Oaxaca\|2025-W52"/);
+  assert.match(desn, /139 casos de Oaxaca: 55\.8 % de los 249 nacionales/);
+  assert.doesNotMatch(desn, /errata/i);
+  for (const id of ['linfoma_hodgkin_c81', 'cancer_pulmon_c33']) {
+    assert.ok(!existsSync(resolve(ROOT, `${id}.html`)), `${id}: página retirada`);
+  }
   assert.doesNotMatch(readFileSync(resolve(ROOT, 'obesidad.html'), 'utf-8'), /pico-heredado/);
 });
 
 test('la nota se reescribe sin duplicarse y una nota rancia se sustituye', () => {
-  const html = readFileSync(resolve(ROOT, 'linfoma_hodgkin_c81.html'), 'utf-8');
-  const picos = picosHeredados(vista('linfoma_hodgkin_c81'));
+  const html = readFileSync(resolve(ROOT, 'desnutricion_moderada_e440.html'), 'utf-8');
+  const picos = picosHeredados(vista('desnutricion_moderada_e440'));
   assert.equal(paginaEsperada(html, picos), html);
   const rancia = html.replace(htmlPico(picos[0]), htmlPico({ ...picos[0], observado: 999 }));
   assert.notEqual(rancia, html);
@@ -96,24 +101,25 @@ test('el corpus contextualiza el pico en las tarjetas nacional y estatal', () =>
   const { chunks } = buildChunks({});
   const de = (id, sufijo) => chunks.find((c) => c.id.startsWith(`release:${id}:`) && c.id.endsWith(`:${sufijo}`));
   for (const s of ['nacional', 'estados']) {
-    const c = de('linfoma_hodgkin_c81', s);
-    assert.match(c.text, /Pico heredado de la fuente: En la semana epidemiológica 2025-W43 el boletín imprimió 213 casos de Morelos/);
+    const c = de('desnutricion_moderada_e440', s);
+    assert.match(c.text, /Pico heredado de la fuente: En la semana epidemiológica 2025-W52 el boletín imprimió 139 casos de Oaxaca/);
     assert.match(c.text, /no debe leerse como un aumento esperado/);
   }
   assert.match(de('cerebrovascular_i60', 'nacional').text, /1,150 casos de Hidalgo/);
   assert.doesNotMatch(de('obesidad', 'nacional').text, /Pico heredado/);
+  assert.ok(!chunks.some((c) => c.id.startsWith('release:linfoma_hodgkin_c81:')));
 });
 
 test('la explicación del arrastre sale del motor de la serie (cuarta auditoría, B3)', () => {
-  const [h] = picosHeredados(vista('linfoma_hodgkin_c81'));
+  const [h] = picosHeredados(vista('desnutricion_moderada_e440'));
   assert.deepEqual(h.motores, ['seasonal_naive_lag52']);
-  assert.match(arrastre(h), /repite lo observado 52 semanas antes \(2025 tuvo 53 semanas epidemiológicas, por eso 2025-W43 cae en 2026-W42\)/);
+  assert.match(arrastre(h), /repite lo observado 52 semanas antes \(2025 tuvo 53 semanas epidemiológicas, por eso 2025-W52 cae en 2026-W51\)/);
   const [pa] = picosHeredados(vista('cancer_pancreas_c26'));
   assert.deepEqual(pa.motores, ['seasonal_mean_2y']);
   assert.match(arrastre(pa), /^La media estacional de dos años, el motor de esa serie, promedia la misma semana epidemiológica/);
-  const [pu] = picosHeredados(vista('cancer_pulmon_c33'));
+  const [pu] = picosHeredados(vista('abeja_u604'));
   assert.doesNotMatch(arrastre(pu), /53 semanas/, 'sin año de 53 semanas no hay corrimiento');
   assert.match(arrastre({ ...h, motores: ['seasonal_mean_2y', 'seasonal_naive_lag52'] }), /repiten o promedian/);
-  const hodgkin = readFileSync(resolve(ROOT, 'linfoma_hodgkin_c81.html'), 'utf-8');
-  assert.doesNotMatch(hodgkin, /misma semana de años anteriores/);
+  const desn = readFileSync(resolve(ROOT, 'desnutricion_moderada_e440.html'), 'utf-8');
+  assert.doesNotMatch(desn, /misma semana de años anteriores/);
 });

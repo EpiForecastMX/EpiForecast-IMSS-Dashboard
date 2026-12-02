@@ -137,15 +137,11 @@
   <url><loc>https://epiforecast.mx/parotiditis_b26.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_mama_c50.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_cuello_utero_c53.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://epiforecast.mx/cancer_pulmon_c33.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_estomago_c16.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_colon_c18.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://epiforecast.mx/linfoma_hodgkin_c81.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/linfoma_no_hodgkin_c82.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://epiforecast.mx/leucemia_c91.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_pancreas_c26.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_encefalo_c70.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://epiforecast.mx/cancer_cuerpo_utero_c54.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_ovario_c56.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_rinon_c64.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/cancer_prostata_c61.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
@@ -154,8 +150,6 @@
   <url><loc>https://epiforecast.mx/cancer_esofago_c15.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/rechazados.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://epiforecast.mx/no_modelables.html</loc><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://epiforecast.mx/diabetes_t1.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://epiforecast.mx/diabetes_t2.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/reporte_resultados.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://epiforecast.mx/validacion_semanal.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://epiforecast.mx/comparacion_modelos.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>

@@ -125,11 +125,14 @@ function textosDesdeCobertura(data, p) {
   const sinRelease = data.diseases.filter(d => !d.aggregate && !(d.platform_id && ['Publicada', 'Control publicado'].includes(d.status)));
   const noModelables = sinRelease.filter(d => d.status === 'No modelable').length;
   const rechazadas = sinRelease.filter(d => d.status === 'Rechazada').length;
+  // Retiro del boletín 46: el pronóstico se publicó y se retiró tras su validación prospectiva.
+  const retiradas = sinRelease.filter(d => d.status === 'Retirada').length;
   const motivos = [
     noModelables ? `${n(noModelables)} no ${noModelables === 1 ? 'es modelable' : 'son modelables'} con el método actual` : '',
     rechazadas ? `${n(rechazadas)} ${rechazadas === 1 ? 'fue rechazada' : 'fueron rechazadas'} en su prueba` : '',
+    retiradas ? `${n(retiradas)} ${retiradas === 1 ? 'tuvo su pronóstico retirado' : 'tuvieron su pronóstico retirado'} tras su validación prospectiva` : '',
   ].filter(Boolean);
-  const otras = sinRelease.length - noModelables - rechazadas;
+  const otras = sinRelease.length - noModelables - rechazadas - retiradas;
   if (otras > 0) motivos.push(`${n(otras)} ${otras === 1 ? 'está' : 'están'} por incorporar`);
   const porque = motivos.length ? ` (${listaConY(motivos)})` : '';
   const formasDengue = data.diseases.filter(d => !d.aggregate && d.platform_id === 'dengue' && ['Publicada', 'Control publicado'].includes(d.status)).length;

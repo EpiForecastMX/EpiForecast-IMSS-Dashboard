@@ -61,7 +61,7 @@ test('2.2 releases: «dónde sube más rápido» dibuja el cambio porcentual de 
 });
 
 test('2.2 releases: el mapa de un ranking pinta los mismos valores de las próximas 4 semanas', async () => {
-  const { t, g } = await grafRelease('mapa de diabetes tipo 2');
+  const { t, g } = await grafRelease('mapa de hipertensión');
   assert.ok(g._mapChart);
   assert.match(g.opts.title, /próximas 4 semanas/);
   const [n] = filasTexto(t);

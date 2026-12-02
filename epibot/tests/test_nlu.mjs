@@ -22,7 +22,7 @@ test('la lista cerrada excluye todo padecimiento sensible e incluye los cuatro o
 test('salida válida → consulta canónica', () => {
   const v = validaNlu('{"padecimiento":"dengue","estado":"Veracruz","sexo":null,"intencion":"estado_actual","periodo":null}', cat);
   assert.equal(consultaCanonica(v), '¿cómo va dengue en Veracruz?');
-  const t = validaNlu({ padecimiento: 'diabetes_t2', estado: 'Nuevo León', sexo: 'mujeres', intencion: 'tendencia', periodo: 'diciembre' }, cat);
+  const t = validaNlu({ padecimiento: 'embarazo_diabetes_o24', estado: 'Nuevo León', sexo: 'mujeres', intencion: 'tendencia', periodo: 'diciembre' }, cat);
   assert.match(consultaCanonica(t), /^¿está subiendo .+ en Nuevo León mujeres en diciembre\?$/);
   assert.equal(consultaCanonica(validaNlu({ intencion: 'ranking' }, cat)), '¿qué enfermedades van al alza?');
   assert.match(consultaCanonica(validaNlu({ padecimiento: 'escabiosis_b86', intencion: 'definicion' }, cat)), /^¿qué es escabiosis\?$/);
@@ -32,7 +32,7 @@ test('salida inválida, inventada, sensible o de otra intención → null', () =
   for (const malo of [
     'no es json', '[]', '{"padecimiento":"inventado","intencion":"estado_actual"}',
     '{"padecimiento":"ahorcamiento_x70","intencion":"estado_actual"}', '{"padecimiento":"dengue","estado":"Texas","intencion":"estado_actual"}',
-    '{"padecimiento":"dengue","intencion":"otra"}', '{"padecimiento":null,"intencion":"tendencia"}', '{"padecimiento":"dengue","intencion":"hackear"}',
+    '{"padecimiento":"dengue","intencion":"otra"}', '{"padecimiento":"diabetes_t2","intencion":"estado_actual"}', '{"padecimiento":null,"intencion":"tendencia"}', '{"padecimiento":"dengue","intencion":"hackear"}',
   ]) assert.equal(consultaCanonica(validaNlu(malo, cat)), null, malo);
 });
 

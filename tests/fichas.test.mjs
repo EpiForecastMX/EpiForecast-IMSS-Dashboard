@@ -21,15 +21,17 @@ const RELEASES = [...leer('epibot/js/release_catalog.js').matchAll(/id: '([a-z0-
 const FICHAS = [...RELEASES, { id: 'dengue', page: 'dengue.html' }];
 
 // Una ficha de cada clase pedida por la auditoría.
-const FIXTURE = { obesidad: 'pass', asma_j45: 'pending', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_pulmon_c33: 'onco' };
+// Boletín 46: asma completó su validación (4/4, PASS) y pulmón se retiró; los relevan la diabetes en el embarazo
+// (pendiente) y el estómago (otra oncológica).
+const FIXTURE = { obesidad: 'pass', embarazo_diabetes_o24: 'pending', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_estomago_c16: 'onco' };
 
 test('el fixture cubre PASS, PENDING, CONTROL, sólo General, LEGACY y otra oncológica', () => {
   assert.equal(byId.get('obesidad').status.kind, 'pass');
-  assert.equal(byId.get('asma_j45').status.kind, 'pending');
+  assert.equal(byId.get('embarazo_diabetes_o24').status.kind, 'pending');
   assert.equal(byId.get('anorexia_f50').status.kind, 'control');
   assert.deepEqual(byId.get('cancer_prostata_c61').sexes, ['general']);
   assert.equal(byId.get('dengue').kind, 'legacy');
-  assert.match(byId.get('cancer_pulmon_c33').cie, /^C/);
+  assert.match(byId.get('cancer_estomago_c16').cie, /^C/);
   for (const id of Object.keys(FIXTURE)) assert.ok(FICHAS.some((f) => f.id === id), id);
 });
 
@@ -99,8 +101,9 @@ test('estado: el script lo toma de la vista actual (misma regla que Dashboard/Ga
     visto[id] = esperado;
   }
   // Casos de la auditoría: control por caída al control (veredicto INCOMPLETE) ≠ PENDING genuino.
-  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.asma_j45], ['control', 'control', 'pass', 'pending']);
-  assert.equal(JSON.parse(leer('publication/anorexia_f50/vista.json')).verdict, 'INCOMPLETE');
+  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.embarazo_diabetes_o24], ['control', 'control', 'pass', 'pending']);
+  // Al reunir sus cuatro observaciones (boletín 46) el control pasa de INCOMPLETE a CONTROL_ONLY; sigue siendo control.
+  assert.ok(['INCOMPLETE', 'CONTROL_ONLY'].includes(JSON.parse(leer('publication/anorexia_f50/vista.json')).verdict));
   // Veredicto desconocido / FAIL: neutro, etiqueta literal, sin color.
   const attrs = { 'data-publication-kind': 'pass' };
   const nodos = { pubKind: { textContent: 'x', hidden: false }, pubLabel: { textContent: '' } };

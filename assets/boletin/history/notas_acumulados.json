@@ -823,6 +823,16 @@
      "se_impresa": 45,
      "acumulado": 6,
      "frase": "A la semana epidemiológica No.45 se han identificado diez casos importados de paludismo confirmados por laboratorio. En dos se identificó la especie Plasmodium vivax, en seis la especie Plasmodium falciparum, en uno la especie Plasmodium malariae y en uno la especie Plasmodium ovale."
+    },
+    {
+     "boletin": "2026_sem46",
+     "anio": 2026,
+     "semana": 46,
+     "pagina": 33,
+     "archivo": "2026_sem46.txt",
+     "se_impresa": 46,
+     "acumulado": 6,
+     "frase": "A la semana epidemiológica No.46 se han identificado once casos importados de paludismo confirmados por laboratorio. En tres se identificó la especie Plasmodium vivax, en seis la especie Plasmodium falciparum, en uno la especie Plasmodium malariae y en uno la especie Plasmodium ovale."
     }
    ]
   }

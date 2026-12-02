@@ -219,7 +219,9 @@ test('los publicados y el resumen del estado no cambian', async () => {
   assert.equal((await conversa('depresoin en jalisco')).handler, 'answerSpecificSeries');
   assert.equal((await conversa('jalisco')).handler, 'answerEstado');
   assert.equal((await conversa('infeccion de vias urinarias en jalisco')).handler, 'answerObesidad');
-  assert.equal((await conversa('diabetes en jalisco')).handler, 'answerDiabetes');
+  // Retiro del boletín 46: la diabetes tipo I y II ya no tiene release; el bot avisa del retiro.
+  assert.equal((await conversa('diabetes en jalisco')).handler, 'answerPadecimientoNoModelado');
+  assert.equal((await conversa('diabetes en el embarazo en jalisco')).handler, 'answerObesidad');
   assert.equal((await conversa('neumonias en puebla')).handler, 'answerObesidad');
 });
 

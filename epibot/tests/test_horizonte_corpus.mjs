@@ -28,7 +28,7 @@ test('cada release nombra la primera y la última semana pronosticadas y no conf
 });
 
 test('el horizonte de 52 semanas cruza el año con el calendario MMWR', () => {
-  const c = buildChunks({}).chunks.find((x) => x.id.startsWith('release:linfoma_hodgkin_c81:') && x.id.endsWith(':nacional'));
+  const c = buildChunks({}).chunks.find((x) => x.id.startsWith('release:linfoma_no_hodgkin_c82:') && x.id.endsWith(':nacional'));
   assert.match(c.text, /van de 2026-W42 \(semana del 19 de octubre de 2026\) a 2027-W41 \(semana del 11 de octubre de 2027\)/);
 });
 

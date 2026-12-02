@@ -63,6 +63,7 @@ function estadoDe(d) {
   if (d.status === 'Control publicado') return { kind: 'control', texto: 'Control estacional, no validado', href: platformPage(d.platform_id), sens };
   if (d.status === 'No modelable') return { kind: 'sin-modelo', texto: 'Sin modelo validado', href: `no_modelables.html#cat-${d.id}`, sens };
   if (d.status === 'Rechazada') return { kind: 'sin-modelo', texto: 'Analizada y rechazada', href: 'rechazados.html', sens };
+  if (d.status === 'Retirada') return { kind: 'sin-modelo', texto: 'Pronóstico retirado', href: 'boletin.html', sens };
   return { kind: 'sin-modelo', texto: 'Sin pronóstico', href: 'boletin.html', sens };
 }
 

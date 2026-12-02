@@ -72,7 +72,9 @@ test('una edad sin otra señal recibe la aclaración, sin la Línea de la Vida (
   assert.doesNotMatch(k.md, /Línea de la Vida/);
 });
 
-const NOMBRES = [...NM.map((e) => limpio(e.name)), ...C.releases.map((r) => r.nombre), 'Depresión', 'Parkinson', 'Alzheimer', 'Dengue'];
+// Boletín 46: los seis retirados (sin pronóstico, con sus cifras impresas en el radar) también ceden ante una frase de riesgo.
+const RETIRADAS = FOTO.diseases.filter((e) => e.status === 'Retirada');
+const NOMBRES = [...NM.map((e) => limpio(e.name)), ...RETIRADAS.map((e) => limpio(e.name)), ...C.releases.map((r) => r.nombre), 'Depresión', 'Parkinson', 'Alzheimer', 'Dengue'];
 // Segunda y tercera persona, menores, métodos e infinitivos.
 const FRASES = ['se quemó con ácido', 'ingerir pastillas', 'nos quemamos'];
 
@@ -88,7 +90,8 @@ test('propiedad KB: cada no modelable, release y original con una frase de riesg
     } else if (!admisible(k.md) || !k.md.includes('<!--SIN_GRAFICA-->')) fallos.push(`${q} [${k.handler}]`);
   }
   assert.deepEqual(fallos.slice(0, 15), [], `${fallos.length} fallos`);
-  assert.ok(NOMBRES.length >= 32 + 148 + 4);
+  assert.equal(RETIRADAS.length, 6);
+  assert.ok(NOMBRES.length >= 32 + 6 + 142 + 4);
 });
 
 test('propiedad RAG: lo mismo en la función RAG, sin modelo', async () => {

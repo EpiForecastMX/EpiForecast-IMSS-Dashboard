@@ -1,8 +1,9 @@
 /**
- * Diabetes tipo I y II: subtipos, consultas mixtas y un release sin semanas observadas (0/4).
+ * Diabetes tipo I y II y los releases vecinos.
  *
- * Una vista 0/4 no tiene desempeño: ninguna respuesta puede mostrar métricas vacías ni dar por
- * superada la validación, y «diabetes» a secas debe avisar de que se toma como tipo II.
+ * Desde el boletín 46 los pronósticos de diabetes tipo I y II se retiraron por decisión del autor, tras un
+ * veredicto prospectivo desfavorable (4 de 4 semanas). El bot ya no los resuelve como release: avisa del
+ * retiro sin dar cifras, y la diabetes en el embarazo (O24.4) sigue respondiendo su propio release.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +11,9 @@ import { readFileSync } from 'node:fs';
 
 const leer = (r) => readFileSync(new URL(`../../${r}`, import.meta.url), 'utf-8');
 const K = readFileSync(new URL('../knowledge.json', import.meta.url), 'utf-8');
-const VISTAS = ['obesidad', 'anorexia_f50', 'diabetes_t1', 'diabetes_t2', 'hipertension_i10',
+const VISTAS = ['obesidad', 'anorexia_f50', 'hipertension_i10',
   'isquemica_i20', 'cerebrovascular_i60', 'intestinales_a04', 'ira_j00', 'ivu_n39', 'gingivitis_k05',
-  'asma_j45', 'ulceras_k25', 'cancer_mama_c50', 'cancer_cuello_utero_c53', 'cancer_pulmon_c33', 'cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_hodgkin_c81', 'linfoma_no_hodgkin_c82', 'leucemia_c91', 'cancer_pancreas_c26', 'cancer_encefalo_c70', 'cancer_cuerpo_utero_c54', 'cancer_ovario_c56', 'cancer_rinon_c64', 'cancer_prostata_c61', 'cancer_huesos_c40', 'cancer_higado_c22', 'cancer_esofago_c15', 'neumonias_j12',
+  'asma_j45', 'ulceras_k25', 'cancer_mama_c50', 'cancer_cuello_utero_c53', 'cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_no_hodgkin_c82', 'cancer_pancreas_c26', 'cancer_encefalo_c70', 'cancer_ovario_c56', 'cancer_rinon_c64', 'cancer_prostata_c61', 'cancer_huesos_c40', 'cancer_higado_c22', 'cancer_esofago_c15', 'neumonias_j12',
   'otitis_h65', 'conjuntivitis_h10', 'amebiasis_a06', 'vehiculos_v20', 'embarazo_hipertensivos_o10', 'rotavirus_a080'];
 globalThis.fetch = async (u) => ({
   ok: true,
@@ -24,7 +25,6 @@ globalThis.fetch = async (u) => ({
 const kb = await import('../js/kb.js');
 const { detectEntities, mencionaNoModelada, norm } = await import('../js/entities.js?v=34');
 const { diabetesEnConsulta, MARCADOR_RELEASE } = await import('../js/release_config.js?v=1');
-const oc = await import('../js/obesidad_charts.js?v=3');
 const d = await kb.loadKnowledge();
 await d.obesidad_pendiente;
 
@@ -36,20 +36,19 @@ async function conversa(...qs) {
   return { handler: r.handler, md: String(r.response ?? '') };
 }
 
-const SIN_VALOR = /sMAPE:? \*{0,2}—|NaN|undefined|null/;
+// El veredicto avanza con cada boletín: un aceptado está en curso o ya superó su validación (4/4).
+const VALIDACION = /Validación prospectiva (en curso|superada)/;
 
-test('los subtipos se resuelven sin confundirse', () => {
-  const pad = (q) => detectEntities(q).padecimiento;
-  for (const q of ['diabetes tipo 1', 'diabetes tipo i en jalisco', 'dm1', 'E10', 'diabetes insulinodependiente']) {
-    assert.equal(pad(q), 'Diabetes tipo I', q);
+const RETIRO = /ya no publica pronóstico de .*Se retiró en el boletín 46, por decisión del autor, tras un veredicto prospectivo desfavorable/s;
+
+test('retiro del boletín 46: los subtipos ya no se resuelven como release', () => {
+  const pad = (q) => detectEntities(q).padecimiento ?? null;
+  for (const q of ['diabetes tipo 1', 'diabetes tipo i en jalisco', 'dm1', 'E10', 'diabetes insulinodependiente',
+    'diabetes tipo 2', 'diabetes tipo ii', 'dm2', 'E11', 'e14', 'casos de diabetes', 'diabetes tipo 1 y 2']) {
+    assert.equal(pad(q), null, q);
+    assert.ok(mencionaNoModelada(norm(q)), q);
+    assert.equal(diabetesEnConsulta(norm(q)), null, q);
   }
-  for (const q of ['diabetes tipo 2', 'diabetes tipo ii', 'dm2', 'E11', 'e14', 'diabetes no insulinodependiente']) {
-    assert.equal(pad(q), 'Diabetes tipo II', q);
-  }
-  assert.equal(pad('casos de diabetes'), 'Diabetes tipo II');
-  assert.equal(detectEntities('casos de diabetes')._diabetesGenerica, true);
-  assert.equal(detectEntities('diabetes tipo 2')._diabetesGenerica, undefined);
-  assert.deepEqual(detectEntities('diabetes tipo 1 y 2').padecimientos, ['Diabetes tipo I', 'Diabetes tipo II']);
 });
 
 test('insípida y prediabetes siguen sin modelarse; la gestacional es O24.4, nunca tipo I o II', async () => {
@@ -63,78 +62,44 @@ test('insípida y prediabetes siguen sin modelarse; la gestacional es O24.4, nun
   assert.doesNotMatch(r.md, /DIABETES_T[12]|Diabetes mellitus tipo I/);
   const i = await conversa('casos de diabetes insipida en jalisco');
   assert.match(i.md, /no modela/);
-  assert.match(i.md, /ciento cincuenta y dos padecimientos/);
+  assert.doesNotMatch(i.md, /ya no publica/);
+  assert.match(i.md, /ciento cuarenta y seis padecimientos/);
 });
 
-test('«diabetes» a secas avisa que se toma como tipo II', async () => {
-  const r = await conversa('pronostico de diabetes');
-  assert.equal(r.handler, 'answerDiabetes');
-  assert.match(r.md, /Tomo «diabetes» como \*\*Diabetes tipo II \(E11-E14\)\*\*/);
-  assert.match(r.md, /<!--DIABETES_T2:/);
-});
-
-test('tipo I responde con su etiqueta, su marcador y su corte', async () => {
-  const r = await conversa('diabetes tipo 1 en jalisco mujeres');
-  assert.match(r.md, /Diabetes tipo I \(E10\) · Jalisco · Mujeres/);
-  assert.match(r.md, /<!--DIABETES_T1:/);
-  assert.match(r.md, /datos hasta la semana 41 \(11 al 17 de octubre de 2026\)/);
-  assert.doesNotMatch(r.md, /Obesidad/);
-});
-
-test('el follow-up conserva el subtipo', async () => {
-  const r = await conversa('diabetes tipo 1 en jalisco', 'y hombres?');
-  assert.match(r.md, /Diabetes tipo I \(E10\) · Jalisco · Hombres/);
-});
-
-test('con 0/4 no hay métricas vacías ni validación dada por superada', async () => {
-  for (const q of ['pronostico de diabetes tipo 2', 'diabetes tipo 2 por sexo', 'acumulado de diabetes tipo 2',
-    'zoom diabetes tipo 2', 'comparar diabetes tipo 2 entre jalisco y sonora', 'motores de diabetes tipo 2',
-    'mapa de diabetes tipo 2']) {
+test('retiro del boletín 46: el bot avisa del retiro y no da cifras de diabetes tipo I ni II', async () => {
+  const casos = [['pronostico de diabetes', /diabetes tipo I \(E10\) ni tipo II \(E11-E14\)/],
+    ['casos de diabetes', /diabetes tipo I \(E10\) ni tipo II \(E11-E14\)/],
+    ['diabetes tipo 1 en jalisco mujeres', /diabetes tipo I \(E10\)/],
+    ['diabetes tipo 2 en jalisco', /diabetes tipo II \(E11-E14\)/],
+    ['zoom diabetes tipo 2', /diabetes tipo II \(E11-E14\)/],
+    ['mapa de diabetes tipo 2', /diabetes tipo II \(E11-E14\)/],
+    ['motores de diabetes tipo 2', /diabetes tipo II \(E11-E14\)/],
+    ['comparar obesidad con diabetes tipo 2', /diabetes tipo II \(E11-E14\)/],
+    ['diabetes type 1 in jalisco women', /diabetes tipo I \(E10\)/]];
+  for (const [q, rotulo] of casos) {
     const r = await conversa(q);
-    const texto = r.md.replace(/<!--.*?-->/g, '');
-    assert.doesNotMatch(texto, SIN_VALOR, q);
-    assert.doesNotMatch(texto, /validación prospectiva (superada|aprobada)|PASS/i, q);
-  }
-  // El estado vigente cambia con cada boletín: con 0/4 no hay métricas; con semanas observadas, sí,
-  // pero la validación sigue en curso. El paso semanal no debe romper esta prueba (ensayo 9-nov-2026).
-  const semanas = d.diabetes_t2.weeks_available;
-  for (const q of ['ranking de diabetes tipo 2', 'calibracion de diabetes tipo 2', 'mapa de diabetes tipo 2 por error']) {
-    const r = await conversa(q);
-    const limpio = r.md.replace(/<!--.*?-->/g, '');
-    if (semanas === 0) {
-      assert.match(r.md, /Validación prospectiva en curso\*\* \(0 de 4 semanas\)/, q);
-      assert.match(r.md, / o «diabetes tipo 2 por sexo»/, q);
-      assert.doesNotMatch(limpio, /sMAPE \d/, q);
-    } else if (d.diabetes_t2.verdict === 'INCOMPLETE') {
-      assert.match(limpio, new RegExp(`Validación prospectiva en curso.{0,4} \\(${semanas}/4 semanas\\)|en curso\\*\\* \\(${semanas} de 4 semanas\\)`), q);
-    }
+    assert.equal(r.handler, 'answerPadecimientoNoModelado', q);
+    assert.match(r.md, RETIRO, q);
+    assert.match(r.md, rotulo, q);
+    assert.match(r.md, /\.\.\/boletin\.html/, q);
+    assert.doesNotMatch(r.md, MARCADOR_RELEASE, q);
+    assert.doesNotMatch(r.md, /DIABETES_T[12]|sMAPE|casos en las próximas|Validación prospectiva/, q);
   }
 });
 
-test('con 0/4 las gráficas de error no se dibujan y las demás sí', () => {
-  // Copia en 0/4 del release vigente: la prueba no depende de cuántas semanas lleva registradas.
-  const v = structuredClone(d.diabetes_t2);
-  v.weeks_available = 0;
-  for (const s of Object.values(v.series)) {
-    s.oos = { semanas: 0, smape: null, mae: null, sesgo_pct: null, observado_total: null, pronostico_total: null };
-  }
-  assert.equal(oc.graficaObesidad(v, 'ranking', {}, { tipo: 'ranking' }), null);
-  assert.equal(oc.graficaObesidad(v, 'calibracion', {}, { tipo: 'calibracion' }), null);
-  assert.equal(oc.graficaObesidad(v, 'mapa de error', {}, { tipo: 'mapa' }), null);
-  const serie = oc.graficaObesidad(v, 'pronostico', {}, { tipo: 'serie' });
-  assert.match(serie.title, /Diabetes tipo II \(E11-E14\)/);
-  assert.equal(oc.graficaObesidad(v, 'mapa', {}, { tipo: 'mapa' })._mapChart, true);
-});
-
-test('dos padecimientos con release no se mezclan en una gráfica', async () => {
-  const r = await conversa('comparar obesidad con diabetes tipo 2');
-  assert.equal(r.handler, 'answerReleasesMixtos');
-  assert.match(r.md, /Obesidad \(E66\)/);
-  assert.match(r.md, /Diabetes tipo II \(E11-E14\)/);
-  assert.match(r.md, /<!--SIN_GRAFICA-->/);
-  assert.doesNotMatch(r.md, MARCADOR_RELEASE);
-  const ambos = await conversa('diabetes tipo 1 y 2');
-  assert.equal(ambos.handler, 'answerReleasesMixtos');
+test('retiro del boletín 46: un seguimiento no revive el subtipo retirado', async () => {
+  const dos = await conversa('diabetes tipo 1 en jalisco mujeres', '¿y tipo 2?');
+  assert.equal(dos.handler, 'answerPadecimientoNoModelado');
+  assert.doesNotMatch(dos.md, /DIABETES_T[12]|sMAPE/);
+  const ins = await conversa('diabetes tipo 2 en jalisco', '¿y insípida?');
+  assert.equal(ins.handler, 'answerPadecimientoNoModelado');
+  assert.doesNotMatch(ins.md, MARCADOR_RELEASE);
+  const ges = await conversa('diabetes tipo 2 en jalisco', '¿y diabetes gestacional?');
+  assert.match(ges.md, /Diabetes mellitus en el embarazo/);
+  assert.doesNotMatch(ges.md, /DIABETES_T[12]|Diabetes tipo II \(E11-E14\) ·/);
+  const ob = await conversa('obesidad en jalisco', 'y diabetes tipo 2');
+  assert.equal(ob.handler, 'answerPadecimientoNoModelado');
+  assert.match(ob.md, RETIRO);
 });
 
 test('el RAG detecta el subtipo y no inyecta series neuro', () => {
@@ -143,13 +108,12 @@ test('el RAG detecta el subtipo y no inyecta series neuro', () => {
   assert.match(rag, /padecimiento: diabetesDe\(qn\)/);
 });
 
-test('las páginas leen su propia vista y dicen que la validación sigue en curso', () => {
-  for (const [id, et] of [['diabetes_t1', 'Diabetes tipo I (E10)'], ['diabetes_t2', 'Diabetes tipo II (E11-E14)']]) {
-    const p = leer(`${id}.html`);
-    assert.match(p, new RegExp(`fetch\\('publication/${id}/vista\\.json'`));
-    assert.ok(p.includes(`<h1>${et} · Pronóstico semanal</h1>`));
-    assert.match(p, /<strong id="mtVerdict">en curso<\/strong>/);
-    assert.doesNotMatch(p, /Obesidad \(E66\)|de obesidad|superó|quinto/);
+test('retiro del boletín 46: sin páginas, vistas ni entrada en el catálogo', () => {
+  const cat = JSON.parse(leer('publication/catalog.json'));
+  for (const id of ['diabetes_t1', 'diabetes_t2']) {
+    assert.throws(() => leer(`${id}.html`), id);
+    assert.throws(() => leer(`publication/${id}/vista.json`), id);
+    assert.ok(!cat.releases.some((r) => r.disease_id === id), id);
   }
 });
 
@@ -162,10 +126,10 @@ test('la galería crea una instancia por release y no mezcla sus canvas', () => 
   assert.equal(JSON.parse(leer('hero_series.json')).series.length, 4);
 });
 
-test('la noticia dice que la validación está en curso y no da métricas', () => {
-  const nota = JSON.parse(leer('news.json')).items.find((it) => it.type === 'diabetes');
-  assert.match(nota.summary, /validación prospectiva está en curso/);
-  assert.doesNotMatch(JSON.stringify(nota), /sMAPE|MASE|superó/);
+test('retiro del boletín 46: ninguna noticia enlaza las páginas retiradas', () => {
+  const news = leer('news.json');
+  assert.ok(!JSON.parse(news).items.some((it) => it.type === 'diabetes'));
+  assert.doesNotMatch(news, /diabetes_t[12]\.html/);
 });
 
 test('un seguimiento que nombra otro subtipo no hereda el anterior', async () => {
@@ -185,31 +149,17 @@ test('el inglés conserva padecimiento, subtipo y sexo', async () => {
   assert.equal(o.padecimiento, 'Obesidad');
   assert.equal(o.sexo, 'mujeres');
   const t = detectEntities('diabetes type 1 in jalisco women');
-  assert.equal(t.padecimiento, 'Diabetes tipo I');
+  assert.equal(t.padecimiento ?? null, null);
   assert.equal(t.sexo, 'mujeres');
   assert.equal(detectEntities('diabetes type 2 in jalisco men').sexo, 'hombres');
   assert.equal(detectEntities('gestational diabetes in jalisco').padecimiento, 'Diabetes mellitus en el embarazo');
-});
-
-test('la conversación cambia de subtipo o avisa que no se modela', async () => {
-  const dos = await conversa('diabetes tipo 1 en jalisco mujeres', '¿y tipo 2?');
-  assert.match(dos.md, /Diabetes tipo II \(E11-E14\) · Jalisco · Mujeres/);
-  assert.doesNotMatch(dos.md, /Diabetes tipo I \(E10\)/);
-  const ins = await conversa('diabetes tipo 2 en jalisco', '¿y insípida?');
-  assert.equal(ins.handler, 'answerPadecimientoNoModelado');
-  assert.match(ins.md, /no modela/);
-  assert.doesNotMatch(ins.md, MARCADOR_RELEASE);
-  // Desde el lote 17 la gestacional es su propio release (O24.4): nunca hereda el tipo II.
-  const ges = await conversa('diabetes tipo 2 en jalisco', '¿y gestacional?');
-  assert.match(ges.md, /Diabetes mellitus en el embarazo/);
-  assert.doesNotMatch(ges.md, /Diabetes tipo II \(E11-E14\)/);
 });
 
 test('en inglés responde el padecimiento pedido o pide precisión', async () => {
   const o = await conversa('obesity in jalisco women');
   assert.match(o.md, /Obesidad \(E66\) · Jalisco · Mujeres/);
   const t = await conversa('diabetes type 1 in jalisco women');
-  assert.match(t.md, /Diabetes tipo I \(E10\) · Jalisco · Mujeres/);
+  assert.match(t.md, RETIRO);
   const a = await conversa('epilepsy in jalisco women');
   assert.match(a.md, /no modela epilepsy/);
   const x = await conversa('rare syndrome in jalisco women');
@@ -219,7 +169,7 @@ test('en inglés responde el padecimiento pedido o pide precisión', async () =>
 });
 
 test('las semanas sin observación no se presentan como futuras', async () => {
-  const r = await conversa('diabetes tipo 2 en jalisco');
+  const r = await conversa('gastritis en jalisco');
   assert.doesNotMatch(r.md, /Próximas semanas/);
   assert.match(r.md, /aún sin observación publicada/);
 });
@@ -306,7 +256,7 @@ test('los tres del radar del boletín 42 responden su release', async () => {
     const r = await conversa(q);
     assert.match(r.md, texto, q);
     assert.match(r.md, marca, q);
-    assert.match(r.md, /Validación prospectiva en curso/, q);
+    assert.match(r.md, VALIDACION, q);
   }
   const dos = await conversa('gastritis en jalisco', 'y hombres');
   assert.match(dos.md, /Úlceras, gastritis y duodenitis .* · Jalisco · Hombres/);
@@ -324,7 +274,7 @@ test('asma responde su release, en español e inglés, y dice la cronología de 
     const r = await conversa(q);
     assert.match(r.md, texto, q);
     assert.match(r.md, /ASMA_J45/, q);
-    assert.match(r.md, /Validación prospectiva en curso/, q);
+    assert.match(r.md, VALIDACION, q);
     assert.match(r.md, /boletín 43, que trae la semana 2026-W42, se publicó el 9 de noviembre/, q);
     assert.match(r.md, /no cuenta como prospectiva respecto de la información/, q);
     assert.doesNotMatch(r.md, /no modela/, q);
@@ -376,7 +326,7 @@ test('cuello del útero responde su total y avisa que no hay desglose por sexo',
   for (const q of ['cancer cervicouterino en jalisco', 'cancer de cuello uterino en sonora']) {
     const r = await conversa(q);
     assert.match(r.md, /CANCER_CUELLO_UTERO_C53/, q);
-    assert.match(r.md, /Validación prospectiva en curso/, q);
+    assert.match(r.md, VALIDACION, q);
     assert.doesNotMatch(r.md, /no modela|sin desglose por sexo/, q);
   }
   for (const q of ['cancer cervicouterino en jalisco mujeres', 'cancer cervicouterino por sexo']) {
@@ -392,14 +342,13 @@ test('cuello del útero responde su total y avisa que no hay desglose por sexo',
 });
 
 test('los cánceres de historia corta responden su release y los rechazados siguen fuera', async () => {
-  const casos = [['cancer de pulmon en jalisco', /CANCER_PULMON_C33/], ['leucemia en sonora', /LEUCEMIA_C91/],
-    ['linfoma no hodgkin en jalisco', /LINFOMA_NO_HODGKIN_C82/], ['linfoma de hodgkin en jalisco', /LINFOMA_HODGKIN_C81/],
-    ['cancer de ovario en jalisco', /CANCER_OVARIO_C56/], ['cancer de endometrio en sonora', /CANCER_CUERPO_UTERO_C54/],
+  const casos = [['linfoma no hodgkin en jalisco', /LINFOMA_NO_HODGKIN_C82/],
+    ['cancer de ovario en jalisco', /CANCER_OVARIO_C56/],
     ['cancer cerebral en jalisco', /CANCER_ENCEFALO_C70/], ['cancer colorrectal en jalisco', /CANCER_COLON_C18/]];
   for (const [q, marca] of casos) {
     const r = await conversa(q);
     assert.match(r.md, marca, q);
-    assert.match(r.md, /Validación prospectiva en curso/, q);
+    assert.match(r.md, VALIDACION, q);
     assert.doesNotMatch(r.md, /no modela/, q);
   }
   for (const q of ['cancer de prostata en jalisco', 'cancer de higado en jalisco', 'cancer de rinon en sonora',
@@ -411,9 +360,17 @@ test('los cánceres de historia corta responden su release y los rechazados sigu
   for (const q of ['cancer de vejiga en jalisco', 'cancer de tiroides en jalisco']) {
     assert.equal((await conversa(q)).handler, 'answerPadecimientoNoModelado', q);
   }
-  const motores = await conversa('motores de leucemia');
+  const motores = await conversa('motores de linfoma no hodgkin');
   assert.match(motores.md, /pliegue de 2025/);
   assert.doesNotMatch(motores.md, /2021 a 2024/);
+  // Retiro del boletín 46: pulmón, leucemia, Hodgkin y cuerpo del útero avisan del retiro, sin cifras.
+  for (const q of ['cancer de pulmon en jalisco', 'leucemia en sonora', 'linfoma de hodgkin en jalisco',
+    'cancer de endometrio en sonora', 'motores de leucemia']) {
+    const r = await conversa(q);
+    assert.equal(r.handler, 'answerPadecimientoNoModelado', q);
+    assert.match(r.md, RETIRO, q);
+    assert.doesNotMatch(r.md, /CANCER_PULMON_C33|LEUCEMIA_C91|LINFOMA_HODGKIN_C81|CANCER_CUERPO_UTERO_C54|sMAPE/, q);
+  }
 });
 
 test('el aviso de control dice el año y el ámbito reales del rechazo', async () => {
@@ -438,12 +395,15 @@ test('el corpus no atribuye sexo ni pliegues de 2021 a 2024 a quien no los tiene
   const res = await buildChunks({});
   const ch = Array.isArray(res) ? res : (res.chunks || Object.values(res).find(Array.isArray));
   const texto = (id, k) => ch.find((x) => x.id.startsWith(`release:${id}:`) && x.id.endsWith(`:${k}`)).text;
-  for (const id of ['cancer_prostata_c61', 'cancer_ovario_c56', 'cancer_cuerpo_utero_c54', 'cancer_cuello_utero_c53']) {
+  for (const id of ['cancer_prostata_c61', 'cancer_ovario_c56', 'cancer_cuello_utero_c53']) {
     assert.match(texto(id, 'nacional'), /el boletín no desglosa sexo/, id);
     assert.doesNotMatch(texto(id, 'nacional'), /uno por estado y sexo/, id);
   }
-  assert.match(texto('cancer_pulmon_c33', 'motores'), /pliegue de 2025/);
-  assert.doesNotMatch(texto('cancer_pulmon_c33', 'motores'), /2021 a 2024/);
+  assert.match(texto('linfoma_no_hodgkin_c82', 'motores'), /pliegue de 2025/);
+  assert.doesNotMatch(texto('linfoma_no_hodgkin_c82', 'motores'), /2021 a 2024/);
+  for (const id of ['cancer_pulmon_c33', 'cancer_cuerpo_utero_c54', 'leucemia_c91', 'linfoma_hodgkin_c81']) {
+    assert.ok(!ch.some((x) => x.id.startsWith(`release:${id}:`)), id);
+  }
   assert.match(texto('cancer_rinon_c64', 'nacional'), /prueba de 2026/);
   assert.match(texto('obesidad', 'motores'), /pliegues de 2021 a 2024/);
 });
@@ -472,7 +432,7 @@ test('isquémica y cerebrovascular se declaran como control', async () => {
     assert.doesNotMatch(r.md, /Validación prospectiva en curso/, q);
   }
   const h = await conversa('pronostico de hipertension');
-  assert.match(h.md, /Validación prospectiva en curso/);
+  assert.match(h.md, VALIDACION);
 });
 
 test('el seguimiento conserva F50', async () => {
@@ -481,7 +441,7 @@ test('el seguimiento conserva F50', async () => {
 });
 
 test('las semanas sin observación no se presentan como futuras', async () => {
-  const r = await conversa('diabetes tipo 2 en jalisco');
+  const r = await conversa('gastritis en jalisco');
   assert.doesNotMatch(r.md, /Próximas semanas/);
   assert.match(r.md, /aún sin observación publicada/);
 });

@@ -38,18 +38,6 @@
         'conducta alimentaria', 'eating disorder'],
     },
     {
-      id: 'diabetes_t1', pad: T1, nombre: T1, nombreCorto: 'Diabetes I',
-      etiqueta: 'Diabetes tipo I (E10)', dataKey: 'diabetes_t1', marca: 'DIABETES_T1',
-      pagina: 'diabetes_t1.html', consulta: 'diabetes tipo 1', cie: 'E10', color: '#22D3EE',
-      alias: [], prefijos: [],
-    },
-    {
-      id: 'diabetes_t2', pad: T2, nombre: T2, nombreCorto: 'Diabetes II',
-      etiqueta: 'Diabetes tipo II (E11-E14)', dataKey: 'diabetes_t2', marca: 'DIABETES_T2',
-      pagina: 'diabetes_t2.html', consulta: 'diabetes tipo 2', cie: 'E11-E14', color: '#F472B6',
-      alias: [], prefijos: [],
-    },
-    {
       id: 'hipertension_i10', pad: 'Hipertensión arterial', nombre: 'Hipertensión arterial',
       nombreCorto: 'Hipertensión', etiqueta: 'Hipertensión arterial (I10-I15)',
       dataKey: 'hipertension_i10', marca: 'HIPERTENSION_I10', pagina: 'hipertension_i10.html',
@@ -187,13 +175,6 @@
         'tumor maligno del cuello del utero', 'cervical cancer'],
     },
     {
-      id: 'cancer_pulmon_c33', pad: 'Tumor maligno de tráquea, bronquios y pulmón', nombre: 'Tumor maligno de tráquea, bronquios y pulmón', nombreCorto: 'Cáncer de pulmón', etiqueta: 'Tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
-      dataKey: 'cancer_pulmon_c33', marca: 'CANCER_PULMON_C33', pagina: 'cancer_pulmon_c33.html', consulta: 'cancer de pulmon', cie: 'C33-C34', color: '#94A3B8',
-      seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
-      alias: ['tumor maligno de traquea bronquios y pulmon', 'tumor maligno de pulmon', 'cancer de pulmon', 'cancer pulmonar', 'cancer de bronquios', 'c33', 'c34', 'lung cancer'],
-      prefijos: ['cancer de pulmon', 'cancer pulmonar', 'tumor maligno de pulmon', 'lung cancer'],
-    },
-    {
       id: 'cancer_estomago_c16', pad: 'Tumor maligno del estómago', nombre: 'Tumor maligno del estómago', nombreCorto: 'Cáncer de estómago', etiqueta: 'Tumor maligno del estómago (C16)',
       dataKey: 'cancer_estomago_c16', marca: 'CANCER_ESTOMAGO_C16', pagina: 'cancer_estomago_c16.html', consulta: 'cancer de estomago', cie: 'C16', color: '#FCD34D',
       seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
@@ -208,25 +189,11 @@
       prefijos: ['cancer de colon', 'cancer colorrectal', 'cancer de recto', 'colorectal cancer', 'colon cancer'],
     },
     {
-      id: 'linfoma_hodgkin_c81', pad: 'Linfoma de Hodgkin', nombre: 'Linfoma de Hodgkin', nombreCorto: 'Linfoma de Hodgkin', etiqueta: 'Linfoma de Hodgkin (C81)',
-      dataKey: 'linfoma_hodgkin_c81', marca: 'LINFOMA_HODGKIN_C81', pagina: 'linfoma_hodgkin_c81.html', consulta: 'linfoma de hodgkin', cie: 'C81', color: '#67E8F9',
-      seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
-      alias: ['linfoma de hodgkin', 'linfoma hodgkin', 'enfermedad de hodgkin', 'c81', 'hodgkin lymphoma'],
-      prefijos: ['linfoma de hodgkin', 'linfoma hodgkin', 'hodgkin lymphoma'],
-    },
-    {
       id: 'linfoma_no_hodgkin_c82', pad: 'Linfoma no Hodgkin', nombre: 'Linfoma no Hodgkin', nombreCorto: 'Linfoma no Hodgkin', etiqueta: 'Linfoma no Hodgkin (C82-C85)',
       dataKey: 'linfoma_no_hodgkin_c82', marca: 'LINFOMA_NO_HODGKIN_C82', pagina: 'linfoma_no_hodgkin_c82.html', consulta: 'linfoma no hodgkin', cie: 'C82-C85', color: '#22D3EE',
       seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
       alias: ['linfoma no hodgkin', 'linfomas no hodgkin', 'c82', 'c85', 'non hodgkin lymphoma'],
       prefijos: ['linfoma no hodgkin', 'linfomas no hodgkin', 'non hodgkin'],
-    },
-    {
-      id: 'leucemia_c91', pad: 'Leucemia', nombre: 'Leucemia', nombreCorto: 'Leucemia', etiqueta: 'Leucemia (C91-C95)',
-      dataKey: 'leucemia_c91', marca: 'LEUCEMIA_C91', pagina: 'leucemia_c91.html', consulta: 'leucemia', cie: 'C91-C95', color: '#F43F5E',
-      seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
-      alias: ['leucemia', 'leucemias', 'c91', 'c95', 'leukemia'],
-      prefijos: ['leucemia', 'leukemia'],
     },
     {
       id: 'cancer_pancreas_c26', pad: 'Tumor maligno del páncreas', nombre: 'Tumor maligno del páncreas', nombreCorto: 'Cáncer de páncreas', etiqueta: 'Tumor maligno del páncreas (C26)',
@@ -241,13 +208,6 @@
       seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
       alias: ['tumores malignos del encefalo', 'tumor maligno del encefalo', 'cancer cerebral', 'cancer de cerebro', 'cancer del sistema nervioso central', 'tumor cerebral maligno', 'c70', 'c71', 'c72', 'brain cancer'],
       prefijos: ['cancer cerebral', 'cancer de cerebro', 'tumores malignos del encefalo', 'brain cancer'],
-    },
-    {
-      id: 'cancer_cuerpo_utero_c54', pad: 'Tumor maligno del cuerpo del útero', nombre: 'Tumor maligno del cuerpo del útero', nombreCorto: 'Cáncer del cuerpo del útero', etiqueta: 'Tumor maligno del cuerpo del útero (C54)',
-      dataKey: 'cancer_cuerpo_utero_c54', marca: 'CANCER_CUERPO_UTERO_C54', pagina: 'cancer_cuerpo_utero_c54.html', consulta: 'cancer de endometrio', cie: 'C54', color: '#E879F9',
-      seleccion: 'en un pliegue de 2025 (la serie empieza en 2023)',
-      alias: ['tumor maligno del cuerpo del utero', 'cancer del cuerpo del utero', 'cancer de endometrio', 'cancer endometrial', 'c54', 'endometrial cancer'],
-      prefijos: ['cancer de endometrio', 'cancer endometrial', 'cancer del cuerpo del utero', 'endometrial cancer'],
     },
     {
       id: 'cancer_ovario_c56', pad: 'Tumor maligno del ovario', nombre: 'Tumor maligno del ovario', nombreCorto: 'Cáncer de ovario', etiqueta: 'Tumor maligno del ovario (C56)',
@@ -1184,6 +1144,9 @@
    * modelados. Devuelve `{ pads, generica }`; `generica` indica que no se nombró ningún subtipo.
    */
   function diabetesEnConsulta(qn) {
+    // Retiro del boletín 46 (1-dic-2026): sin los releases de tipo I y II, ninguna consulta se resuelve a ellos;
+    // «diabetes» la atiende la lista `retiradas` (sin cifras) y la del embarazo sigue en su propio release.
+    if (!releases.some((r) => r.pad === T1 || r.pad === T2)) return null;
     const q = ` ${String(qn)} `;
     if (!/ (diabet|dm ?[12] |e1[0-4] )/.test(q)) return null;
     if (/ (prediabet|pre diabet|gestacional|gestational|insipida|insipidus|embarazo|pregnancy)/.test(q)) return null;
@@ -1347,6 +1310,25 @@
   }
 
   /**
+   * Padecimientos retirados (boletín 46, 1-dic-2026, por decisión del autor tras un veredicto prospectivo
+   * desfavorable en 4 de 4 semanas): diabetes tipo I y II, cuerpo del útero, pulmón, linfoma de Hodgkin y leucemia.
+   * Sus releases salieron de `releases`; estos términos llevan su consulta a la respuesta de retiro, sin cifras.
+   * Son prefijos al inicio de palabra; una entrada que termina en espacio exige la palabra completa. «diabet»
+   * no toca la diabetes del embarazo (O24.4), que sigue publicada: sus alias se retiran antes de buscar.
+   */
+  const retiradas = Object.freeze([
+    'diabetes tipo 1 ', 'diabetes tipo i ', 'diabetes tipo uno', 'diabetes mellitus tipo 1 ', 'diabetes mellitus tipo i ',
+    'type 1 diabetes', 'diabetes tipo 2 ', 'diabetes tipo ii ', 'diabetes tipo dos', 'diabetes mellitus tipo 2 ',
+    'diabetes mellitus tipo ii ', 'type 2 diabetes', 'diabet', 'insulinodependiente', 'dm1 ', 'dm 1 ', 'dm2 ', 'dm 2 ', 'e10 ', 'e11 ', 'e12 ', 'e13 ', 'e14 ',
+    'tumor maligno del cuerpo del utero', 'cancer del cuerpo del utero', 'cancer de cuerpo del utero',
+    'cancer de endometrio', 'cancer endometrial', 'endometrial cancer', 'c54 ',
+    'tumor maligno de traquea', 'tumor maligno de pulmon', 'tumor maligno del pulmon', 'cancer de pulmon',
+    'cancer del pulmon', 'cancer pulmonar', 'cancer de bronquios', 'lung cancer', 'c33 ', 'c34 ',
+    'linfoma de hodgkin', 'linfoma hodgkin', 'enfermedad de hodgkin', 'hodgkin lymphoma', 'c81 ',
+    'leucemia', 'leukemia', 'c91 ', 'c92 ', 'c93 ', 'c94 ', 'c95 ',
+  ]);
+
+  /**
    * Lista única del KB y de rag.mjs. Una consulta que nombra alguna no recibe cifras modeladas.
    * Se compara al inicio de palabra; una entrada que termina en espacio («ira ») exige la palabra
    * completa, para que una sigla no capture «Irapuato».
@@ -1363,7 +1345,10 @@
     'herida de bala', 'heridas de bala', 'balazo', 'domestic violence', 'gunshot',
     'hipotension', 'hypotension', 'presion baja', 'presion arterial baja', 'tension baja',
     'tension arterial baja',
-    'cancer', 'hipertension pulmonar', 'prediabetes', 'diabetes insipida', 'epilepsia',
+    'hipertension pulmonar', 'prediabetes', 'diabetes insipida', 'diabetes insipidus', 'prediabetic',
+    // Retirados: van antes que los genéricos («cáncer», «tumor», «linfoma») para nombrar el bloque retirado.
+    ...retiradas,
+    'cancer', 'epilepsia',
     'esquizofrenia', 'ansiedad', 'bipolar', 'autismo', 'tdah',
     // alta_b44: el VIH (B20-B24, Z21, desde 2020-W28) está publicado; «sida» es otra definición y sigue sin modelarse.
     'influenza', 'covid', 'sida', 'colera',
@@ -1374,7 +1359,6 @@
     'lupus', 'fibromialgia', 'esclerosis', 'huntington', 'ela ',
     'insuficiencia renal', 'insuficiencia cardiaca',
     // En inglés: sin esto, «epilepsy in jalisco» caería en la tabla neuro del estado.
-    'diabetes insipidus', 'prediabetic',
     'epilepsy', 'schizophrenia', 'anxiety', 'aids', 'measles',
     'lymphoma', 'heart attack', 'bronchitis', 'arthritis',
     'kidney failure', 'heart failure',
@@ -3101,6 +3085,12 @@
   const SALUD_MENTAL_NOMBRE = /\b(f\d{2}(\d)?|depresion|depresiones|ansiedad|anorexia|bulimia|trastornos? (de la conducta )?alimentari[oa]s?|bipolar|esquizofrenia|depression|anxiety|eating disorders?)\b/;
   // Ronda 10 (Fable): para levantar una crisis PERSONAL (con `previos`), el turno además debe pasar la guarda del apoyo; si no,
   // la crisis resultaba más permisiva que el apoyo que deja al levantarse (quemaduras, alacrán, emoticonos).
+  // Retiro del boletín 46: un padecimiento retirado no es un padecimiento propio con datos; como la «diabetes» genérica de la
+  // ronda 26, no levanta la crisis ni cuenta como padecimiento propio dentro del apoyo (los alias publicados se retiran antes).
+  function nombraRetirada(nt) {
+    const q = sinAliasPublicados(` ${String(nt).replace(/[^a-z0-9]+/g, ' ').trim()} `);
+    return retiradas.some((e) => q.includes(e.endsWith(' ') ? ` ${e}` : ` ${e.trim()}`));
+  }
   function levantaCrisis(t, nombraPadLimpio, previos = null) {
     if (previos && esCrisisCompleta(respuestaCrisisSeguimiento(t, 'apoyo_sm', nombraPadLimpio, previos, true) || '')) return false;
     // Décima auditoría: un turno con una petición al bot nunca levanta la crisis, aunque la petición sea válida.
@@ -3110,7 +3100,8 @@
     // ninguna crisis; antes la crisis personal resultaba más permisiva que el apoyo.
     return turnoTecnico(t) && !peticionEn(t) && !idsSensiblesEn(t).length && !nombraReleaseSensible(normLB(t)) && !respuestaCrisis(t) && !reabreSensible(t) &&
       // Ronda 26: la «diabetes» genérica tampoco levanta la crisis (el KB la resuelve y la función RAG no).
-      !SALUD_MENTAL_NOMBRE.test(normTercera(t)) && !diabetesEnConsulta(normTercera(t))?.generica && nombraPadLimpio(t);
+      !SALUD_MENTAL_NOMBRE.test(normTercera(t)) && !diabetesEnConsulta(normTercera(t))?.generica && !nombraRetirada(normTercera(t)) &&
+      nombraPadLimpio(t);
   }
   // Deuda del detector (b): tras el apoyo de salud mental, una cortesía o un «no» reciben un cierre fijo (antes llegaban al
   // generador). Sin cifras ni contenido clínico.
@@ -3206,7 +3197,7 @@
       const ofertaInmediata = saludMentalPropia(String((previos || []).at(-1) ?? ''))?.apoyo && ACEPTA_OFERTA.test(nt) && !/\bmexico\b/.test(nt);
       // «diabetes» genérica: el KB la toma como tipo II y la función RAG no la reconoce como padecimiento propio (hereda el
       // ofrecido); como no se resuelven igual, dentro del apoyo no cuenta como padecimiento propio.
-      const padPropio = nombraPadLimpio(qn) && !diabetesEnConsulta(nt)?.generica;
+      const padPropio = nombraPadLimpio(qn) && !diabetesEnConsulta(nt)?.generica && !nombraRetirada(nt);
       // Ronda 27 (Fable): tras una revelación que pide datos sin padecimiento («estoy deprimido cuántos casos hay en Jalisco»),
       // ningún seguimiento sin padecimiento propio hereda el referente anterior: crisis completa, como en `origin/main`.
       if (!padPropio && !saludMentalPropia(qn) && (previos || []).some((t) => revelacionSinPadecimiento(t))) return en ? CRISIS_TEXTO_EN : CRISIS_TEXTO_ES;
@@ -3613,7 +3604,7 @@
 
   g.EPI_CATALOGO = Object.freeze({
     ETIQUETA_SIN_ALTERNATIVA, textoSinAlternativa,
-    releases, diabetesEnConsulta, conDiabetesNombrada, conFamiliaNombrada, canonClinico, nombraAlias, noModeladas,
+    releases, diabetesEnConsulta, conDiabetesNombrada, conFamiliaNombrada, canonClinico, nombraAlias, noModeladas, retiradas,
     mencionaNoModelada, conHipertensionNombrada, respuestaCrisis, esCrisisTercera, esCierreApoyo, esCrisisCompleta, crisisTextoDe, crisisPersonalDe, saludMentalPropia, consultaSinRevelacion, consultaOferta, ofertaSinEstado, padDeOferta, padDeRevelacion, revelacionSinPadecimiento, huboCrisisEnTurnos, peticionSinRevelacion, nombraReleaseSensible, normLB, subtipoAjeno, aliasAmbiguo,
     motivoRechazo, crisisEnTurnos, respuestaCrisisSeguimiento, respuestaMixtaSensible, fueraDeListaBlanca, idsSensiblesEn,
     alcoholCalificado, IDS_LISTA_BLANCA, _VOCAB_TECNICO: VOCAB_TECNICO, _FRAGMENTOS_GUARDAS: FRAGMENTOS_GUARDAS, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaFueraDeVocabulario,

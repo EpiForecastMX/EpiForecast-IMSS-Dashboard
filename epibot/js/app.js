@@ -7,8 +7,8 @@ import { graficoRondas } from './comparacion_rondas.js?v=4';
  * y fallback a Gemini via Netlify Function.
  */
 
-import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=236';
-import { detectEntities, norm } from './entities.js?v=88';
+import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=237';
+import { detectEntities, norm } from './entities.js?v=89';
 import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=3';
 import { fechaEpiLegacy, REZAGO_LEGACY } from './calculo/series.js?v=4';
 import { dn, DISPLAY_NAMES } from './display.js?v=1';
@@ -17,9 +17,9 @@ import { renderTimelapse } from './timelapse.js?v=6';
 import { renderSemaforo } from './semaforo.js?v=3';
 import { renderComparador } from './comparador.js?v=4';
 import { buildComparadorState } from './comparador_data.js?v=1';
-import { graficaObesidad } from './obesidad_charts.js?v=64';
+import { graficaObesidad } from './obesidad_charts.js?v=65';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
-import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
+import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=62';
 import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=12';
 import { corrigeDictado } from './voz_correccion.js?v=1';
 
@@ -784,7 +784,7 @@ function addWelcome() {
 
   const suggestions = [
     { text: '¿Cómo va el dengue en Veracruz?', q: '¿cómo va el dengue en Veracruz?' },
-    { text: '¿Sube la diabetes en Nuevo León?', q: '¿está subiendo la diabetes en Nuevo León?' },
+    { text: '¿Sube la hipertensión en Nuevo León?', q: '¿está subiendo la hipertensión en Nuevo León?' },
     { text: '¿Qué enfermedades van al alza?', q: '¿qué enfermedades van al alza?' },
     { text: '¿Qué es la escabiosis?', q: '¿qué es la escabiosis?' },
   ];

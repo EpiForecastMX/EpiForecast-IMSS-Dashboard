@@ -68,12 +68,10 @@ test('la galería crea una instancia por release', () => {
   const ctx = { window: {}, document: {}, console };
   vm.runInNewContext(`${conSintetico}\n${leer('Reports/obesidad_galeria.js')}`, ctx);
   assert.deepEqual([...ctx.window.GaleriasRelease].map((g) => g.id),
-    ['obesidad', 'anorexia_f50', 'diabetes_t1', 'diabetes_t2', 'hipertension_i10', 'isquemica_i20',
+    ['obesidad', 'anorexia_f50', 'hipertension_i10', 'isquemica_i20',
       'cerebrovascular_i60', 'intestinales_a04', 'ira_j00', 'ivu_n39', 'gingivitis_k05', 'asma_j45',
-      'neumonias_j12', 'ulceras_k25', 'cancer_mama_c50', 'cancer_cuello_utero_c53', 'cancer_pulmon_c33',
-      'cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_hodgkin_c81', 'linfoma_no_hodgkin_c82',
-      'leucemia_c91', 'cancer_pancreas_c26', 'cancer_encefalo_c70', 'cancer_cuerpo_utero_c54',
-      'cancer_ovario_c56', 'cancer_rinon_c64', 'cancer_prostata_c61', 'cancer_huesos_c40', 'cancer_higado_c22',
+      'neumonias_j12', 'ulceras_k25', 'cancer_mama_c50', 'cancer_cuello_utero_c53', 'cancer_estomago_c16', 'cancer_colon_c18', 'linfoma_no_hodgkin_c82',
+      'cancer_pancreas_c26', 'cancer_encefalo_c70', 'cancer_ovario_c56', 'cancer_rinon_c64', 'cancer_prostata_c61', 'cancer_huesos_c40', 'cancer_higado_c22',
       'cancer_esofago_c15', 'otitis_h65', 'conjuntivitis_h10', 'amebiasis_a06', 'vehiculos_v20',
       'embarazo_hipertensivos_o10', 'alimentaria_a05', 'shigelosis_a03', 'erisipela_a46', 'candidiasis_b37',
       'embarazo_diabetes_o24', 'quemaduras_t20', 'ivp_i87', 'hiperplasia_prostata_n40', 'escabiosis_b86',
@@ -105,13 +103,36 @@ test('la galería crea una instancia por release', () => {
   assert.equal(ctx.window.GaleriasRelease.at(-1).color, '#123456');
 });
 
+// Retiro del boletín 46 (1-dic-2026), por decisión del autor tras un veredicto prospectivo desfavorable.
+const RETIRADOS = ['diabetes_t1', 'diabetes_t2', 'cancer_cuerpo_utero_c54', 'cancer_pulmon_c33', 'linfoma_hodgkin_c81', 'leucemia_c91'];
+
+test('retiro del boletín 46: los seis retirados salen del catálogo y su consulta cae en la lista de retirados', () => {
+  const ctx = { window: {}, document: {}, console };
+  vm.runInNewContext(`${conSintetico}\n${leer('Reports/obesidad_galeria.js')}`, ctx);
+  const ids = [...ctx.window.GaleriasRelease].map((g) => g.id);
+  const cat = { console };
+  vm.runInNewContext(CATALOGO, cat);
+  const C = cat.EPI_CATALOGO;
+  for (const id of RETIRADOS) {
+    assert.ok(!ids.includes(id), `la galería no crea ${id}`);
+    assert.ok(!C.releases.some((r) => r.id === id), `el catálogo no declara ${id}`);
+  }
+  for (const t of ['diabet', 'leucemia', 'linfoma de hodgkin', 'cancer de pulmon', 'cancer de endometrio']) {
+    assert.ok(C.retiradas.includes(t) && C.noModeladas.includes(t), t);
+  }
+  assert.equal(C.mencionaNoModelada('leucemia en jalisco'), 'leucemia');
+  assert.equal(C.mencionaNoModelada('diabetes en el embarazo en jalisco'), null);
+  assert.equal(C.mencionaNoModelada('linfoma no hodgkin en jalisco'), null);
+  assert.equal(C.diabetesEnConsulta('diabetes tipo 2 en jalisco'), null);
+});
+
 test('galería y portada no conservan listas propias de releases', () => {
   // Migración del piloto (nov-2026): la galería lista los padecimientos desde el catálogo del
   // dashboard (assets/dashboard/catalog.json, derivado de publication/catalog.json) y la portada
   // desde release_catalog.js. Ninguna de las dos escribe a mano un release.
   const galeria = leer('Reports/index.html');
   assert.doesNotMatch(galeria, /<option value="Diabetes/);
-  for (const r of ['obesidad', 'diabetes_t1', 'asma_j45', 'cancer_mama_c50']) {
+  for (const r of ['obesidad', 'embarazo_diabetes_o24', 'asma_j45', 'cancer_mama_c50']) {
     assert.ok(!galeria.includes(`"${r}"`) && !galeria.includes(`'${r}'`), `la galería no nombra ${r}`);
   }
   assert.match(leer('Reports/galeria.mjs'), /const CATALOG_URL = '\.\.\/assets\/dashboard\/catalog\.json';/);

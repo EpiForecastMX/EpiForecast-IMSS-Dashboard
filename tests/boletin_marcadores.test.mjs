@@ -1,6 +1,6 @@
 // El guion impreso por el boletín llega a la página y a las curvas como marcador, nunca como 0.
 // Fuentes verificadas: revisión archivada 43/2026 (2026-w43-r1, sha256 f24aea93…) y corte vigente
-// 45/2026 (2026-w45, sha256 285d5450…). Simbología, p. 4 y 5: «( - ) : no se presentaron casos».
+// 46/2026 (2026-w46, sha256 a19acfc4…). Simbología, p. 4 y 5: «( - ) : no se presentaron casos».
 // Sarampión y paludismo por P. falciparum imprimen guiones mientras la propia fuente registra
 // casos (2025-SE53: 6,152 y siete): ahí el guion es una cifra no publicada.
 import test from 'node:test';
@@ -59,16 +59,16 @@ test('archivo histórico 2026-w43-r1: revisión corregida, original sellado y gu
   assert.equal(suma(jal43.values.slice(1, 3)), 763);
 });
 
-test('foto vigente 2026-w45: digest del PDF, páginas y simbología verificados', () => {
-  assert.match(actual.carpeta, /^assets\/boletin\/2026-w45$/);
+test('foto vigente 2026-w46: digest del PDF, páginas y simbología verificados', () => {
+  assert.match(actual.carpeta, /^assets\/boletin\/2026-w46$/);
   assert.equal(data.meta.year, 2026);
-  assert.equal(data.meta.week, 45);
-  assert.equal(data.meta.pdf_sha256, '285d5450a6e828dac9ff119516a8ed2eb6b3a2d1ce120ffd76b6ac653d32ea7a');
-  assert.equal(data.meta.platform_published, 152);
-  assert.equal(data.meta.publication, '24 de noviembre de 2026');
+  assert.equal(data.meta.week, 46);
+  assert.equal(data.meta.pdf_sha256, 'a19acfc41fdfabc3f7d15cd4894097a3166cabf1de70ddd8029f9b74c8b18594');
+  assert.equal(data.meta.platform_published, 146);
+  assert.equal(data.meta.publication, '1 de diciembre de 2026');
   assert.equal(data.meta.publication_date_basis, 'first_verified_availability', 'fecha de primera disponibilidad comprobada, no de publicación');
   assert.equal(data.meta.symbols.simbolos['-'], 'no se presentaron casos');
-  // El boletín 45 imprime su simbología (p. 4 y 5): no se hereda de la foto anterior.
+  // El boletín 46 imprime su simbología (p. 4 y 5): no se hereda de la foto anterior.
   assert.deepEqual(data.meta.symbols.paginas, [4, 5]);
   assert.equal(data.meta.symbols.origen, undefined);
   assert.equal(data.meta.symbols.heredada_de, undefined);
@@ -96,14 +96,14 @@ test('sarampión y falciparum: guiones conservados y sin valor numérico', () =>
 test('una fila con guion y cifras conserva cada celda impresa y distingue semanas con casos', () => {
   const tb = ids.p21b1;
   const son = tb.states.find(s => s.state === 'Sonora');
-  assert.deepEqual(son.values, ['-', 554, 236, 981]);
+  assert.deepEqual(son.values, ['-', 554, 236, 1000]);
   assert.equal(suma(son.values.slice(1, 3)), 790);
   const ags = tb.states.find(s => s.state === 'Aguascalientes');
-  assert.deepEqual(ags.values, ['-', 41, 24, 95]);
+  assert.deepEqual(ags.values, ['-', 41, 24, 98]);
   assert.equal(suma(ags.values.slice(1, 3)), 65);
   const jal = tb.states.find(s => s.state === 'Jalisco');
-  assert.deepEqual(jal.values, [16, 523, 264, 839]);
-  assert.equal(suma(jal.values.slice(1, 3)), 787);
+  assert.deepEqual(jal.values, [5, 525, 267, 856]);
+  assert.equal(suma(jal.values.slice(1, 3)), 792);
 });
 
 test('ordenar y graficar no producen NaN ni ceros inventados', () => {
@@ -134,11 +134,11 @@ test('curvas: los puntos migrados son guiones y el sarampión no dibuja ceros', 
   assert.equal(numero(w43.e[jal][0], cat.p21b1.guion, w43.y), 0, 'bajo la simbología, el guion se grafica en 0 y se rotula «–»');
   const ultimo = tb.points.at(-1);
   assert.equal(ultimo.y, 2026);
-  assert.equal(ultimo.w, 45);
-  assert.deepEqual(ultimo.e[jal], [16, 787]);
-  assert.equal(numero(ultimo.e[jal][0], cat.p21b1.guion, ultimo.y), 16);
+  assert.equal(ultimo.w, 46);
+  assert.deepEqual(ultimo.e[jal], [5, 792]);
+  assert.equal(numero(ultimo.e[jal][0], cat.p21b1.guion, ultimo.y), 5);
   assert.deepEqual(ultimo.e[son], ['-', 790]);
-  assert.equal(numero(ultimo.e[son][0], cat.p21b1.guion, ultimo.y), 0, 'en 2026-W45 los estados con guion siguen graficándose en 0 con rótulo «–»');
+  assert.equal(numero(ultimo.e[son][0], cat.p21b1.guion, ultimo.y), 0, 'en 2026-W46 los estados con guion siguen graficándose en 0 con rótulo «–»');
   for (const id of Object.keys(index.series)) {
     const sh = leer(`assets/boletin/history/${id}.json`);
     for (const p of [...sh.points, ...sh.revisions, ...sh.unplaced]) {

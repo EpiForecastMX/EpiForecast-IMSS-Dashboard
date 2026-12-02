@@ -6,7 +6,7 @@
  */
 import './vocab_cerrado.js?v=5';
 import './vocab_consulta.js?v=9';
-import './release_catalog.js?v=61';
+import './release_catalog.js?v=62';
 
 const CATALOGO = globalThis.EPI_CATALOGO;
 
@@ -18,6 +18,7 @@ export const conHipertensionNombrada = CATALOGO.conHipertensionNombrada;
 export const canonClinico = CATALOGO.canonClinico;
 export const nombraAlias = CATALOGO.nombraAlias;
 export const noModeladas = CATALOGO.noModeladas;
+export const retiradas = CATALOGO.retiradas;
 export const mencionaNoModelada = CATALOGO.mencionaNoModelada;
 export const respuestaCrisis = CATALOGO.respuestaCrisis;
 export const respuestaCrisisSeguimiento = CATALOGO.respuestaCrisisSeguimiento;

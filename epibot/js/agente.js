@@ -2,8 +2,8 @@
  * agente.js — lógica del planificador en el cliente (mesa agéntica, fase 3, 25-nov-2026), compartida por la página (app.js) y
  * la evaluación pareada (eval/compara_agente.mjs). Sin DOM ni red: recibe el plan ya pedido y la función `answer` del KB.
  */
-import { detectEntities, norm } from './entities.js?v=88';
-import { RELEASES, releaseDePad, releasesEnConsulta } from './release_config.js?v=61';
+import { detectEntities, norm } from './entities.js?v=89';
+import { RELEASES, releaseDePad, releasesEnConsulta } from './release_config.js?v=62';
 
 /** ¿La frase pide varias cosas? («… y además …», «… también dime …», dos signos de interrogación). */
 export function pareceVariosPedidos(text) {

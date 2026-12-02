@@ -442,7 +442,7 @@ test('real: every published disease and series uses status from current views', 
   assert.equal(ob.status.kind, 'pass');
   assert.equal(ob.status.weeksAvailable, 4);
   assert.equal(ob.status.weeksRequired, 4);
-  for (const id of ['cancer_ovario_c56', 'cancer_cuello_utero_c53', 'cancer_cuerpo_utero_c54', 'cancer_prostata_c61']) {
+  for (const id of ['cancer_ovario_c56', 'cancer_cuello_utero_c53', 'cancer_prostata_c61']) {
     assert.deepEqual(u.catalogEntry(c, id).sexes, ['general'], id);
     assert.equal(u.catalogEntry(c, id).nSeries, 37, id);
   }

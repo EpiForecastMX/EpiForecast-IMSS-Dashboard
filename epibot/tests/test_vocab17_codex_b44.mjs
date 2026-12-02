@@ -116,10 +116,11 @@ test('resolutor único: códigos, subcódigos y nombres en inglés de los origin
   assert.ok(m('J45 en Sonora').releases.some((r) => r.id === 'asma_j45'));
 });
 test('consulta mixta no sensible con estado: nunca el total nacional', async () => {
-  const { handler, md } = await conversa('obesidad y diabetes tipo 2 en Sonora');
+  // Desde el retiro del boletín 46 la diabetes tipo II ya no tiene release: la pareja es obesidad e hipertensión.
+  const { handler, md } = await conversa('obesidad e hipertension en Sonora');
   assert.equal(handler, 'answerReleasesMixtos');
   const d = kb.getData();
-  const rs = C.releases.filter((x) => ['obesidad', 'diabetes_t2'].includes(x.id));
+  const rs = C.releases.filter((x) => ['obesidad', 'hipertension_i10'].includes(x.id));
   assert.equal(rs.length, 2);
   for (const r of rs) {
     const nac = d[r.dataKey]?.series['nacional|mx|general'];

@@ -6,14 +6,14 @@
  * con estimaciones mensuales, contexto hist\u00f3rico e interpretaci\u00f3n.
  */
 
-import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaNoModelada } from './entities.js?v=88';
+import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaNoModelada } from './entities.js?v=89';
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
-import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=15';
-import { answerObesidad, answerDiabetes, answerReleasesMixtos, MACRORREGIONES, regionPedida } from './obesidad_kb.js?v=86';
+import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=16';
+import { answerObesidad, answerDiabetes, answerReleasesMixtos, MACRORREGIONES, regionPedida } from './obesidad_kb.js?v=87';
 import { corrigeTexto } from './corrector.js?v=1';
-import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=2';
-import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=33';
+import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=3';
+import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=34';
 import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=12';
 import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { crecimiento } from './calculo/operaciones.js?v=2';
@@ -21,7 +21,7 @@ import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
 import { serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { answerPresentacion, conLugarRecordado } from './memoria.js?v=1';
 import { temaClinico, respuestaClinica } from './clinica.js?v=3';
-import { tipoCierre, quitaCierre, cierreDe, esFichaDeDatos, SIN_BASE_CIERRE } from './cierres.js?v=2';
+import { tipoCierre, quitaCierre, cierreDe, esFichaDeDatos, SIN_BASE_CIERRE } from './cierres.js?v=3';
 /** Los cuatro originales en lenguaje llano (consulta general), antes de sus handlers específicos. */
 const LEGACY_CLAVE = { Dengue: 'dengue', Depresion: 'depresion', Parkinson: 'parkinson', Alzheimer: 'alzheimer' };
 const LEGACY_TITULO = { Dengue: 'Dengue', Depresion: 'Depresión', Parkinson: 'Parkinson', Alzheimer: 'Alzheimer' };
@@ -73,7 +73,7 @@ function marcaEstados(m) { return m.filas?.length ? `<!--ESTADOS:${JSON.stringif
 function answerLegacyLlano(q, ent, s, d) {
   return rankingRitmoLegacy(q, ent, d) || legacyComparacion(q, ent, s, d, { indicadores: indicadoresLlano, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA, serieLegacy: serieLegacyCalc }) || legacyLlano(q, ent, s, d, { respuestaLlana, confiabilidadLegacy });
 }
-import { MARCADOR_RELEASE, releaseDeMarca, aliasAmbiguo, conDiabetesNombrada, conFamiliaNombrada, conHipertensionNombrada, releasesEnConsulta, RELEASES, releaseDePad, respuestaCrisis, esCrisisTercera, esCierreApoyo, esCrisisCompleta, crisisTextoDe, idsSensiblesEnTurno, crisisPersonalDe, saludMentalPropia, consultaOferta, ofertaSinEstado, padDeOferta, padDeRevelacion, peticionSinRevelacion, respuestaCrisisSeguimiento, crisisEnTurnos, respuestaMixtaSensible, fueraDeListaBlanca, IDS_LISTA_BLANCA, respuestaFueraDeVocabulario, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaConDatos, salidaFueraDeVocabulario, tieneFragmentoDeDatos, pareceIngles, APOYO_ES, APOYO_EN, subtipoAjeno, VOCAB_RELEASES, normalizaEntrada } from './release_config.js?v=61';
+import { MARCADOR_RELEASE, releaseDeMarca, aliasAmbiguo, retiradas, conDiabetesNombrada, conFamiliaNombrada, conHipertensionNombrada, releasesEnConsulta, RELEASES, releaseDePad, respuestaCrisis, esCrisisTercera, esCierreApoyo, esCrisisCompleta, crisisTextoDe, idsSensiblesEnTurno, crisisPersonalDe, saludMentalPropia, consultaOferta, ofertaSinEstado, padDeOferta, padDeRevelacion, peticionSinRevelacion, respuestaCrisisSeguimiento, crisisEnTurnos, respuestaMixtaSensible, fueraDeListaBlanca, IDS_LISTA_BLANCA, respuestaFueraDeVocabulario, fueraDeVocabulario, apoyoSuave, apoyoInmediato, respuestaTemaSensible, respuestaConDatos, salidaFueraDeVocabulario, tieneFragmentoDeDatos, pareceIngles, APOYO_ES, APOYO_EN, subtipoAjeno, VOCAB_RELEASES, normalizaEntrada } from './release_config.js?v=62';
 
 let DATA = null;
 
@@ -85,7 +85,7 @@ function isNeuro(p) { return NEURO_PADS.includes(p); }
 
 // Version de los datos para cache-bust estable (evita re-descargar 1.3 MB por visita).
 // Subir esta constante cuando cambie knowledge.json / zoom_series.json.
-const DATA_VERSION = '20261126';
+const DATA_VERSION = '20261201';
 
 /*
  * Peticiones compartidas con reintento (mesa de la plataforma, 25-nov-2026, y plan canónico 3.1, Codex Astra). Mientras una
@@ -584,6 +584,33 @@ const ROTULO_NO_MODELADA = {
   'conjuntivitis hemorragica': 'conjuntivitis epidémica aguda hemorrágica (B30.3)',
   'peaton lesionado': 'peatón lesionado en accidente de transporte (V01-V09)',
   'otitis externa': 'otitis externa o crónica',
+  // Retirados en el boletín 46 (1-dic-2026): el bloque con su nombre y su código.
+  'diabetes tipo 1 ': 'diabetes tipo I (E10)', 'diabetes tipo i ': 'diabetes tipo I (E10)', 'diabetes tipo uno': 'diabetes tipo I (E10)',
+  'diabetes mellitus tipo 1 ': 'diabetes tipo I (E10)', 'diabetes mellitus tipo i ': 'diabetes tipo I (E10)', 'type 1 diabetes': 'diabetes tipo I (E10)',
+  'diabetes tipo 2 ': 'diabetes tipo II (E11-E14)', 'diabetes tipo ii ': 'diabetes tipo II (E11-E14)', 'diabetes tipo dos': 'diabetes tipo II (E11-E14)',
+  'diabetes mellitus tipo 2 ': 'diabetes tipo II (E11-E14)', 'diabetes mellitus tipo ii ': 'diabetes tipo II (E11-E14)', 'type 2 diabetes': 'diabetes tipo II (E11-E14)',
+  diabet: 'diabetes tipo I (E10) ni tipo II (E11-E14)', insulinodependiente: 'diabetes tipo I (E10)',
+  'dm1 ': 'diabetes tipo I (E10)', 'dm 1 ': 'diabetes tipo I (E10)', 'e10 ': 'diabetes tipo I (E10)',
+  'dm2 ': 'diabetes tipo II (E11-E14)', 'dm 2 ': 'diabetes tipo II (E11-E14)', 'e11 ': 'diabetes tipo II (E11-E14)',
+  'e12 ': 'diabetes tipo II (E11-E14)', 'e13 ': 'diabetes tipo II (E11-E14)', 'e14 ': 'diabetes tipo II (E11-E14)',
+  'tumor maligno del cuerpo del utero': 'tumor maligno del cuerpo del útero (C54)',
+  'cancer del cuerpo del utero': 'tumor maligno del cuerpo del útero (C54)',
+  'cancer de cuerpo del utero': 'tumor maligno del cuerpo del útero (C54)',
+  'cancer de endometrio': 'tumor maligno del cuerpo del útero (C54)', 'cancer endometrial': 'tumor maligno del cuerpo del útero (C54)',
+  'endometrial cancer': 'tumor maligno del cuerpo del útero (C54)', 'c54 ': 'tumor maligno del cuerpo del útero (C54)',
+  'tumor maligno de traquea': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'tumor maligno de pulmon': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'tumor maligno del pulmon': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'cancer de pulmon': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'cancer del pulmon': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'cancer pulmonar': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'cancer de bronquios': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'lung cancer': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'c33 ': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)', 'c34 ': 'tumor maligno de tráquea, bronquios y pulmón (C33-C34)',
+  'linfoma de hodgkin': 'linfoma de Hodgkin (C81)', 'linfoma hodgkin': 'linfoma de Hodgkin (C81)',
+  'enfermedad de hodgkin': 'linfoma de Hodgkin (C81)', 'hodgkin lymphoma': 'linfoma de Hodgkin (C81)', 'c81 ': 'linfoma de Hodgkin (C81)',
+  leucemia: 'leucemia (C91-C95)', leukemia: 'leucemia (C91-C95)', 'c91 ': 'leucemia (C91-C95)', 'c92 ': 'leucemia (C91-C95)',
+  'c93 ': 'leucemia (C91-C95)', 'c94 ': 'leucemia (C91-C95)', 'c95 ': 'leucemia (C91-C95)',
 };
 
 const NUMERALES_PAD = ['cero', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve',
@@ -678,6 +705,9 @@ function answerPadecimientoNoModelado(q, ent, s, d) {
   // del boletín publica sus notificaciones tal como se imprimen.
   const violencia = /violencia|abuso sexual|agresion sexual|violacion|maltrato|arma de fuego|bala|gunshot/.test(matchedDisease || '');
   const cardiaco = /infarto|ataque|heart attack/.test(matchedDisease || '');
+  // Retiro del boletín 46: el pronóstico existió y se retiró; se dice así, sin cifras, aunque la consulta no pida datos.
+  // Una pregunta clínica («¿qué dieta se recomienda con diabetes?») sigue yendo al RAG, como la de cualquier no modelado.
+  const retirada = retiradas.includes(matchedDisease) && !esPreguntaClinica(q);
 
   // Solo activar si la pregunta parece pedir datos (casos, incidencia, etc.)
   const dataKw = ['caso', 'cuanto', 'incidencia', 'dato', 'estadistica',
@@ -690,11 +720,16 @@ function answerPadecimientoNoModelado(q, ent, s, d) {
   const isShortFollowUp = q.split(' ').length <= 5 && /^(y |y del |y de |y la |y el )/.test(q);
   // Con un release en la misma consulta («comparar obesidad con hipertensión») se responde siempre:
   // la consulta mezcla un padecimiento modelado con uno que no lo está.
-  if (matchedDisease && (any(q, dataKw) || ent.estado || isShortFollowUp || conRelease || sensible || cardiaco || violencia)) {
+  if (matchedDisease && (any(q, dataKw) || ent.estado || isShortFollowUp || conRelease || sensible || cardiaco || violencia || retirada)) {
     // Un subtipo con código propio se nombra con su rótulo del catálogo (con tildes y códigos).
     const ajeno = subtipoAjeno(q);
+    const rotulo = ajeno ? ajeno.nombre : (ROTULO_NO_MODELADA[matchedDisease] || matchedDisease);
     return (
-      `EpiForecast-MX **no modela ${ajeno ? ajeno.nombre : (ROTULO_NO_MODELADA[matchedDisease] || matchedDisease)}**. ` +
+      (retirada
+        ? `EpiForecast-MX **ya no publica pronóstico de ${rotulo}**. Se retiró en el boletín 46, por decisión del autor, ` +
+          'tras un veredicto prospectivo desfavorable frente al control, así que no doy sus cifras. ' +
+          'Sus notificaciones semanales impresas siguen, sin modelo, en el [Radar del boletín](../boletin.html).\n\n'
+        : `EpiForecast-MX **no modela ${rotulo}**. `) +
       (sensible
         ? `${LINEA_DE_LA_VIDA}\n\n`
         : '') +
@@ -5995,7 +6030,7 @@ async function _resolve(consulta) {
   // Tras el resumen de un estado, «¿y en mujeres?» no tiene padecimiento: se dice cómo pedirlo.
   if (lastEntities._resumenEstado && /^(y )?(en )?(las |los )?(mujeres|hombres)$/.test(q)) {
     trace.handler = 'answerVago';
-    return { response: `El resumen de ${lastEntities.estado} es para ambos sexos. Dime un padecimiento y te doy mujeres y hombres por separado; por ejemplo, «diabetes en ${lastEntities.estado} mujeres».\n<!--SIN_GRAFICA-->`, handler: trace.handler };
+    return { response: `El resumen de ${lastEntities.estado} es para ambos sexos. Dime un padecimiento y te doy mujeres y hombres por separado; por ejemplo, «hipertensión en ${lastEntities.estado} mujeres».\n<!--SIN_GRAFICA-->`, handler: trace.handler };
   }
   // Mesa agéntica, fase 1 (25-nov-2026): preguntas compuestas con la calculadora determinista (js/calculo/) y plantillas.
   // Van después de las guardas (crisis, sensibles, D7, inyección) y antes de los manejadores de un solo padecimiento.
@@ -6340,14 +6375,14 @@ function seguimientoConContexto(texto) {
     return `${texto} en ${lastEntities.estado}${CORRIGE.test(qn) ? sexoPrev : ''}`;
   }
   const pad = lastEntities.padecimiento;
-  if (!pad) return texto;
-  // Plan canónico 3.2: tras «diabetes en Puebla» (que se toma como tipo 2), «tipo 1» o «la tipo 2» cambia de tipo y conserva
-  // el lugar y el sexo.
+  // Plan canónico 3.2: tras «diabetes en Puebla», «tipo 1» o «la tipo 2» cambia de tipo y conserva el lugar y el sexo. Desde el
+  // retiro del boletín 46 la diabetes llega como no modelada (`_noModelado`), y el subtipo recibe el mismo aviso de retiro.
   const tipoDiab = qn.match(/^(y )?(la |el |de |en )?(diabetes )?tipo (1|2|i|ii|uno|dos)$/);
-  if (tipoDiab && /diabetes/.test(norm(pad))) {
+  if (tipoDiab && (/diabetes/.test(norm(pad || '')) || /diabet/.test(lastEntities._noModelado || ''))) {
     const n = { 1: '1', i: '1', uno: '1', 2: '2', ii: '2', dos: '2' }[tipoDiab[4]];
     return `diabetes tipo ${n}${lastEntities.estado ? ` en ${lastEntities.estado}` : ''}${sexoPrev}`;
   }
+  if (!pad) return texto;
   if (ent.padecimiento || (ent.padecimientos || []).length) return texto;
   const relCtx = releaseDePad(pad);
   const nombreCtx = relCtx ? (relCtx.consultaVisible || relCtx.consulta) : norm(pad);

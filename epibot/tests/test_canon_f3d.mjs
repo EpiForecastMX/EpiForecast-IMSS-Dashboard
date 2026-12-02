@@ -66,9 +66,10 @@ test('«para nota»: frase citable con fecha, fuente y lo que no dice; el contro
 });
 
 test('«para junta»: qué mirar, qué tan firme es y qué no decidir; «en corto» en tres líneas', async () => {
-  const [, j] = await conversa('diabetes tipo 2 en Nuevo León', 'para junta');
+  // Boletín 46: la diabetes tipo II se retiró; la obesidad en Nuevo León conserva una confiabilidad baja aquí.
+  const [, j] = await conversa('obesidad en Nuevo León', 'para junta');
   const t = visible(j.response);
-  assert.match(t, /^\*\*Para junta: Diabetes tipo II en Nuevo León\*\*/);
+  assert.match(t, /^\*\*Para junta: Obesidad en Nuevo León\*\*/);
   assert.match(t, /- \*\*Qué mirar:\*\* /);
   assert.match(t, /- \*\*Qué tan firme es:\*\* confiabilidad baja aquí\./);
   assert.match(t, /- \*\*Qué no decidir con esto:\*\* .*Contrástalo con la información de tu jurisdicción/);
