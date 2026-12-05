@@ -10,18 +10,18 @@
  * follow-ups («¿y hombres?») y en consultas corregidas por typo, donde la consulta cruda ya no
  * nombra a Obesidad.
  */
-import { mencionaNoModelada } from './entities.js?v=89';
+import { mencionaNoModelada } from './entities.js?v=90';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=65';
-import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=62';
+} from './obesidad_charts.js?v=66';
+import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=63';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
 import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
 import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
-import { filaLegacyMixta } from './conversacion.js?v=34';
+import { filaLegacyMixta } from './conversacion.js?v=35';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { DEFINICIONES } from './definiciones.js?v=2';
 

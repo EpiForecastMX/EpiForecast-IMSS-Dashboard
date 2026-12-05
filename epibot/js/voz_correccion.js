@@ -12,8 +12,8 @@
  *      fichas «¿Dijiste…?» en lugar de adivinar.
  * El resto (erratas de padecimientos y estados) lo sigue haciendo el corrector del EpiBot sobre la frase ya enviada.
  */
-import { ALIAS_LEGACY, ALIAS_RELEASES, RELEASES, noModeladas, respuestaCrisis } from './release_config.js?v=62';
-import { norm, detectEntities } from './entities.js?v=89';
+import { ALIAS_LEGACY, ALIAS_RELEASES, RELEASES, noModeladas, respuestaCrisis } from './release_config.js?v=63';
+import { norm, detectEntities } from './entities.js?v=90';
 import { claveFonetica, distancia, corrigeTexto, NUNCA_CORREGIR } from './corrector.js?v=1';
 
 const ESTADOS = ['aguascalientes', 'baja california', 'baja california sur', 'campeche', 'coahuila', 'colima', 'chiapas',

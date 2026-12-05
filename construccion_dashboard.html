@@ -228,6 +228,7 @@ footer:not(.site-footer) .footer-title{font-family:var(--font-display);color:var
             <li><a href="index.html#diseases">Padecimientos</a></li>
             <li><a href="index.html#metodologia">Evidencia y método</a></li>
             <li><a href="index.html#about">Proyecto y equipo</a></li>
+            <li><a href="creditos.html">Créditos</a></li>
           </ul>
         </li>
       </ul>
@@ -250,6 +251,7 @@ footer:not(.site-footer) .footer-title{font-family:var(--font-display);color:var
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#diseases">Padecimientos</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#metodologia">Evidencia y método</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#about">Proyecto y equipo</a>
+      <a class="nav-mobile-link nav-mobile-link--sub" href="creditos.html">Créditos</a>
     </div>
   </div>
 </header>
@@ -277,7 +279,7 @@ footer:not(.site-footer) .footer-title{font-family:var(--font-display);color:var
   <p class="section-sub">De boletines epidemiológicos a un dashboard interactivo embebido en la web</p>
 
   <div class="callout">
-    <strong>Objetivo del dashboard:</strong> Permitir a investigadores del IMSS y stakeholders del Tec de Monterrey explorar interactivamente datos históricos (2014-2026) y predicciones a 52 semanas de tres padecimientos neuropsiquiátricos (Depresión F32, Parkinson G20, Alzheimer G30), desagregados por entidad federativa, sexo y semana epidemiológica.
+    <strong>Objetivo del dashboard:</strong> Permitir a investigadores en salud pública y a la comunidad académica explorar interactivamente datos históricos (2014-2026) y predicciones a 52 semanas de tres padecimientos neuropsiquiátricos (Depresión F32, Parkinson G20, Alzheimer G30), desagregados por entidad federativa, sexo y semana epidemiológica.
   </div>
 
   <div class="card" style="margin-top:2rem">
@@ -972,7 +974,7 @@ g = g.assign(incrementos_hombres=pd.NA, incrementos_mujeres=pd.NA)
 <!-- ═══════════ FOOTER ═══════════ -->
 <div class="legacy-colophon">
   <div class="footer-title">EpiForecast-MX</div>
-  <p>Plataforma de inteligencia epidemiológica &middot; IMSS &times; Tec de Monterrey</p>
+  <p>Plataforma de inteligencia epidemiológica &middot; EpiForecast-MX</p>
   <p style="margin-top:.75rem">
     <a href="index.html">Inicio</a> &middot;
     <a href="EpiDashboard.html">Dashboard</a> &middot;
@@ -1015,13 +1017,14 @@ g = g.assign(incrementos_hombres=pd.NA, incrementos_mujeres=pd.NA)
     </div>
     <div class="site-footer__col">
       <p class="site-footer__title">Proyecto</p>
+      <a href="creditos.html">Créditos</a>
       <a href="novedades.html">Noticias</a>
       <a href="index.html#congresos">Congresos</a>
       <a href="EpiDashboard-tableau.html">Archivo Tableau (corte W31)</a>
-      <a href="https://github.com/IntegradorIMSS2026Team01" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://github.com/EpiForecastMX" rel="noopener" target="_blank">GitHub ↗</a>
     </div>
   </div>
-  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · IMSS · SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
+  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · Datos: SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
 </footer>
 <!-- site:footer:end -->
 
@@ -1237,6 +1240,6 @@ if (ctxCol) new Chart(ctxCol, {
       scopeObs.observe(el);
     });
   </script>
-<script src="assets/site/site-nav.js?v=4"></script>
+<script src="assets/site/site-nav.js?v=5"></script>
 </body>
 </html>

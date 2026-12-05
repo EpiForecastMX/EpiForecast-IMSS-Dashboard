@@ -1,0 +1,205 @@
+{
+  "schema": "epiforecast.creditos.v1",
+  "_nota": "Fuente única de los créditos (página creditos.html vía scripts/creditos.mjs y prueba de alineación del EpiBot). Las instituciones son afiliaciones personales. Texto y orden enviados por la Dra. Ruth Pérez-Hernández (26-nov y 2-dic-2026), ella al final por su pedido; mesa del 4-dic-2026 (planes/mesa_creditos_contador_2026-12-04/).",
+  "actualizado": "2026-12-04",
+  "titulo": {
+    "es": "Créditos",
+    "en": "Credits"
+  },
+  "subtitulo": {
+    "es": "Equipo de desarrollo, liderazgo y consultoría de EpiForecast-MX",
+    "en": "EpiForecast-MX development, leadership and consulting team"
+  },
+  "deslinde": {
+    "es": "EpiForecast-MX es un proyecto académico independiente. Las instituciones que aparecen junto a cada nombre son afiliaciones personales y no implican patrocinio ni aval institucional. Los datos provienen del Boletín Epidemiológico del SINAVE (Secretaría de Salud); los pronósticos no son cifras oficiales.",
+    "en": "EpiForecast-MX is an independent academic project. The institutions shown next to each name are personal affiliations and do not imply institutional sponsorship or endorsement. Data come from the SINAVE Epidemiological Bulletin (Mexican Ministry of Health); forecasts are not official figures."
+  },
+  "grupos": [
+    {
+      "id": "desarrollo",
+      "titulo": {
+        "es": "Desarrollo tecnológico y analítica de datos",
+        "en": "Technology Development & Data Analytics"
+      },
+      "personas": [
+        {
+          "id": "javier_rebull",
+          "nombre": "Javier Rebull",
+          "grado": "MSc",
+          "rol": {
+            "es": "Ingeniero de aprendizaje automático y desarrollador principal",
+            "en": "ML Engineer & Lead Developer"
+          },
+          "afiliacion": "Santander Bank US",
+          "foto": "javier_rebull",
+          "enlaces": [
+            {
+              "tipo": "sitio",
+              "url": "https://rebull.org"
+            },
+            {
+              "tipo": "linkedin",
+              "url": "https://www.linkedin.com/in/rebull/"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0009-0008-2089-5274"
+            }
+          ]
+        },
+        {
+          "id": "juan_carlos_perez_nava",
+          "nombre": "Juan Carlos Pérez Nava",
+          "grado": "MSc",
+          "rol": {
+            "es": "Análisis exploratorio, ingeniería de variables y modelo base Prophet",
+            "en": "EDA, Feature Engineering & Prophet Base"
+          },
+          "afiliacion": "IMSS",
+          "foto": "juan_carlos_perez_nava",
+          "enlaces": [
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0009-0005-6708-5541"
+            }
+          ]
+        },
+        {
+          "id": "luis_gerardo_sanchez",
+          "nombre": "Luis Gerardo Sánchez",
+          "grado": "MSc",
+          "rol": {
+            "es": "Diseño y desarrollo del tablero",
+            "en": "Dashboard Design & Development"
+          },
+          "afiliacion": "Tesla",
+          "foto": "luis_gerardo_sanchez",
+          "enlaces": [
+            {
+              "tipo": "linkedin",
+              "url": "https://www.linkedin.com/in/luisgss10/"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0009-0009-6101-8072"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liderazgo_tecnico",
+      "titulo": {
+        "es": "Liderazgo técnico",
+        "en": "Technical Leadership"
+      },
+      "personas": [
+        {
+          "id": "grettel_barcelo_alonso",
+          "nombre": "Grettel Barceló Alonso",
+          "grado": "PhD",
+          "rol": {
+            "es": "Líder técnica del proyecto",
+            "en": "Technical Project Lead"
+          },
+          "afiliacion": "Tecnológico de Monterrey",
+          "foto": "grettel_barcelo_alonso",
+          "enlaces": [
+            {
+              "tipo": "linkedin",
+              "url": "https://www.linkedin.com/in/grettel-barcelo-alonso/"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0009-0004-3373-6441"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consultoria",
+      "titulo": {
+        "es": "Consultoría especializada",
+        "en": "Specialized Consulting"
+      },
+      "personas": [
+        {
+          "id": "lina_diaz_castro",
+          "nombre": "Lina Díaz Castro",
+          "grado": "PhD",
+          "rol": {
+            "es": "Consultora en psiquiatría",
+            "en": "Psychiatric Consultant"
+          },
+          "afiliacion": "Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz",
+          "foto": "lina_diaz_castro",
+          "enlaces": [
+            {
+              "tipo": "linkedin",
+              "url": "https://www.linkedin.com/in/lina-d%C3%ADaz-castro-5500ab2b2/"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0000-0002-9123-8641"
+            }
+          ]
+        },
+        {
+          "id": "magali_cuadra_hernandez",
+          "nombre": "Magali Cuadra Hernández",
+          "grado": "PhD",
+          "rol": {
+            "es": "Consultora en sistemas de salud",
+            "en": "Health Systems Consultant"
+          },
+          "afiliacion": "Instituto Nacional de Salud Pública (INSP)",
+          "foto": "magali_cuadra_hernandez",
+          "enlaces": [
+            {
+              "tipo": "linkedin",
+              "url": "https://www.linkedin.com/in/silvia-magali-cuadra-hern%C3%A1ndez-44545b83/"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0000-0002-7342-7932"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "direccion",
+      "titulo": {
+        "es": "Dirección estratégica y liderazgo del proyecto",
+        "en": "Strategic Direction & Project Leadership"
+      },
+      "personas": [
+        {
+          "id": "ruth_perez_hernandez",
+          "nombre": "Ruth Pérez-Hernández",
+          "grado": "PhD",
+          "rol": {
+            "es": "Fundadora, promotora y líder del proyecto",
+            "en": "Founder, Project Sponsor & Project Lead"
+          },
+          "afiliacion": {
+            "es": "Sistemas de salud",
+            "en": "Health Systems"
+          },
+          "foto": "ruth_perez_hernandez",
+          "enlaces": [
+            {
+              "tipo": "sitio",
+              "url": "https://ruthperez.org"
+            },
+            {
+              "tipo": "orcid",
+              "url": "https://orcid.org/0000-0003-3261-1220"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

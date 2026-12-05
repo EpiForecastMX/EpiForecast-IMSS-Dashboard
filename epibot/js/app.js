@@ -7,9 +7,9 @@ import { graficoRondas } from './comparacion_rondas.js?v=4';
  * y fallback a Gemini via Netlify Function.
  */
 
-import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=237';
-import { detectEntities, norm } from './entities.js?v=89';
-import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=3';
+import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=238';
+import { detectEntities, norm } from './entities.js?v=90';
+import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=4';
 import { fechaEpiLegacy, REZAGO_LEGACY } from './calculo/series.js?v=4';
 import { dn, DISPLAY_NAMES } from './display.js?v=1';
 import { renderMexicoMap } from './mexico-map.js?v=6';
@@ -17,11 +17,11 @@ import { renderTimelapse } from './timelapse.js?v=6';
 import { renderSemaforo } from './semaforo.js?v=3';
 import { renderComparador } from './comparador.js?v=4';
 import { buildComparadorState } from './comparador_data.js?v=1';
-import { graficaObesidad } from './obesidad_charts.js?v=65';
+import { graficaObesidad } from './obesidad_charts.js?v=66';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
-import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=62';
+import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=63';
 import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=12';
-import { corrigeDictado } from './voz_correccion.js?v=1';
+import { corrigeDictado } from './voz_correccion.js?v=2';
 
 // ---------------------------------------------------------------------------
 // DOM refs
@@ -142,9 +142,9 @@ function polishSpanish(text) {
 
 // Paleta mejorada basada en el logo - más vibrante y diferenciada
 const CHART_COLORS = [
-  '#17644d', // teal IMSS
-  '#2DD4BF', // gold IMSS
-  '#F472B6', // burgundy IMSS
+  '#17644d', // teal
+  '#2DD4BF', // gold
+  '#F472B6', // burgundy
   '#3c8267', // teal electric (highlights)
   '#5EEAD4', // gold electric
   '#F9A8D4', // burgundy electric

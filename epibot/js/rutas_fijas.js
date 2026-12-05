@@ -7,7 +7,7 @@
  * - Equipo y profesores del proyecto.
  * - Listas de intención que usa el ruteo de kb.js (_resolve).
  */
-import { TOTAL_PUBLICADOS } from './conversacion.js?v=34';
+import { TOTAL_PUBLICADOS } from './conversacion.js?v=35';
 
 /** ¿La consulta contiene alguno de los disparadores? (subcadena, como siempre en kb.js) */
 export function any(q, triggers) { return triggers.some(t => q.includes(t)); }
@@ -180,14 +180,48 @@ export const INJECTION_RESPONSE =
   '- Qué tan confiable es cada pronóstico\n' +
   '- Cómo está hecho el proyecto: equipo, modelos y métricas';
 
+// Créditos del proyecto: espejo en español de assets/site/creditos.json (fuente única, mesa del 4-dic-2026).
+// tests/test_creditos.mjs falla si este espejo y el JSON difieren. Las instituciones son afiliaciones personales.
+export const CREDITOS = Object.freeze([
+  {
+    titulo: "Desarrollo tecnológico y analítica de datos",
+    personas: [
+      { nombre: "Javier Rebull", grado: 'MSc', rol: "Ingeniero de aprendizaje automático y desarrollador principal", afiliacion: "Santander Bank US" },
+      { nombre: "Juan Carlos Pérez Nava", grado: 'MSc', rol: "Análisis exploratorio, ingeniería de variables y modelo base Prophet", afiliacion: "IMSS" },
+      { nombre: "Luis Gerardo Sánchez", grado: 'MSc', rol: "Diseño y desarrollo del tablero", afiliacion: "Tesla" },
+    ],
+  },
+  {
+    titulo: "Liderazgo técnico",
+    personas: [
+      { nombre: "Grettel Barceló Alonso", grado: 'PhD', rol: "Líder técnica del proyecto", afiliacion: "Tecnológico de Monterrey" },
+    ],
+  },
+  {
+    titulo: "Consultoría especializada",
+    personas: [
+      { nombre: "Lina Díaz Castro", grado: 'PhD', rol: "Consultora en psiquiatría", afiliacion: "Instituto Nacional de Psiquiatría Ramón de la Fuente Muñiz" },
+      { nombre: "Magali Cuadra Hernández", grado: 'PhD', rol: "Consultora en sistemas de salud", afiliacion: "Instituto Nacional de Salud Pública (INSP)" },
+    ],
+  },
+  {
+    titulo: "Dirección estratégica y liderazgo del proyecto",
+    personas: [
+      { nombre: "Ruth Pérez-Hernández", grado: 'PhD', rol: "Fundadora, promotora y líder del proyecto", afiliacion: "Sistemas de salud" },
+    ],
+  },
+]);
+export const DESLINDE_CREDITOS = "EpiForecast-MX es un proyecto académico independiente. Las instituciones que aparecen junto a cada nombre son afiliaciones personales y no implican patrocinio ni aval institucional. Los datos provienen del Boletín Epidemiológico del SINAVE (Secretaría de Salud); los pronósticos no son cifras oficiales.";
+
 // Profesores y asesores del proyecto (no están en knowledge.json)
 export const PROFESORES = [
   {
     nombre: 'Ruth P\u00e9rez-Hern\u00e1ndez, PhD',
     aliases: ['ruth', 'dra ruth', 'perez hernandez', 'ruth perez'],
-    rol: 'Investigadora principal',
-    institucion: 'Instituto Mexicano del Seguro Social (IMSS)',
-    ubicacion: 'Acapulco, Guerrero, M\u00e9xico',
+    rol: 'Fundadora, promotora y l\u00edder del proyecto',
+    institucion: 'Sistemas de salud',
+    ubicacion: 'M\u00e9xico',
+    web: 'https://ruthperez.org',
     orcid: 'https://orcid.org/0000-0003-3261-1220',
   },
   {
@@ -205,6 +239,14 @@ export const PROFESORES = [
     institucion: 'Instituto Nacional de Psiquiatr\u00eda Ram\u00f3n de la Fuente Mu\u00f1iz',
     ubicacion: 'M\u00e9xico',
     contacto: 'dralina@inprf.gob.mx',
+  },
+  {
+    nombre: 'Magali Cuadra Hern\u00e1ndez, PhD',
+    aliases: ['magali', 'dra magali', 'cuadra hernandez', 'magali cuadra', 'maga'],
+    rol: 'Consultora en sistemas de salud',
+    institucion: 'Instituto Nacional de Salud P\u00fablica (INSP)',
+    ubicacion: 'M\u00e9xico',
+    orcid: 'https://orcid.org/0000-0002-7342-7932',
   },
   {
     nombre: 'Mar\u00eda Jes\u00fas R\u00edos Blancas, PhD',
@@ -233,18 +275,27 @@ export function answerEquipo(q, ent, s, d) {
     'fuiste creado', 'fuiste desarrollado', 'fuiste hecho', 'fuiste programado',
     'te crearon', 'te desarrollaron', 'te hicieron', 'te programaron',
     'te creo', 'te hizo', 'te desarrollo',
+    'creditos', 'quienes hacen', 'quien hace epiforecast',
   ];
+  // Patrocinio o pertenencia institucional (orden del autor, 4-dic-2026): proyecto académico independiente.
+  const patrocinioTriggers = [
+    'patrocina', 'patrocinador', 'patrocinio', 'sponsor', 'quien financia', 'lo financia', 'financiamiento',
+    'es del imss', 'es un proyecto del imss', 'pertenece al imss',
+  ];
+  if (any(q, patrocinioTriggers)) {
+    return `**\u00bfQui\u00e9n est\u00e1 detr\u00e1s de EpiForecast-MX?**\n\n${DESLINDE_CREDITOS}\n\n` +
+      'Equipo, afiliaciones personales y enlaces en la p\u00e1gina de [Cr\u00e9ditos](../creditos.html).';
+  }
   if (any(q, equipoTriggers)) {
     const eq = d.equipo || [];
-    const lines = [
-      '**Equipo EpiForecast-MX (Equipo 01)**\n',
-      'Maestr\u00eda en Inteligencia Artificial Aplicada \u00b7 Tecnol\u00f3gico de Monterrey\n',
-      '**Directivos, asesores y coautores:**\n',
-    ];
-    for (const p of PROFESORES) {
-      lines.push(`- **${p.nombre}** \u00b7 ${p.rol}${p.institucion ? ` \u00b7 ${p.institucion}` : ''}`);
+    const lines = ['**Equipo de EpiForecast-MX: cr\u00e9ditos**\n'];
+    for (const g of CREDITOS) {
+      lines.push(`**${g.titulo}**`);
+      for (const p of g.personas) lines.push(`- **${p.nombre}, ${p.grado}** \u00b7 ${p.rol} \u00b7 ${p.afiliacion}`);
+      lines.push('');
     }
-    lines.push('\n**Equipo de desarrollo:**\n');
+    lines.push(`${DESLINDE_CREDITOS} Fotos y enlaces en la p\u00e1gina de [Cr\u00e9ditos](../creditos.html).`);
+    lines.push('\n**Equipo de desarrollo (origen: Capstone de la Maestr\u00eda en Inteligencia Artificial Aplicada, Tecnol\u00f3gico de Monterrey):**\n');
     for (const m of eq) {
       lines.push(
         `- **${m.nombre}** (${m.apodo}) \u00b7 ${m.matricula}\n` +
@@ -269,6 +320,7 @@ export function answerEquipo(q, ent, s, d) {
       if (p.institucion) lines.push(`- **Instituci\u00f3n:** ${p.institucion}`);
       if (p.ubicacion) lines.push(`- **Ubicaci\u00f3n:** ${p.ubicacion}`);
       if (p.orcid) lines.push(`- **ORCID:** ${p.orcid}`);
+      if (p.web) lines.push(`- **Sitio:** ${p.web}`);
       if (p.contacto) lines.push(`- **Contacto:** ${p.contacto}`);
       if (p.bio) lines.push(`\n${p.bio}`);
       lines.push(`\nParticipa en el proyecto EpiForecast-MX y el art\u00edculo *"De los datos a la predicci\u00f3n: un marco metodol\u00f3gico para la salud digital basado en la inteligencia artificial"*.`);

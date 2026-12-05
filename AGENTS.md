@@ -26,6 +26,26 @@ que terminaban dejando el checkout en una rama de trabajo.
 - La sincronización no autoriza reentrenar, reabrir 2025, cambiar criterios de
   aceptación, publicar otro padecimiento ni modificar artefactos sellados.
 
+## Créditos, contador de visitas y afiliaciones personales (4-dic-2026)
+
+Orden del autor: EpiForecast-MX es un **proyecto académico independiente**; el IMSS no es patrocinador ni socio, sólo
+afiliación personal (Juan Carlos Pérez Nava). Plan y dictámenes de la mesa: `../planes/mesa_creditos_contador_2026-12-04/`.
+
+- **Créditos:** fuente única `assets/site/creditos.json` (orden de Ruth: ella al final); `node scripts/creditos.mjs`
+  estampa `creditos.html` entre marcadores (`--check` en `test:site`). Fotos 320×320 sin EXIF en `assets/site/creditos/`
+  (originales y recortes en `FOTOS_ACTA.json` de la mesa). El EpiBot tiene un espejo en `epibot/js/rutas_fijas.js`
+  (`CREDITOS`, `DESLINDE_CREDITOS`): `epibot/tests/test_creditos.mjs` falla si diverge del JSON.
+- **Contador:** función `epibot/netlify/functions/visitas.mjs` + `epibot/netlify/lib/visitas.mjs`, almacén Netlify Blobs
+  `visitas` (clave `total`: `{total, desde}`), escritura condicional por ETag con 6 reintentos y 503 al agotarse. POST sólo
+  con `Origin` exacto de producción; GET cacheado 5 min en la CDN. Sin IP, cookies ni ruta. El registro vive al inicio de
+  `assets/site/site-nav.js`: una visita por sesión de pestaña, sólo en epiforecast.mx, sin robots ni `webdriver`. El número
+  se pinta sólo en `[data-visitas]` (créditos y portada). Apagado de emergencia: variable `VISITAS_APAGADO=1` en Netlify.
+  Para no inflar el total, no hacer POST de prueba contra producción.
+- **Encuadre:** `tests/creditos.test.mjs` tiene una lista negra («IMSS × Tec», «IMSS 2026», «Stakeholders IMSS», «para el
+  IMSS», «en colaboración con el IMSS», etc.) sobre las páginas servidas. Se conservan como registro: MICAI, CALASS,
+  `wcp2026.html`, noticias, `micai_updates.json`, Avance 1 y 2, y las menciones del IMSS como dato del dominio u
+  orientación al ciudadano. El backend tiene su par en `tests/unit/publication/test_sin_encuadre_institucional.py`.
+
 ## EpiBot y sitio: checkpoint 24/25-nov-2026 (desplegado el 30-nov-2026)
 
 Prevalece sobre las secciones inferiores del EpiBot. **Lo servido**, sitio y EpiBot, es `main` `6c469f20` (PR #113 a #171,

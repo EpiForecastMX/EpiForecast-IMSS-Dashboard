@@ -1,6 +1,6 @@
 # EpiForecast-MX Dashboard
 
-**Plataforma de inteligencia epidemiológica con asistente conversacional, visualizaciones interactivas y pronósticos multimodelo para el IMSS.**
+**Plataforma de inteligencia epidemiológica con asistente conversacional, visualizaciones interactivas y pronósticos multimodelo para la salud pública en México.**
 
 Sitio en vivo: [epiforecast.mx](https://epiforecast.mx/)
 
@@ -125,8 +125,8 @@ clave.** Una vista nueva que imprima nombres tiene que importar `display.js`; `c
 
 ## Descripción
 
-Dashboard interactivo del proyecto **EpiForecast-MX**, desarrollado en colaboración entre el
-**Tecnológico de Monterrey** y el **Instituto Mexicano del Seguro Social (IMSS)**. Cubre
+Dashboard interactivo de **EpiForecast-MX**, proyecto académico independiente que nació como proyecto Capstone
+de la Maestría en Inteligencia Artificial Aplicada del **Tecnológico de Monterrey**. Cubre
 **152 padecimientos** (desde alta_b44, 19/20-nov-2026):
 
 - **Carril original (cuatro):** Depresión (F32), enfermedad de Parkinson (G20), enfermedad de
@@ -651,21 +651,24 @@ de extracción, procesamiento, entrenamiento, selección y generación de pronó
 
 ---
 
-## Equipo
+## Créditos
 
-| Integrante | Rol |
-|---|---|
-| Javier Rebull | Sr. Associate Application Developer, Santander Bank US |
-| Juan Carlos Pérez Nava | Profesional de TI, IMSS |
-| Luis Gerardo Sánchez Salazar | Sr. Controls Engineer, Tesla |
+Fuente única: `assets/site/creditos.json`, estampada en `creditos.html` por `node scripts/creditos.mjs` (también la
+usa el EpiBot). Las instituciones que aparecen junto a cada nombre son afiliaciones personales y no implican
+patrocinio ni aval institucional.
 
-**Asesora académica:** Dra. Grettel Barceló Alonso, Tecnológico de Monterrey
-
-**Stakeholders IMSS:** Dra. Ruth Pérez (líder de proyecto) y Dra. Lina Díaz Castro (investigadora en
-psiquiatría)
+| Grupo | Integrante | Rol | Afiliación |
+|---|---|---|---|
+| Desarrollo tecnológico y analítica de datos | Javier Rebull, MSc | Ingeniero de aprendizaje automático y desarrollador principal | Santander Bank US |
+| | Juan Carlos Pérez Nava, MSc | Análisis exploratorio, ingeniería de variables y modelo base Prophet | IMSS |
+| | Luis Gerardo Sánchez, MSc | Diseño y desarrollo del tablero | Tesla |
+| Liderazgo técnico | Grettel Barceló Alonso, PhD | Líder técnica del proyecto | Tecnológico de Monterrey |
+| Consultoría especializada | Lina Díaz Castro, PhD | Consultora en psiquiatría | INPRF |
+| | Magali Cuadra Hernández, PhD | Consultora en sistemas de salud | INSP |
+| Dirección estratégica y liderazgo del proyecto | Ruth Pérez-Hernández, PhD | Fundadora, promotora y líder del proyecto | Sistemas de salud |
 
 ---
 
 <p align="center">
-  <strong>Tecnológico de Monterrey</strong> · <strong>IMSS</strong> · Equipo 01, 2026
+  <strong>EpiForecast-MX</strong> · Proyecto académico independiente · 2026
 </p>

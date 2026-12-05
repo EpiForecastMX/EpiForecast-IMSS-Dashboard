@@ -108,6 +108,8 @@ globalThis.EPI_VOCAB_CONSULTA = Object.freeze({
     smape stacking tecnologia test tests validacion validation xgboost
     // Nombres públicos del equipo.
     carlos desarrollo dra gerardo jar jarcos jars javi javier jerry juan luis nava perez rebull ruth trabajo
+    // Créditos (mesa del 4-dic-2026): nombres de la página de créditos y preguntas de patrocinio.
+    alonso barcelo castro creditos cuadra diaz grettel hernandez lina maga magali patrocinador patrocinio sponsor
     // Meses.
     abril agosto diciembre enero febrero julio junio marzo mayo noviembre octubre septiembre
     // Variantes ortográficas de términos técnicos que ya usan los casos funcionales.
