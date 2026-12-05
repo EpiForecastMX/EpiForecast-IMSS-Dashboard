@@ -107,3 +107,12 @@ test('el patrón del escáner detecta los lemas retirados y deja pasar la afilia
   assert.doesNotMatch('Juan Carlos Pérez Nava · IMSS', ENCUADRE);
   assert.doesNotMatch('acude a tu Unidad de Medicina Familiar del IMSS', ENCUADRE);
 });
+
+test('el registro del INDAUTOR aparece en créditos, portada y pie, con el número del JSON', () => {
+  const num = datos.registro.numero;
+  assert.match(num, /^\d{2}-\d{4}-\d{12}-\d{2}$/);
+  assert.ok(pagina.includes('id="registro"') && pagina.includes(num), 'sección #registro en creditos.html');
+  assert.ok(lee('index.html').includes(`<a href="creditos.html#registro">${num}</a>`), 'portada');
+  assert.ok(JSON.parse(lee('assets/site/shell.config.json')).footer.legal.includes(`INDAUTOR ${num}`), 'pie');
+  assert.throws(() => validaCreditos({ ...datos, registro: { ...datos.registro, numero: '03-2026-1' } }), /registro\.numero/);
+});

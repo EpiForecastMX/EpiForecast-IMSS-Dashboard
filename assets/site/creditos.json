@@ -1,7 +1,7 @@
 {
   "schema": "epiforecast.creditos.v1",
   "_nota": "Fuente única de los créditos (página creditos.html vía scripts/creditos.mjs y prueba de alineación del EpiBot). Las instituciones son afiliaciones personales. Texto y orden enviados por la Dra. Ruth Pérez-Hernández (26-nov y 2-dic-2026), ella al final por su pedido; mesa del 4-dic-2026 (planes/mesa_creditos_contador_2026-12-04/).",
-  "actualizado": "2026-12-04",
+  "actualizado": "2026-12-05",
   "titulo": {
     "es": "Créditos",
     "en": "Credits"
@@ -201,5 +201,27 @@
         }
       ]
     }
-  ]
+  ],
+  "registro": {
+    "autoridad": {
+      "es": "Instituto Nacional del Derecho de Autor (INDAUTOR)",
+      "en": "Mexican National Copyright Institute (INDAUTOR)"
+    },
+    "numero": "03-2026-101911124400-01",
+    "fecha": {
+      "es": "6 de noviembre de 2026",
+      "en": "November 6, 2026"
+    },
+    "rama": {
+      "es": "Programas de computación",
+      "en": "Computer programs"
+    },
+    "autores": [
+      "Grettel Barceló Alonso",
+      "Ruth Manuela Pérez Hernández",
+      "Juan Carlos Pérez Nava",
+      "Javier Augusto Rebull Saucedo",
+      "Luis Gerardo Sánchez Salazar"
+    ]
+  }
 }

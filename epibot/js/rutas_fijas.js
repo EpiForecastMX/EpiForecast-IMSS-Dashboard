@@ -213,6 +213,14 @@ export const CREDITOS = Object.freeze([
 ]);
 export const DESLINDE_CREDITOS = "EpiForecast-MX es un proyecto académico independiente. Las instituciones que aparecen junto a cada nombre son afiliaciones personales y no implican patrocinio ni aval institucional. Los datos provienen del Boletín Epidemiológico del SINAVE (Secretaría de Salud); los pronósticos no son cifras oficiales.";
 
+// Registro de la obra ante el INDAUTOR (certificado del 6-nov-2026): espejo de `registro` en assets/site/creditos.json.
+export const REGISTRO_INDAUTOR = Object.freeze({
+  numero: "03-2026-101911124400-01",
+  fecha: "6 de noviembre de 2026",
+  rama: "Programas de computación",
+  autores: Object.freeze(["Grettel Barceló Alonso", "Ruth Manuela Pérez Hernández", "Juan Carlos Pérez Nava", "Javier Augusto Rebull Saucedo", "Luis Gerardo Sánchez Salazar"]),
+});
+
 // Profesores y asesores del proyecto (no están en knowledge.json)
 export const PROFESORES = [
   {
@@ -282,6 +290,17 @@ export function answerEquipo(q, ent, s, d) {
     'patrocina', 'patrocinador', 'patrocinio', 'sponsor', 'quien financia', 'lo financia', 'financiamiento',
     'es del imss', 'es un proyecto del imss', 'pertenece al imss',
   ];
+  const registroTriggers = [
+    'indautor', 'derecho de autor', 'derechos de autor', 'copyright', 'propiedad intelectual',
+    'registro de la obra', 'esta registrado', 'esta registrada', 'numero de registro', 'registro publico del derecho',
+  ];
+  if (any(q, registroTriggers)) {
+    const r = REGISTRO_INDAUTOR;
+    return '**Registro de la obra**\n\n' +
+      `EpiForecast-MX est\u00e1 inscrito en el Registro P\u00fablico del Derecho de Autor del INDAUTOR con el n\u00famero **${r.numero}** ` +
+      `(${r.fecha}, rama ${r.rama}).\n\nAutores y titulares: ${r.autores.join(', ')}.\n\n` +
+      'Detalle en la p\u00e1gina de [Cr\u00e9ditos](../creditos.html#registro).';
+  }
   if (any(q, patrocinioTriggers)) {
     return `**\u00bfQui\u00e9n est\u00e1 detr\u00e1s de EpiForecast-MX?**\n\n${DESLINDE_CREDITOS}\n\n` +
       'Equipo, afiliaciones personales y enlaces en la p\u00e1gina de [Cr\u00e9ditos](../creditos.html).';

@@ -17,7 +17,7 @@ globalThis.fetch = async (u) => {
   return { ok: true, json: async () => JSON.parse(readFileSync(new URL(rel, raiz), 'utf-8')) };
 };
 Math.random = () => 0.42;
-const { CREDITOS, DESLINDE_CREDITOS, PROFESORES } = await import('../js/rutas_fijas.js');
+const { CREDITOS, DESLINDE_CREDITOS, PROFESORES, REGISTRO_INDAUTOR } = await import('../js/rutas_fijas.js');
 const kb = await import('../js/kb.js');
 await kb.loadKnowledge();
 const fuente = JSON.parse(readFileSync(new URL('assets/site/creditos.json', raiz), 'utf-8'));
@@ -55,5 +55,19 @@ for (const q of ['el imss patrocina el proyecto', 'quien financia epiforecast', 
     const t = typeof r === 'string' ? r : r?.text ?? JSON.stringify(r);
     assert.match(t, /no implican patrocinio ni aval institucional/);
     assert.doesNotMatch(t, /patrocinad[oa] por el IMSS|proyecto del IMSS\b(?! ni)/);
+  });
+}
+
+test('el espejo REGISTRO_INDAUTOR coincide con el registro de assets/site/creditos.json', () => {
+  const r = fuente.registro;
+  assert.deepEqual(JSON.parse(JSON.stringify(REGISTRO_INDAUTOR)), { numero: r.numero, fecha: r.fecha.es, rama: r.rama.es, autores: r.autores });
+});
+
+for (const q of ['esta registrado en indautor', 'tiene derechos de autor epiforecast', 'cual es el numero de registro de la obra']) {
+  test(`«${q}» responde con el registro del INDAUTOR`, async () => {
+    const r = await kb.answer(q);
+    const t = typeof r === 'string' ? r : r?.text ?? JSON.stringify(r);
+    assert.match(t, /03-2026-101911124400-01/);
+    assert.match(t, /creditos\.html#registro/);
   });
 }

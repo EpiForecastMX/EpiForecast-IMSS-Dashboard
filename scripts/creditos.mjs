@@ -18,6 +18,7 @@ const FIN = '<!-- creditos:end -->';
 const TIPOS = { sitio: 'Sitio web', linkedin: 'LinkedIn', orcid: 'ORCID' };
 const URL_SEGURA = /^https:\/\/[A-Za-z0-9.-]+(?:\/[A-Za-z0-9_./%~-]*)?$/;
 const ID = /^[a-z][a-z0-9_]*$/;
+const NUM_INDAUTOR = /^\d{2}-\d{4}-\d{12}-\d{2}$/;
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fail = (msg) => { throw new Error(`[creditos] ${msg}`); };
@@ -52,7 +53,34 @@ export function validaCreditos(c) {
       }
     }
   }
+  if (c.registro !== undefined) validaRegistro(c.registro);
   return c;
+}
+
+/** Registro de la obra ante el INDAUTOR (opcional; certificado del 6-nov-2026). */
+function validaRegistro(r) {
+  bil(r.autoridad, 'registro.autoridad'); bil(r.fecha, 'registro.fecha'); bil(r.rama, 'registro.rama');
+  if (!NUM_INDAUTOR.test(r.numero || '')) fail(`registro.numero mal formado: ${r.numero}`);
+  if (!Array.isArray(r.autores) || !r.autores.length || r.autores.some((a) => typeof a !== 'string' || !a.trim())) {
+    fail('registro.autores: se espera una lista de nombres');
+  }
+}
+
+function registro(r) {
+  const aut = bil(r.autoridad), fecha = bil(r.fecha), rama = bil(r.rama);
+  return [
+    '<section class="cr-grupo cr-registro" id="registro" aria-labelledby="titulo-registro">',
+    `<h2 id="titulo-registro">Registro de la obra <span class="cr-grupo-en" lang="en">Copyright registration</span></h2>`,
+    `<p class="cr-registro-texto">EpiForecast-MX está inscrito en el Registro Público del Derecho de Autor del ${esc(aut.es)}.</p>`,
+    '<dl class="cr-registro-datos">',
+    `<dt>Número de registro</dt><dd>${esc(r.numero)}</dd>`,
+    `<dt>Fecha</dt><dd>${esc(fecha.es)}</dd>`,
+    `<dt>Rama</dt><dd>${esc(rama.es)}</dd>`,
+    `<dt>Autores y titulares</dt><dd>${r.autores.map(esc).join(', ')}</dd>`,
+    '</dl>',
+    `<p class="cr-registro-en" lang="en">Registered with the ${esc(aut.en)} under No. ${esc(r.numero)} (${esc(rama.en)}), ${esc(fecha.en)}.</p>`,
+    '</section>',
+  ].join('\n');
 }
 
 function enlace(p, e) {
@@ -90,6 +118,7 @@ export function bloqueCreditos(c) {
       `<h2 id="titulo-${g.id}">${esc(t.es)} <span class="cr-grupo-en" lang="en">${esc(t.en)}</span></h2>`,
       '<ul class="cr-lista">', ...g.personas.map(persona), '</ul>', '</section>');
   }
+  if (c.registro) out.push(registro(c.registro));
   out.push(FIN);
   return out.join('\n');
 }
