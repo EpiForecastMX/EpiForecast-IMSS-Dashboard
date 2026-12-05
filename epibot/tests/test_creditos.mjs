@@ -60,7 +60,7 @@ for (const q of ['el imss patrocina el proyecto', 'quien financia epiforecast', 
 
 test('el espejo REGISTRO_INDAUTOR coincide con el registro de assets/site/creditos.json', () => {
   const r = fuente.registro;
-  assert.deepEqual(JSON.parse(JSON.stringify(REGISTRO_INDAUTOR)), { numero: r.numero, fecha: r.fecha.es, rama: r.rama.es, autores: r.autores });
+  assert.deepEqual(JSON.parse(JSON.stringify(REGISTRO_INDAUTOR)), { numero: r.numero, obra: r.obra, fecha: r.fecha.es, rama: r.rama.es, autores: r.autores });
 });
 
 for (const q of ['esta registrado en indautor', 'tiene derechos de autor epiforecast', 'cual es el numero de registro de la obra']) {
@@ -69,5 +69,6 @@ for (const q of ['esta registrado en indautor', 'tiene derechos de autor epifore
     const t = typeof r === 'string' ? r : r?.text ?? JSON.stringify(r);
     assert.match(t, /03-2026-101911124400-01/);
     assert.match(t, /creditos\.html#registro/);
+    assert.match(t, /inteligencia epidemiológica predictiva para salud pública/);
   });
 }

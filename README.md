@@ -667,8 +667,8 @@ patrocinio ni aval institucional.
 | | Magali Cuadra Hernández, PhD | Consultora en sistemas de salud | INSP |
 | Dirección estratégica y liderazgo del proyecto | Ruth Pérez-Hernández, PhD | Fundadora, promotora y líder del proyecto | Sistemas de salud |
 
-Obra inscrita en el Registro Público del Derecho de Autor (INDAUTOR) con el número **03-2026-101911124400-01**
-(6 de noviembre de 2026, rama Programas de computación).
+Obra «EpiForecast-MX Plataforma de inteligencia epidemiológica predictiva para salud pública», inscrita en el Registro Público del Derecho de Autor (INDAUTOR) con el
+número **03-2026-101911124400-01** (6 de noviembre de 2026, rama Programas de computación).
 
 ---
 
