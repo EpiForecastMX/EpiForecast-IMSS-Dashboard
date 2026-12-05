@@ -216,6 +216,7 @@ export const DESLINDE_CREDITOS = "EpiForecast-MX es un proyecto académico indep
 // Registro de la obra ante el INDAUTOR (certificado del 6-nov-2026): espejo de `registro` en assets/site/creditos.json.
 export const REGISTRO_INDAUTOR = Object.freeze({
   numero: "03-2026-101911124400-01",
+  obra: "EpiForecast-MX Plataforma de inteligencia epidemiológica predictiva para salud pública",
   fecha: "6 de noviembre de 2026",
   rama: "Programas de computación",
   autores: Object.freeze(["Grettel Barceló Alonso", "Ruth Manuela Pérez Hernández", "Juan Carlos Pérez Nava", "Javier Augusto Rebull Saucedo", "Luis Gerardo Sánchez Salazar"]),
@@ -297,7 +298,7 @@ export function answerEquipo(q, ent, s, d) {
   if (any(q, registroTriggers)) {
     const r = REGISTRO_INDAUTOR;
     return '**Registro de la obra**\n\n' +
-      `EpiForecast-MX est\u00e1 inscrito en el Registro P\u00fablico del Derecho de Autor del INDAUTOR con el n\u00famero **${r.numero}** ` +
+      `La obra \u00ab${r.obra}\u00bb est\u00e1 inscrita en el Registro P\u00fablico del Derecho de Autor del INDAUTOR con el n\u00famero **${r.numero}** ` +
       `(${r.fecha}, rama ${r.rama}).\n\nAutores y titulares: ${r.autores.join(', ')}.\n\n` +
       'Detalle en la p\u00e1gina de [Cr\u00e9ditos](../creditos.html#registro).';
   }

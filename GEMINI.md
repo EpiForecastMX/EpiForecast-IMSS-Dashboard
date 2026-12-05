@@ -35,7 +35,7 @@ afiliación personal (Juan Carlos Pérez Nava). Plan y dictámenes de la mesa: `
   estampa `creditos.html` entre marcadores (`--check` en `test:site`). Fotos 320×320 sin EXIF en `assets/site/creditos/`
   (originales y recortes en `FOTOS_ACTA.json` de la mesa). El EpiBot tiene un espejo en `epibot/js/rutas_fijas.js`
   (`CREDITOS`, `DESLINDE_CREDITOS`): `epibot/tests/test_creditos.mjs` falla si diverge del JSON.
-- **Registro INDAUTOR (5-dic-2026):** obra inscrita con el número `03-2026-101911124400-01` (6-nov-2026, programas de
+- **Registro INDAUTOR (5-dic-2026):** obra «EpiForecast-MX Plataforma de inteligencia epidemiológica predictiva para salud pública» inscrita con el número `03-2026-101911124400-01` (6-nov-2026, programas de
   computación; autores y titulares Barceló, Pérez Hernández, Pérez Nava, Rebull y Sánchez). Fuente: `registro` de
   `creditos.json` → sección `#registro` de `creditos.html`; también en el pie (`footer.legal` de `shell.config.json`), en
   la portada (`#about`) y en el EpiBot (`REGISTRO_INDAUTOR`). La foto del certificado no se publica (firma y sello).

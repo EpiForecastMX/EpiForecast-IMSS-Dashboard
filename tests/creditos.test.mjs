@@ -112,6 +112,7 @@ test('el registro del INDAUTOR aparece en créditos, portada y pie, con el núme
   const num = datos.registro.numero;
   assert.match(num, /^\d{2}-\d{4}-\d{12}-\d{2}$/);
   assert.ok(pagina.includes('id="registro"') && pagina.includes(num), 'sección #registro en creditos.html');
+  assert.ok(pagina.includes(`<dd>${datos.registro.obra}</dd>`) && /predictiva para salud pública/.test(datos.registro.obra), 'título de la obra');
   assert.ok(lee('index.html').includes(`<a href="creditos.html#registro">${num}</a>`), 'portada');
   assert.ok(JSON.parse(lee('assets/site/shell.config.json')).footer.legal.includes(`INDAUTOR ${num}`), 'pie');
   assert.throws(() => validaCreditos({ ...datos, registro: { ...datos.registro, numero: '03-2026-1' } }), /registro\.numero/);

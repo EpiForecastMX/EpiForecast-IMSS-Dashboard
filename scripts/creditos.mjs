@@ -61,6 +61,7 @@ export function validaCreditos(c) {
 function validaRegistro(r) {
   bil(r.autoridad, 'registro.autoridad'); bil(r.fecha, 'registro.fecha'); bil(r.rama, 'registro.rama');
   if (!NUM_INDAUTOR.test(r.numero || '')) fail(`registro.numero mal formado: ${r.numero}`);
+  if (typeof r.obra !== 'string' || !r.obra.trim()) fail('registro.obra: falta el título de la obra');
   if (!Array.isArray(r.autores) || !r.autores.length || r.autores.some((a) => typeof a !== 'string' || !a.trim())) {
     fail('registro.autores: se espera una lista de nombres');
   }
@@ -73,12 +74,13 @@ function registro(r) {
     `<h2 id="titulo-registro">Registro de la obra <span class="cr-grupo-en" lang="en">Copyright registration</span></h2>`,
     `<p class="cr-registro-texto">EpiForecast-MX está inscrito en el Registro Público del Derecho de Autor del ${esc(aut.es)}.</p>`,
     '<dl class="cr-registro-datos">',
+    `<dt>Título de la obra</dt><dd>${esc(r.obra)}</dd>`,
     `<dt>Número de registro</dt><dd>${esc(r.numero)}</dd>`,
     `<dt>Fecha</dt><dd>${esc(fecha.es)}</dd>`,
     `<dt>Rama</dt><dd>${esc(rama.es)}</dd>`,
     `<dt>Autores y titulares</dt><dd>${r.autores.map(esc).join(', ')}</dd>`,
     '</dl>',
-    `<p class="cr-registro-en" lang="en">Registered with the ${esc(aut.en)} under No. ${esc(r.numero)} (${esc(rama.en)}), ${esc(fecha.en)}.</p>`,
+    `<p class="cr-registro-en" lang="en">Registered with the ${esc(aut.en)} as the work “<span lang="es">${esc(r.obra)}</span>” under No. ${esc(r.numero)} (${esc(rama.en)}), ${esc(fecha.en)}.</p>`,
     '</section>',
   ].join('\n');
 }
