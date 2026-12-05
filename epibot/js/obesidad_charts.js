@@ -15,7 +15,7 @@
  * Vale para cualquier release publicado: título y color salen de `release_config.js` por
  * `disease_id`. Funciones puras: sin DOM, sin fetch.
  */
-import { RELEASES, releaseDeId } from './release_config.js?v=62';
+import { RELEASES, releaseDeId } from './release_config.js?v=63';
 import { semanaSiguiente } from './calendario_boletin.js?v=2';
 import { semanaTxt } from './resumen_llano.js?v=12';
 

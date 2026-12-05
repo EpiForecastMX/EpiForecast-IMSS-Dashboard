@@ -2451,6 +2451,7 @@
             <li><a href="index.html#diseases">Padecimientos</a></li>
             <li><a href="index.html#metodologia">Evidencia y método</a></li>
             <li><a href="index.html#about">Proyecto y equipo</a></li>
+            <li><a href="creditos.html">Créditos</a></li>
           </ul>
         </li>
       </ul>
@@ -2473,6 +2474,7 @@
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#diseases">Padecimientos</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#metodologia">Evidencia y método</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#about">Proyecto y equipo</a>
+      <a class="nav-mobile-link nav-mobile-link--sub" href="creditos.html">Créditos</a>
     </div>
   </div>
 </header>
@@ -2564,13 +2566,14 @@
     </div>
     <div class="site-footer__col">
       <p class="site-footer__title">Proyecto</p>
+      <a href="creditos.html">Créditos</a>
       <a href="novedades.html">Noticias</a>
       <a href="index.html#congresos">Congresos</a>
       <a href="EpiDashboard-tableau.html">Archivo Tableau (corte W31)</a>
-      <a href="https://github.com/IntegradorIMSS2026Team01" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://github.com/EpiForecastMX" rel="noopener" target="_blank">GitHub ↗</a>
     </div>
   </div>
-  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · IMSS · SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
+  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · Datos: SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
 </footer>
 <!-- site:footer:end -->
 
@@ -2700,6 +2703,6 @@
     function ih(it,i,ids){var f=(i===0||it.featured)?' arch-item--featured':'';var b=(it.body||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join('');var h=(it.link&&it.link.href)||'#';var l=(it.link&&it.link.text)||'Leer más';return '<article class="arch-item'+f+'" id="'+ids[i]+'" tabindex="-1"><div class="arch-meta"><span class="arch-date">'+esc(it.date)+'</span><span class="arch-tag">'+esc(it.tag)+'</span></div><h2 class="arch-title"><a href="'+esc(h)+'">'+esc(it.title)+'</a></h2><div class="arch-body">'+b+'</div>'+(it.historico?'<p class="arch-nota">'+esc(it.nota_historica)+'</p>':'')+'<a class="arch-link" href="'+esc(h)+'">'+esc(l)+' &rarr;</a></article>';}
     fetch('news.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!Array.isArray(d.items))return;var g=document.getElementById('newsGrid');if(!g||!window.EpiNotas)return;var ids=window.EpiNotas.anclas(d.items);g.innerHTML=d.items.map(function(it,i){return ih(it,i,ids);}).join('');var h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&g.contains(t)){t.scrollIntoView();t.focus({preventScroll:true});}}).catch(function(){});})();
   </script>
-<script src="assets/site/site-nav.js?v=4"></script>
+<script src="assets/site/site-nav.js?v=5"></script>
 </body>
 </html>

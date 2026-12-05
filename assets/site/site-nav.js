@@ -1,3 +1,44 @@
+/* Contador de visitas (mesa del 4-dic-2026; función epibot/netlify/functions/visitas.mjs).
+ *
+ * Va antes y aparte de la cabecera: también corre en el EpiBot, que no tiene pie. Una visita = la primera página
+ * de una sesión del navegador, sólo en epiforecast.mx, con JavaScript y sin agentes automatizados. La marca de
+ * sesión se escribe ANTES del envío: si la respuesta se pierde, no se reenvía (mejor contar de menos que de más).
+ * Sin almacenamiento de sesión no se envía nada. El total sólo se pinta donde haya [data-visitas] (créditos y
+ * portada). Sin cookies ni referrer: credentials 'omit' y referrerPolicy 'no-referrer'.
+ */
+(function () {
+  try {
+    if (typeof window === 'undefined' || typeof window.fetch !== 'function' || !window.location) return;
+    var host = window.location.hostname;
+    if (host !== 'epiforecast.mx' && host !== 'www.epiforecast.mx') return;
+    var nav = window.navigator || {};
+    if (nav.webdriver || /bot|crawl|spider|slurp|headless|lighthouse|prerender/i.test(nav.userAgent || '')) return;
+    var RUTA = '/.netlify/functions/visitas';
+    var MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
+      'noviembre', 'diciembre'];
+    var nodos = document.querySelectorAll ? document.querySelectorAll('[data-visitas]') : [];
+    var ss = null;
+    try { ss = window.sessionStorage; ss.setItem('epf_prueba', '1'); ss.removeItem('epf_prueba'); } catch (e) { ss = null; }
+    var miles = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var pinta = function (d) {
+      if (!d || typeof d.total !== 'number' || d.total < 1 || !nodos.length) return;
+      var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.desde || '');
+      var desde = m ? ' desde el ' + Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] + ' de ' + m[1] : '';
+      var texto = 'Aproximadamente ' + miles(d.total) + (d.total === 1 ? ' visita' : ' visitas') + desde + '.';
+      for (var i = 0; i < nodos.length; i += 1) { nodos[i].textContent = texto; nodos[i].hidden = false; }
+    };
+    var pide = function (metodo) {
+      return window.fetch(RUTA, { method: metodo, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'default',
+        keepalive: metodo === 'POST' }).then(function (r) { return r.ok ? r.json() : null; });
+    };
+    var leer = function () { if (nodos.length) pide('GET').then(pinta, function () {}); };
+    if (ss && !ss.getItem('epf_visita')) {
+      ss.setItem('epf_visita', '1');
+      pide('POST').then(function (d) { if (d) pinta(d); else leer(); }, leer);
+    } else leer();
+  } catch (e) { /* el contador nunca rompe la página */ }
+})();
+
 /* site-nav.js — comportamiento de la cabecera común (assets/site/shell.config.json).
  *
  * Mejora progresiva: sin este script la navegación sigue completa (lista móvil visible y grupos

@@ -6,7 +6,7 @@
  * la cadena de kb.js. Ninguno da consejo médico ni cifras inventadas: el ranking sale de resumen_padecimientos.json, que
  * genera scripts/build_resumen_padecimientos.mjs desde las vistas publicadas.
  */
-import { RELEASES } from './release_config.js?v=62';
+import { RELEASES } from './release_config.js?v=63';
 import { LINEA_ALARMA, SIGNOS_ALARMA_GENERALES } from './clinica.js?v=3';
 import { fechaEpiLegacy } from './calculo/series.js?v=4';
 import { semanaTxt, semanaDeEtiqueta, botonesPeriodo, BOTON_NOTA } from './resumen_llano.js?v=12';
@@ -704,7 +704,7 @@ const FAQ = [
   [/\b(eres (un |una )?(doctor|medico|maquina|robot|bot|chatbot|ia|inteligencia artificial|chatgpt|gemini)|es una maquina|es usted doctor|usted es doctor|eres chatgpt)\b/,
     'Soy **EpiBot**, un asistente automático: no soy una persona ni un médico. Las cifras salen siempre de los datos publicados del boletín epidemiológico; para preguntas abiertas me apoyo en un modelo de lenguaje (Gemini de Google y, de respaldo, DeepSeek), pero nunca para inventar números.'],
   [/\b(quien paga|quien lo paga|lo hizo el imss|es del imss|es del gobierno|4t|marketing|propaganda|lo recomienda la sep|avalado|patrocin\w*)\b/,
-    'EpiForecast-MX es un **proyecto académico** de la Maestría en Inteligencia Artificial Aplicada del Tecnológico de Monterrey, hecho para la salud pública en México. No es un producto del gobierno ni de un partido, y no está avalado por la Secretaría de Salud ni por la SEP. Los datos son los del boletín oficial; los pronósticos son del proyecto.'],
+    'EpiForecast-MX es un **proyecto académico independiente**, nacido como proyecto Capstone de la Maestría en Inteligencia Artificial Aplicada del Tecnológico de Monterrey, hecho para la salud pública en México. No es un producto del gobierno ni de un partido, y ninguna institución lo patrocina ni lo avala: ni el IMSS, ni la Secretaría de Salud, ni la SEP. Las instituciones que aparecen junto a cada nombre en los [créditos](../creditos.html) son afiliaciones personales y no implican patrocinio ni aval institucional. Los datos son los del boletín oficial; los pronósticos son del proyecto.'],
   [/\b(mis datos|datos personales|que guardan|guardan lo que|vendieron|privacidad|me espian|rastrean)\b/,
     'No te pido datos personales. Cuando una pregunta necesita el modelo de lenguaje, su texto se envía a Google Gemini o, si Gemini no está disponible, a DeepSeek, su respaldo, para generar la respuesta; así que no escribas nombres, teléfonos ni datos que te identifiquen.'],
   [/\b(quien se hace responsable|quien es responsable|me equivoco por sus|si me equivoco|responsabilidad)\b/,

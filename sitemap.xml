@@ -154,6 +154,7 @@
   <url><loc>https://epiforecast.mx/validacion_semanal.html</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://epiforecast.mx/comparacion_modelos.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://epiforecast.mx/conclusiones.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://epiforecast.mx/creditos.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://epiforecast.mx/metodologia_dengue.html</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://epiforecast.mx/hiperparametros_modelos.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://epiforecast.mx/ficha_tecnica_prophet.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>

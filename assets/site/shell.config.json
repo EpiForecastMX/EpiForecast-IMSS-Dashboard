@@ -69,6 +69,10 @@
         {
           "label": "Proyecto y equipo",
           "href": "index.html#about"
+        },
+        {
+          "label": "Créditos",
+          "href": "creditos.html"
         }
       ]
     }
@@ -126,6 +130,10 @@
         "title": "Proyecto",
         "links": [
           {
+            "label": "Créditos",
+            "href": "creditos.html"
+          },
+          {
             "label": "Noticias",
             "href": "novedades.html"
           },
@@ -139,17 +147,17 @@
           },
           {
             "label": "GitHub ↗",
-            "href": "https://github.com/IntegradorIMSS2026Team01",
+            "href": "https://github.com/EpiForecastMX",
             "external": true
           }
         ]
       }
     ],
-    "legal": "© 2026 EpiForecast-MX · Tecnológico de Monterrey · IMSS · SINAVE"
+    "legal": "© 2026 EpiForecast-MX · Tecnológico de Monterrey · Datos: SINAVE"
   },
   "assets": {
     "assets/site/site.css": "5",
-    "assets/site/site-nav.js": "4",
+    "assets/site/site-nav.js": "5",
     "editorial.css": "4",
     "assets/site/estado-ficha.js": "6",
     "assets/site/nota-ancla.js": "1"
@@ -332,6 +340,10 @@
     },
     {
       "path": "conclusiones.html",
+      "family": "editorial"
+    },
+    {
+      "path": "creditos.html",
       "family": "editorial"
     },
     {

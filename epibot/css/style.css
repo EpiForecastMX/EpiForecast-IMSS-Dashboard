@@ -1,6 +1,6 @@
 /* ============================================================
    EpiForecast-MX — Clinical Indigo Theme 2026
-   Dark editorial aesthetic with IMSS institutional identity
+   Dark editorial aesthetic
    Fully responsive: 320px → ultrawide
    ============================================================ */
 
@@ -19,7 +19,7 @@
   --bg-glass: rgba(24, 34, 58, 0.80);
   --bg-glass-hover: rgba(36, 49, 80, 0.88);
 
-  /* IMSS Palette */
+  /* Paleta del proyecto */
   --burgundy: #a3282b; /* Mesa de expertos (24-nov-2026): sin el rosa de la paleta anterior; acento de alerta de la identidad común. */
   --burgundy-bright: #b0322f;
   --burgundy-dim: rgba(163, 40, 43, 0.12);

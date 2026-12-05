@@ -235,6 +235,7 @@ section:not(:where(.site-header, .site-footer) *){padding:4rem 0}
             <li><a href="index.html#diseases">Padecimientos</a></li>
             <li><a href="index.html#metodologia">Evidencia y método</a></li>
             <li><a href="index.html#about">Proyecto y equipo</a></li>
+            <li><a href="creditos.html">Créditos</a></li>
           </ul>
         </li>
       </ul>
@@ -257,6 +258,7 @@ section:not(:where(.site-header, .site-footer) *){padding:4rem 0}
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#diseases">Padecimientos</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#metodologia">Evidencia y método</a>
       <a class="nav-mobile-link nav-mobile-link--sub" href="index.html#about">Proyecto y equipo</a>
+      <a class="nav-mobile-link nav-mobile-link--sub" href="creditos.html">Créditos</a>
     </div>
   </div>
 </header>
@@ -492,7 +494,7 @@ yhat_conteo = yhat_tasa × población / <span class="number">100,000</span>
           <li>Descomposición interpretable (tendencia + estacionalidad + holidays)</li>
           <li>Manejo nativo de datos faltantes y valores atípicos</li>
           <li>Predicción a horizontes largos (120 semanas) sin acumulación de error</li>
-          <li>Los médicos del IMSS pueden entender y validar los componentes</li>
+          <li>Los profesionales de la salud pueden entender y validar los componentes</li>
           <li>Mediana MASE de 0.745 &mdash; la mejor de los 6 modelos</li>
         </ul>
       </div>
@@ -1056,7 +1058,7 @@ yhat_conteo = yhat_tasa × población / <span class="number">100,000</span>
 </section>
 
 <div class="legacy-colophon" style="text-align:center;padding:3rem 2rem;color:var(--cool-gray);font-size:.85rem;border-top:1px solid var(--cream-light);margin-top:4rem">
-  <p><strong>EpiForecast-MX</strong> &mdash; Instituto Mexicano del Seguro Social &times; Tec de Monterrey</p>
+  <p><strong>EpiForecast-MX</strong> &mdash; Plataforma de inteligencia epidemiológica</p>
   <p style="margin-top:.75rem">
     <a href="index.html" style="color:var(--gold)">Inicio</a> &middot;
     <a href="EpiDashboard.html" style="color:var(--gold)">Dashboard</a> &middot;
@@ -1071,7 +1073,7 @@ yhat_conteo = yhat_tasa × población / <span class="number">100,000</span>
     <a href="auditoria_remediacion_2026.html" style="color:var(--gold)">Auditoría</a> &middot;
     <a href="conclusiones.html" style="color:var(--gold)">Conclusiones</a> &middot;
     <a href="referencias.html" style="color:var(--gold)">Referencias</a> &middot;
-    <a href="https://github.com/IntegradorIMSS2026Team01" target="_blank" rel="noopener" style="color:var(--gold)">GitHub</a>
+    <a href="https://github.com/EpiForecastMX" target="_blank" rel="noopener" style="color:var(--gold)">GitHub</a>
   </p>
   <p style="margin-top:.5rem">Hiperparámetros de los 6 Modelos &mdash; Generado feb 2026</p>
 </div>
@@ -1099,13 +1101,14 @@ yhat_conteo = yhat_tasa × población / <span class="number">100,000</span>
     </div>
     <div class="site-footer__col">
       <p class="site-footer__title">Proyecto</p>
+      <a href="creditos.html">Créditos</a>
       <a href="novedades.html">Noticias</a>
       <a href="index.html#congresos">Congresos</a>
       <a href="EpiDashboard-tableau.html">Archivo Tableau (corte W31)</a>
-      <a href="https://github.com/IntegradorIMSS2026Team01" rel="noopener" target="_blank">GitHub ↗</a>
+      <a href="https://github.com/EpiForecastMX" rel="noopener" target="_blank">GitHub ↗</a>
     </div>
   </div>
-  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · IMSS · SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
+  <div class="site-footer__legal"><span>© 2026 EpiForecast-MX · Tecnológico de Monterrey · Datos: SINAVE</span><a href="#nav">Volver arriba ↑</a></div>
 </footer>
 <!-- site:footer:end -->
 
@@ -1219,6 +1222,6 @@ document.querySelectorAll('nav a, .toc a').forEach(a=>{
       scopeObs.observe(el);
     });
   </script>
-<script src="assets/site/site-nav.js?v=4"></script>
+<script src="assets/site/site-nav.js?v=5"></script>
 </body>
 </html>

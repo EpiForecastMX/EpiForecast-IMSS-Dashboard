@@ -60,6 +60,7 @@ const HTML_NOTES = [
   { file: 'ficha_tecnica_prophet.html', title: 'Ficha técnica — Prophet' },
   { file: 'hiperparametros_modelos.html', title: 'Hiperparámetros de los modelos' },
   { file: 'conclusiones.html', title: 'Conclusiones del proyecto' },
+  { file: 'creditos.html', title: 'Créditos del proyecto' },
   { file: 'reporte_resultados.html', title: 'Reporte de resultados' },
   { file: 'validacion_semanal.html', title: 'Validación semanal' },
   { file: 'comparacion_modelos.html', title: 'Comparación de modelos' },
