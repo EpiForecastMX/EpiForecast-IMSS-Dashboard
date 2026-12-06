@@ -190,9 +190,16 @@
 .team-bg { padding: 32px 0 64px; }
 .section-label { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; text-align: center; }
 .section-title { margin: 6px 0 28px; text-align: center; font-size: clamp(24px, 2.4vw, 32px); }
-.team-resumen { max-width: 72ch; margin-top: 12px; color: var(--body); }
-.team-accion { margin-top: 18px; }
-.team-visitas { margin-top: 14px; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.team-grupo { margin-bottom: 14px; color: var(--muted); font-size: 15px; font-weight: 650; text-align: center; }
+.team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.team-card { padding: 24px; text-align: center; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+.team-avatar { display: block; width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; object-fit: cover; }
+.team-card h4 { margin-top: 12px; font-size: 18px; }
+.team-role { margin-top: 4px; font-size: 15px; color: var(--body); }
+.team-org { margin-top: 2px; font-size: 14px; color: var(--muted); }
+.team-resumen { max-width: 72ch; margin: 22px auto 0; color: var(--body); text-align: center; }
+.team-accion { margin-top: 18px; text-align: center; }
+.team-visitas { margin-top: 14px; text-align: center; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ── Responsivo: mismo orden de DOM en todos los anchos ────────────────────── */
 @media (max-width: 1080px) {
@@ -212,7 +219,7 @@
   .condition-card { padding: 14px; }
   .condition-meta { margin: 4px 0 2px; }
   .news-banner-row { grid-template-columns: 1fr; gap: 24px; }
-  .congress-grid, .catalog-controls, .method-grid { grid-template-columns: 1fr; }
+  .congress-grid, .catalog-controls, .method-grid, .team-grid { grid-template-columns: 1fr; }
   .condition-grid { grid-template-columns: 1fr; gap: 10px; }
   .edl-stats { grid-template-columns: 1fr 1fr; }
   .dash-caps li { grid-template-columns: 1fr; gap: 2px; }

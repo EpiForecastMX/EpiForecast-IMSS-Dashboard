@@ -117,3 +117,14 @@ test('el registro del INDAUTOR aparece en créditos, portada y pie, con el núme
   assert.ok(JSON.parse(lee('assets/site/shell.config.json')).footer.legal.includes(`INDAUTOR ${num}`), 'pie');
   assert.throws(() => validaCreditos({ ...datos, registro: { ...datos.registro, numero: '03-2026-1' } }), /registro\.numero/);
 });
+
+test('la portada muestra las fotos de los tres desarrolladores, con los datos de creditos.json', () => {
+  const home = lee('index.html');
+  const dev = JSON.parse(lee('assets/site/creditos.json')).grupos.find((g) => g.id === 'desarrollo').personas;
+  assert.equal(dev.length, 3);
+  for (const p of dev) {
+    assert.ok(existsSync(resolve(root, 'assets/site/creditos', `${p.foto}.jpg`)), p.foto);
+    assert.ok(home.includes(`src="assets/site/creditos/${p.foto}.jpg" alt="${p.nombre}"`), `foto de ${p.nombre}`);
+    assert.ok(home.includes(`<div class="team-role">${p.rol.es}</div>`), `rol de ${p.nombre}`);
+  }
+});
