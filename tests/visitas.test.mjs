@@ -132,3 +132,27 @@ test('un total de cero o una respuesta inválida no muestra nada', async () => {
   await espera(); await espera();
   assert.equal(els[0].hidden, true);
 });
+
+test('variante «cifra» (portada): sólo el número con separador y la etiqueta, sin «aproximadamente» ni fecha', async () => {
+  const hijos = { '[data-visitas-num]': { textContent: '' }, '[data-visitas-etiqueta]': { textContent: 'visitas' } };
+  const el = { hidden: true, textContent: 'SIN TOCAR', getAttribute: (a) => (a === 'data-visitas' ? 'cifra' : null),
+    querySelector: (s) => hijos[s] ?? null };
+  const window = {
+    location: { hostname: 'epiforecast.mx' }, navigator: { userAgent: 'Mozilla/5.0' },
+    sessionStorage: { getItem: () => '1', setItem() {}, removeItem() {} },
+    fetch: () => Promise.resolve({ ok: true, json: async () => ({ total: 1234, desde: '2026-12-04' }) }),
+  };
+  const document = { querySelector: () => null, querySelectorAll: (s) => (s === '[data-visitas]' ? [el] : []) };
+  vm.runInNewContext(SRC, { window, document, navigator: window.navigator, Promise, String, Number, RegExp });
+  await espera(); await espera();
+  assert.equal(el.hidden, false);
+  assert.equal(el.textContent, 'SIN TOCAR');
+  assert.equal(hijos['[data-visitas-num]'].textContent, '1,234');
+  assert.equal(hijos['[data-visitas-etiqueta]'].textContent, 'visitas');
+});
+
+test('la portada usa la variante «cifra»; créditos conserva la frase completa', () => {
+  const home = readFileSync(resolve(root, 'index.html'), 'utf8');
+  assert.match(home, /<p class="team-visitas" data-visitas="cifra" hidden>[\s\S]*?data-visitas-num[\s\S]*?<\/p>/);
+  assert.match(readFileSync(resolve(root, 'creditos.html'), 'utf8'), /<p class="cr-visitas" data-visitas hidden><\/p>/);
+});
