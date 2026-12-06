@@ -199,7 +199,11 @@
 .team-org { margin-top: 2px; font-size: 14px; color: var(--muted); }
 .team-resumen { max-width: 72ch; margin: 22px auto 0; color: var(--body); text-align: center; }
 .team-accion { margin-top: 18px; text-align: center; }
-.team-visitas { margin-top: 14px; text-align: center; font-size: 15px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.team-visitas { display: flex; justify-content: center; align-items: baseline; gap: 6px; margin-top: 22px; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.team-visitas[hidden] { display: none; }
+.team-visitas__icono { align-self: center; opacity: .7; }
+.team-visitas__num { color: var(--ink); font-size: 15px; font-weight: 650; letter-spacing: .01em; }
+.team-visitas__etiqueta { font-size: 11px; font-weight: 650; letter-spacing: .14em; text-transform: uppercase; }
 
 /* ── Responsivo: mismo orden de DOM en todos los anchos ────────────────────── */
 @media (max-width: 1080px) {

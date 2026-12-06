@@ -3,8 +3,8 @@
  * Va antes y aparte de la cabecera: también corre en el EpiBot, que no tiene pie. Una visita = la primera página
  * de una sesión del navegador, sólo en epiforecast.mx, con JavaScript y sin agentes automatizados. La marca de
  * sesión se escribe ANTES del envío: si la respuesta se pierde, no se reenvía (mejor contar de menos que de más).
- * Sin almacenamiento de sesión no se envía nada. El total sólo se pinta donde haya [data-visitas] (créditos y
- * portada). Sin cookies ni referrer: credentials 'omit' y referrerPolicy 'no-referrer'.
+ * Sin almacenamiento de sesión no se envía nada. El total sólo se pinta donde haya [data-visitas]: la frase
+ * completa en créditos y, con data-visitas="cifra", sólo el número y la etiqueta en la portada. Sin cookies ni referrer: credentials 'omit' y referrerPolicy 'no-referrer'.
  */
 (function () {
   try {
@@ -25,7 +25,18 @@
       var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d.desde || '');
       var desde = m ? ' desde el ' + Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] + ' de ' + m[1] : '';
       var texto = 'Aproximadamente ' + miles(d.total) + (d.total === 1 ? ' visita' : ' visitas') + desde + '.';
-      for (var i = 0; i < nodos.length; i += 1) { nodos[i].textContent = texto; nodos[i].hidden = false; }
+      for (var i = 0; i < nodos.length; i += 1) {
+        var n = nodos[i];
+        // Variante «cifra» (portada): sólo el número y la etiqueta, en sus propios elementos.
+        if (n.getAttribute && n.getAttribute('data-visitas') === 'cifra' && n.querySelector) {
+          var num = n.querySelector('[data-visitas-num]');
+          var et = n.querySelector('[data-visitas-etiqueta]');
+          if (!num) continue;
+          num.textContent = miles(d.total);
+          if (et) et.textContent = d.total === 1 ? 'visita' : 'visitas';
+        } else n.textContent = texto;
+        n.hidden = false;
+      }
     };
     var pide = function (metodo) {
       return window.fetch(RUTA, { method: metodo, credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'default',

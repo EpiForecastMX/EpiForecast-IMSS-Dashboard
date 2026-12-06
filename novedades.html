@@ -2703,6 +2703,6 @@
     function ih(it,i,ids){var f=(i===0||it.featured)?' arch-item--featured':'';var b=(it.body||[]).map(function(p){return '<p>'+esc(p)+'</p>';}).join('');var h=(it.link&&it.link.href)||'#';var l=(it.link&&it.link.text)||'Leer más';return '<article class="arch-item'+f+'" id="'+ids[i]+'" tabindex="-1"><div class="arch-meta"><span class="arch-date">'+esc(it.date)+'</span><span class="arch-tag">'+esc(it.tag)+'</span></div><h2 class="arch-title"><a href="'+esc(h)+'">'+esc(it.title)+'</a></h2><div class="arch-body">'+b+'</div>'+(it.historico?'<p class="arch-nota">'+esc(it.nota_historica)+'</p>':'')+'<a class="arch-link" href="'+esc(h)+'">'+esc(l)+' &rarr;</a></article>';}
     fetch('news.json',{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(d){if(!d||!Array.isArray(d.items))return;var g=document.getElementById('newsGrid');if(!g||!window.EpiNotas)return;var ids=window.EpiNotas.anclas(d.items);g.innerHTML=d.items.map(function(it,i){return ih(it,i,ids);}).join('');var h=location.hash.slice(1),t=h&&document.getElementById(h);if(t&&g.contains(t)){t.scrollIntoView();t.focus({preventScroll:true});}}).catch(function(){});})();
   </script>
-<script src="assets/site/site-nav.js?v=5"></script>
+<script src="assets/site/site-nav.js?v=6"></script>
 </body>
 </html>
