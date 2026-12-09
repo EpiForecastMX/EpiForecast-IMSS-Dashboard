@@ -51,8 +51,13 @@ test('los motivos citan lo medido y nunca leen como «sin casos» un guion no pu
   assert.match(por('L55'), /boletín 2 de 2026/);
   assert.match(por('T75.1'), /boletín 48 de 2025/);
   assert.match(por('A20'), /sólo la imprime en el resumen nacional/);
+  // Acumulado comparable de 2025 que pasó de tres casos al cruzar su semana: Zika (U06.9), boletín 47, p. 32
+  // (Cuadro 7.3), TOTAL 2025 = 4 (Michoacán 1, Oaxaca 1, Veracruz 2); el boletín 46 imprimía 3.
+  const PREVIO_2025 = { 'U06.9': 4 };
   for (const e of nm.filter((x) => x.no_modelable.grupo === 'sin_casos' && !x.guion)) {
-    for (const v of [e.cumulative, e.previous]) assert.ok(v === '-' || (Number.isInteger(v) && v <= 3), `${e.id}: ${v}`);
+    assert.ok(e.cumulative === '-' || (Number.isInteger(e.cumulative) && e.cumulative <= 3), `${e.id}: ${e.cumulative}`);
+    if (Object.hasOwn(PREVIO_2025, cod(e.code))) assert.equal(e.previous, PREVIO_2025[cod(e.code)], e.id);
+    else assert.ok(e.previous === '-' || (Number.isInteger(e.previous) && e.previous <= 3), `${e.id}: ${e.previous}`);
   }
 });
 
@@ -100,7 +105,7 @@ test('no_modelables.html: tablas generadas de la foto vigente, 32 filas con cifr
     assert.ok(fila.includes(e.reason.replace(/&/g, '&amp;')), id);
     assert.ok(fila.includes(`>${e.code}<`), id);
   }
-  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 46 de 2026/);
+  assert.match(html, /<strong>Treinta y dos categorías<\/strong> del Boletín Epidemiológico 47 de 2026/);
   assert.match(html, /<div class="v">146<\/div><div class="l">Padecimientos con pronóstico publicado/);
   assert.doesNotMatch(html, /\s--\s|—[^<]*—/, 'sin guiones para incisos');
   for (const g of ['solo_nacional', 'sin_casos', 'sem_menos_uno', 'sin_pliegues']) assert.match(html, new RegExp(`id="grupo-${g}"`));
@@ -119,6 +124,13 @@ test('la página está en el shell, el sitemap, la portada, el pie y las noticia
   assert.ok(news, 'la nota de no modelables sigue en news.json');
   assert.match(news.title, /Treinta y dos categorías/);
   assert.match(news.body.join(' '), /ciento cincuenta y dos padecimientos con pronóstico/);
-  assert.match(home, /novedades\.html#nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo/);
+  // La nota vive en el archivo de noticias con su ancla. La portada sólo muestra la principal y las dos siguientes
+  // de news.json (build_news_weekly.py: lead = items[0], minis = items[1:3]); con la nota del boletín 47 ésta
+  // quedó cuarta y salió del bloque de la portada, que sigue enlazando a novedades.html.
+  const pos = JSON.parse(leer('news.json')).items.findIndex((n) => n.link?.href === 'no_modelables.html');
+  assert.match(leer('novedades.html'), /<article class="arch-item[^"]*" id="nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo"/);
+  const enPortada = /novedades\.html#nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo/.test(home);
+  assert.equal(enPortada, pos < 3, `posición ${pos} en news.json: en la portada sólo si está entre las tres primeras`);
+  assert.match(home, /<a href="novedades\.html" class="text-link news-banner-all">Todas las noticias/);
   assert.ok(existsSync(resolve(root, 'assets/boletin/no_modelables.mjs')));
 });

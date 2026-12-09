@@ -74,13 +74,32 @@ test('publicados del runner: la gráfica lee la serie nacional de su vista tal c
       assert.doesNotMatch(m.rotulo, /validación prospectiva (en curso|superada)/, f.id);
     } else {
       assert.equal(e.status, 'Publicada');
-      assert.match(m.rotulo, /^Aceptado en su prueba única; validación prospectiva (superada|en curso)/, f.id);
+      assert.match(m.rotulo, /^Aceptado en su prueba única; validación prospectiva (superada|en curso|NO superada)/, f.id);
+      if (v.verdict === 'FAIL') assert.doesNotMatch(m.rotulo, /en curso|(?<!NO )superada \(/, f.id);
       assert.ok(m.rotulo.includes(`(${v.weeks_available}/${v.weeks_required} semanas)`), f.id);
     }
     if (v.caida_al_control) assert.match(m.rotulo, /portafolio rechazado en su prueba única/, f.id);
     if (v.portafolio_igual_al_control === true) assert.match(m.rotulo, /sin alternativa con un año de historia/, f.id);
   }
   assert.equal(ids.size, data.meta.platform_published - LEGACY.size);
+});
+
+// Orden del autor (9-dic-2026, «Publicar con FAIL»): una vista FAIL 4/4 se rotula fiel, nunca en curso ni control.
+test('una vista FAIL 4/4 recibe tipo «fail» y rótulo de validación NO superada, igual que la ficha', async () => {
+  const { tipoVista, rotuloPublicado } = await imp('assets/boletin/pronostico.mjs');
+  const E = estadoFicha();
+  const v = { verdict: 'FAIL', weeks_available: 4, weeks_required: 4,
+    publication_label: 'Validación prospectiva NO superada (4/4 semanas) · pronóstico puntual sin intervalos' };
+  assert.equal(tipoVista(v), 'fail');
+  assert.equal(E.tipo(v), 'fail');
+  assert.equal(E.CORTO.fail, 'Validación prospectiva NO superada');
+  const r = rotuloPublicado(v);
+  assert.match(r, /validación prospectiva NO superada frente al control estacional \(4\/4 semanas\)/);
+  assert.match(r, /no validado/);
+  assert.doesNotMatch(r, /en curso|Control estacional, no validado/);
+  // Sin las semanas completas, o como control, no hay tipo: la ficha queda neutra.
+  assert.equal(tipoVista({ ...v, weeks_available: 3 }), null);
+  assert.equal(E.tipo({ ...v, caida_al_control: {} }), null);
 });
 
 test('legacy: la gráfica lee los datos publicados de la portada (hero_series.json), 52 semanas con su motor', async () => {
@@ -96,6 +115,17 @@ test('legacy: la gráfica lee los datos publicados de la portada (hero_series.js
     assert.ok(existsSync(resolve(root, m.pagina)), m.pagina);
   }
 });
+
+// Tramo consistente más reciente de una serie de notas, recalculado sin el generador: boletines consecutivos del
+// mismo año cuyo acumulado no baja. La vía de notas sólo aplica si deja al menos una semana derivada (dos boletines).
+function tramoIndependiente(puntos) {
+  const ps = [...puntos].sort((a, b) => a.anio - b.anio || a.semana - b.semana);
+  let i = ps.length - 1;
+  while (i > 0 && ps[i - 1].anio === ps[i].anio && ps[i - 1].semana === ps[i].semana - 1 && ps[i].acumulado >= ps[i - 1].acumulado) i--;
+  return ps.slice(i);
+}
+const viaNotasEsperada = () => new Set(Object.values(json('assets/boletin/history/notas_acumulados.json').series)
+  .filter((s) => tramoIndependiente(s.puntos).length >= 2).map((s) => s.categoria));
 
 // Cálculo independiente del método declarado (no reutiliza el generador).
 function independiente(e) {
@@ -127,6 +157,8 @@ test('exploratorio: archivo al día, método declarado, 52 semanas consecutivas 
   assert.deepEqual(Object.keys(doc.categorias).sort(), sinRelease.map((e) => e.id).sort());
   assert.ok(sinRelease.some((e) => e.status === 'Rechazada' && /covid/i.test(e.name)), 'Covid-19 rechazada está incluida');
   const E = estadoFicha();
+  const viaNotas = viaNotasEsperada();
+  const sinBaseEstacional = [];
   for (const e of sinRelease) {
     const c = doc.categorias[e.id];
     assert.ok(c.motivo_sin_modelo.length > 30, e.id);
@@ -153,6 +185,7 @@ test('exploratorio: archivo al día, método declarado, 52 semanas consecutivas 
     const ultimo = puntos.at(-1);
     assert.deepEqual(c.origen, [ultimo.y, ultimo.w], `${e.id}: origen = último periodo impreso`);
     c.pronostico.forEach((s, k) => assert.deepEqual([s.y, s.w], [...E.semanaMas(c.origen[0], c.origen[1], k + 1)], `${e.id} semana ${k + 1}`));
+    assert.equal(c.metodo === 'nivel_reciente_acumulado_de_notas', viaNotas.has(e.id), `${e.id}: vía de notas según su tramo`);
     if (c.metodo === 'nivel_reciente_acumulado_de_notas') {
       // Sólo cuando el cuadro nunca publicó una cifra semanal reciente; se verifica aparte con las notas.
       assert.equal(v.get(`${ultimo.y}-${ultimo.w}`), null, `${e.id}: el cuadro sí tiene cifra en el último periodo`);
@@ -162,6 +195,7 @@ test('exploratorio: archivo al día, método declarado, 52 semanas consecutivas 
     // ¿Tenía base la referencia estacional? (origen con cifra y las 52 semanas con al menos un año base)
     const estacionalPosible = v.get(`${c.origen[0]}-${c.origen[1]}`) != null &&
       c.pronostico.every((s) => [1, 2, 3].some((d) => v.get(`${s.y - d}-${s.w}`) != null));
+    if (!estacionalPosible) sinBaseEstacional.push(e.id);
     if (c.metodo === 'nivel_reciente_sin_estacionalidad') {
       assert.equal(estacionalPosible, false, `${e.id}: respaldo sólo si la estacional no tiene base`);
       assert.equal(c.rotulo, ROTULO_NIVEL);
@@ -195,10 +229,23 @@ test('exploratorio: archivo al día, método declarado, 52 semanas consecutivas 
   assert.equal(doc.respaldo.max_semanas, 8);
   // Plan canónico 3.3: sólo influenza, COVID-19 y febril exantemática quedan sin referencia, por decisión.
   assert.deepEqual(Object.entries(doc.categorias).filter(([, c]) => !c.pronostico).map(([k]) => k).sort(), ['p12b2', 'p23b2', 'p46b1']);
-  assert.deepEqual(Object.entries(doc.categorias).filter(([, c]) => c.metodo === 'nivel_reciente_sin_estacionalidad').map(([k]) => k).sort(),
-    ['p80b1', 'p80b2', 'p80b3']);
+  // Qué categorías van por cada vía sale de la regla (scripts/README_radar_boletin.md), recalculada arriba: notas si su
+  // tramo deja semanas derivadas; respaldo de nivel reciente si, fuera de esa vía, la estacional no tiene base.
+  const nivelDoc = Object.entries(doc.categorias).filter(([, c]) => c.metodo === 'nivel_reciente_sin_estacionalidad').map(([k]) => k).sort();
+  assert.deepEqual(nivelDoc, [...sinBaseEstacional].sort());
   assert.deepEqual(Object.entries(doc.categorias).filter(([, c]) => c.metodo === 'nivel_reciente_acumulado_de_notas').map(([k]) => k).sort(),
-    ['p10b2', 'p33b1']);
+    [...viaNotas].sort());
+  // Foto 2026-w47, comprobado con las curvas y las notas:
+  //  - Asfixia (p80b1) y ahogamiento (p80b2) tienen cuadro desde 2025-W47 (boletín 48 de 2025). Con origen 2026-W45
+  //    la semana 2026-W46 no tenía año base; con origen 2026-W46 las 52 semanas (2026-W47..2027-W46) lo tienen y
+  //    pasan a la referencia estacional.
+  //  - Quemaduras solares (p80b3) empieza en 2026-W01: 2026-W47..W52 siguen sin año base (seis semanas).
+  //  - P. falciparum (p33b1) pierde la vía de notas: el boletín 47 rectifica dos casos importados y el acumulado baja
+  //    de 6 a 5, así que el tramo se corta (falla cerrado) y cae al respaldo del cuadro.
+  assert.deepEqual(nivelDoc, ['p33b1', 'p80b3']);
+  for (const k of ['p80b1', 'p80b2']) assert.deepEqual([doc.categorias[k].metodo, ...doc.categorias[k].origen], ['media_estacional_misma_semana', 2026, 46], k);
+  assert.match(doc.categorias.p80b3.motivo_respaldo, /^6 de las 52 semanas siguientes al origen no tienen la misma semana impresa/);
+  assert.deepEqual([...viaNotas], ['p10b2']);
   assert.equal(doc.conteo.con_pronostico, doc.conteo.estacional + doc.conteo.nivel_reciente + doc.conteo.notas);
   assert.equal(doc.conteo.sin_pronostico, doc.conteo.solo_observado);
   assert.equal(doc.conteo.solo_observado, 3);
@@ -225,7 +272,9 @@ test('exploratorio: el rótulo obligatorio aparece en la gráfica, la ficha, la 
   const { ROTULO_NIVEL_RECIENTE, ADVERTENCIA_NIVEL_RECIENTE } = await imp('assets/boletin/pronostico.mjs');
   assert.equal(ROTULO_NIVEL_RECIENTE, ROTULO_NIVEL);
   assert.match(ADVERTENCIA_NIVEL_RECIENTE, /No tiene estacionalidad, prueba de desempeño ni intervalos/);
-  for (const k of ['p80b1', 'p80b2', 'p80b3']) {
+  const nivelIds = Object.keys(doc.categorias).filter((k) => doc.categorias[k].metodo === 'nivel_reciente_sin_estacionalidad');
+  assert.ok(nivelIds.length >= 1, 'al menos una categoría con el respaldo de nivel reciente');
+  for (const k of nivelIds) {
     const n = desdeExploratorio(doc, k);
     assert.equal(n.rotulo, ROTULO_NIVEL, k);
     assert.equal(n.advertencia, ADVERTENCIA_NIVEL_RECIENTE, k);
@@ -311,10 +360,11 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   }
   // La foto vigente trae su boletin.txt: reagregarlo reproduce el mismo documento (idempotente).
   const txt = leer(`${actual.carpeta}/boletin.txt`);
-  assert.deepEqual(agregar(notas, txt, '2026_sem46'), notas);
-  const f46 = leerBoletin(txt, '2026_sem46').falciparum;
-  assert.equal(f46.acumulado, 6);
-  assert.match(f46.frase, /en seis la especie Plasmodium falciparum/);
+  assert.deepEqual(agregar(notas, txt, '2026_sem47'), notas);
+  // Boletín 47, p. 33: «… nueve casos importados … en cinco la especie Plasmodium falciparum …» (el 46 decía seis).
+  const f47 = leerBoletin(txt, '2026_sem47').falciparum;
+  assert.equal(f47.acumulado, 5);
+  assert.match(f47.frase, /en cinco la especie Plasmodium falciparum/);
   // Tramo: corta en el cambio de año, en un boletín faltante y si el acumulado baja (falla cerrado).
   const P = (anio, semana, acumulado) => ({ boletin: `${anio}_sem${String(semana).padStart(2, '0')}`, anio, semana, acumulado, se_impresa: semana });
   assert.deepEqual(tramoNotas([P(2025, 52, 7), P(2026, 1, 1), P(2026, 2, 3)]).semanales, [{ y: 2026, w: 2, valor: 2 }]);
@@ -327,10 +377,13 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   const doc = json(`${actual.carpeta}/pronostico_exploratorio.json`);
   for (const s of Object.values(notas.series)) {
     const c = doc.categorias[s.categoria];
-    const ps = s.puntos;
-    let i = ps.length - 1;
-    while (i > 0 && ps[i - 1].anio === ps[i].anio && ps[i - 1].semana === ps[i].semana - 1 && ps[i].acumulado >= ps[i - 1].acumulado) i--;
-    const tramo = ps.slice(i);
+    const tramo = tramoIndependiente(s.puntos);
+    if (tramo.length < 2) {
+      // Un tramo de un solo boletín no deja semanas derivadas: la categoría no usa la vía de notas.
+      assert.notEqual(c.metodo, 'nivel_reciente_acumulado_de_notas', s.nombre);
+      assert.equal(c.fuente_notas, undefined, s.nombre);
+      continue;
+    }
     const sem = tramo.slice(1).map((b, k) => b.acumulado - tramo[k].acumulado).slice(-8);
     const nivel = Math.round((sem.reduce((a, b) => a + b, 0) / sem.length) * 10) / 10;
     assert.equal(c.metodo, 'nivel_reciente_acumulado_de_notas', s.nombre);
@@ -343,9 +396,15 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   // Sarampión: el tramo termina en 2025-W53 (las notas no imprimen el acumulado en 2026) y se declara.
   assert.match(doc.categorias.p10b2.nota_base, /por última vez en el boletín 2025_sem53/);
   assert.match(doc.categorias.p10b2.nota_base, /2025_sem36 la frase dice semana 35/);
-  // P. falciparum: tramo 2026-W25..W46 (cambio de año antes) en lugar del nivel 0 de los guiones de 2024.
-  assert.equal(doc.categorias.p33b1.fuente_notas.tramo[0].boletin, '2026_sem25');
-  assert.ok(doc.categorias.p33b1.nivel > 0);
+  // P. falciparum: hasta el boletín 46 usaba el tramo 2026-W25..W46. El boletín 47 rectifica a negativos dos casos
+  // importados (p. 33) y el acumulado baja de 6 a 5: el tramo se corta en ese boletín y, sin semanas derivadas, la
+  // categoría cae al respaldo del cuadro, cuyas últimas cifras son los guiones de 2024 (nivel 0). Es la regla vigente;
+  // queda señalado al autor porque las notas sí imprimen casos en 2026.
+  const falc = notas.series.falciparum.puntos;
+  assert.match(tramoNotas(falc).corte, /el acumulado baja de 6 \(2026_sem46\) a 5 \(2026_sem47\)/);
+  assert.equal(tramoNotas(falc).semanales.length, 0);
+  assert.deepEqual([doc.categorias.p33b1.metodo, doc.categorias.p33b1.periodo_base, doc.categorias.p33b1.nivel],
+    ['nivel_reciente_sin_estacionalidad', '2024-W45 a 2024-W52', 0]);
   // La activación semanal agrega el boletín de la foto antes de generar el exploratorio.
   assert.match(leer('scripts/boletin_semana_activa.py'), /radar_notas_acumulados\.mjs'\), '--root', str\(raiz\),\s*'--agrega', str\(txt\)/);
   const { ROTULO_NOTAS: R } = await imp('assets/boletin/pronostico.mjs');
@@ -463,11 +522,16 @@ test('Codex 2: EpiBot y RAG nombran el método real de cada categoría, leído d
   const { respuestaNoModelableRag } = await imp('epibot/netlify/lib/radar_no_modelable.mjs');
   const { compactaRadar, respuestaRadar } = await imp('epibot/js/radar_boletin.js');
   const radar = compactaRadar(actual, data, doc);
-  const casos = [
-    ['sarampión B05', 'p10b2', /media de los casos semanales recientes que salen del acumulado nacional publicado en las notas del boletín \(no del cuadro estatal\), sin estacionalidad/, ROTULO_NOTAS],
-    ['asfixia W75-W84', 'p80b1', /un valor plano igual a la media de las últimas semanas con cifra impresa, sin estacionalidad/, ROTULO_NIVEL],
-    ['rubéola B06', 'p10b3', /la media de la misma semana epidemiológica en los años anteriores impresos/, ROTULO],
-  ];
+  // El texto esperado sale del método que declara el JSON de la foto, no de una lista fija por categoría.
+  const POR_METODO = {
+    nivel_reciente_acumulado_de_notas: [/media de los casos semanales recientes que salen del acumulado nacional publicado en las notas del boletín \(no del cuadro estatal\), sin estacionalidad/, ROTULO_NOTAS],
+    nivel_reciente_sin_estacionalidad: [/un valor plano igual a la media de las últimas semanas con cifra impresa, sin estacionalidad/, ROTULO_NIVEL],
+    media_estacional_misma_semana: [/la media de la misma semana epidemiológica en los años anteriores impresos/, ROTULO],
+  };
+  const casos = [['sarampión B05', 'p10b2'], ['asfixia W75-W84', 'p80b1'], ['quemaduras solares L55', 'p80b3'], ['rubéola B06', 'p10b3']]
+    .map(([q, id]) => [q, id, ...POR_METODO[doc.categorias[id].metodo]]);
+  // Los tres métodos con pronóstico quedan cubiertos por las consultas.
+  assert.deepEqual([...new Set(casos.map(([, id]) => doc.categorias[id].metodo))].sort(), Object.keys(POR_METODO).sort());
   for (const [q, id, metodo, rotulo] of casos) {
     const c = doc.categorias[id];
     const r = respuestaNoModelableRag(q, data, { exploratorio: doc });
