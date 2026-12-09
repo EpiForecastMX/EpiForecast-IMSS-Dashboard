@@ -4,13 +4,13 @@
 // como marcado y los href pasan por safeHref (sólo rutas del sitio). No se pintan métricas de error.
 // ?v= en el import: subir el número junto con el de Reports/index.html (import y modulepreload).
 // Probado con DOM simulado en tests/galeria_controller.test.mjs.
-import * as C from './galeria_core.mjs?v=4';
+import * as C from './galeria_core.mjs?v=5';
 import { validateCatalog } from '../assets/dashboard/unified.mjs';
 import { statusText } from '../assets/dashboard/units.mjs';
 import { COHORTS } from '../assets/dashboard/data.mjs';
 import { releaseDeId } from '../epibot/js/release_config.js?v=63';
 import { AREAS, areaDe } from '../assets/site/areas.mjs?v=2';
-import { ICONO_ESTADO, iconoSvg } from '../assets/site/estado.mjs?v=1';
+import { ICONO_ESTADO, iconoSvg } from '../assets/site/estado.mjs?v=2';
 
 const $ = (id) => document.getElementById(id);
 const CATALOG_URL = '../assets/dashboard/catalog.json';

@@ -10,6 +10,7 @@ html.tema-galeria {
   color-scheme: light dark;
   --notice-border: #e3c98a; --error-bg: #fbefee; --error-border: #e2b7b4; --chip-ink: #2e5440;
   --chip-pass-bg: #dcefe3; --chip-pass-ink: #1d4d36; --chip-legacy-bg: #e7edf6; --chip-legacy-ink: #2c4a73;
+  --chip-fail-bg: #fbeceb; --chip-fail-ink: #8a1f1b;
   --backdrop: rgb(15 40 32 / 55%); --band-alpha: .15; --chart-grid: #dbe3dc;
 }
 /* Las láminas PNG de la cohorte original tienen fondo claro horneado: se enmarcan en claro, nunca se invierten. */
@@ -27,6 +28,7 @@ html.tema-galeria :is(.g-card__media img, .g-viewer__stage img) { background: #f
     --series-5: #a892e6; --series-6: #f08782; --series-7: #8fc45c; --series-8: #5fb3de;
     --notice-border: #6b5620; --error-bg: #3a1a1b; --error-border: #7a3a3a; --chip-ink: #b9e2cb;
     --chip-pass-bg: #173a2a; --chip-pass-ink: #a9e0c1; --chip-legacy-bg: #1c2c44; --chip-legacy-ink: #b7cdf0;
+    --chip-fail-bg: #3d1a19; --chip-fail-ink: #ffc2bd;
     --backdrop: rgb(0 0 0 / 65%); --band-alpha: .28; --chart-grid: #5e7b70;
   }
   html.tema-galeria #nav.site-header { color: var(--ink); }
@@ -102,6 +104,8 @@ html.tema-galeria :is(.g-card__media img, .g-viewer__stage img) { background: #f
 .g-chip--control { background: var(--gold-soft); color: var(--gold-ink); }
 .g-chip--pass { background: var(--chip-pass-bg); color: var(--chip-pass-ink); }
 .g-chip--legacy { background: var(--chip-legacy-bg); color: var(--chip-legacy-ink); }
+/* Validación prospectiva NO superada (orden del autor, 9-dic-2026): alerta sobria, nunca verde ni ocre. */
+.g-chip--fail { background: var(--chip-fail-bg); color: var(--chip-fail-ink); }
 
 .g-all { margin-top: 32px; padding: 20px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
 .g-all h3 { font-size: 19px; }
