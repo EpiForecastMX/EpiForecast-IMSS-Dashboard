@@ -98,8 +98,8 @@ test('rótulos: corte y último observado distintos; total con su periodo; emisi
   await boot();
   assert.equal($('pvCorteRot').textContent, 'Pronóstico calculado con datos hasta');
   assert.equal($('pvCorte').textContent, 'semana 37 de 2026');
-  // Depresión: el cuadro 17 del boletín 46 llega hasta la semana 45 (mesa de la plataforma, 25-nov-2026).
-  assert.equal($('pvObs').textContent, 'semana 45 de 2026');
+  // Depresión: el cuadro 17 del boletín 47 llega hasta la semana 46 (mesa de la plataforma, 25-nov-2026).
+  assert.equal($('pvObs').textContent, 'semana 46 de 2026');
   assert.match($('pvCasos').textContent, /casos en 52 semanas desde el corte/);
   assert.equal($('pvEmision').textContent, 'fecha no documentada');
   assert.doesNotMatch(HOME, /<dt>Horizonte<\/dt>/);

@@ -32,14 +32,17 @@ const MESES_LARGOS = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'ju
 const STATUS_SHORT = {
   pass: 'Validación superada',
   pending: 'Validación en curso',
+  fail: 'Validación NO superada',
   control: 'Control estacional',
   legacy: 'Serie histórica',
 };
-const STATUS_ORDER = { pass: 0, pending: 1, control: 2, legacy: 3 };
+// Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL se publica con su propio estado, aparte de los demás.
+const STATUS_ORDER = { pass: 0, pending: 1, fail: 2, control: 3, legacy: 4 };
 const GROUPS = [
   ['legacy', 'Series históricas por entidad'],
   ['pass', 'Releases: validación prospectiva superada'],
   ['pending', 'Releases: validación prospectiva en curso'],
+  ['fail', 'Releases: validación prospectiva NO superada'],
   ['control', 'Releases: control estacional publicado'],
 ];
 
@@ -1210,6 +1213,7 @@ function renderFicha() {
     notes.push('Las series históricas no declaran fecha de emisión; sus valores provienen de la serie visual redondeada.');
   }
   if (statusKind(entry) === 'control') notes.push('Control estacional publicado: el portafolio fue rechazado por el gate de aceptación; no es una validación en curso.');
+  if (statusKind(entry) === 'fail') notes.push('Validación prospectiva NO superada: en las cuatro semanas reales posteriores a su emisión, el pronóstico no cumplió el criterio frente al control estacional; se publica con esa advertencia y no está validado.');
   $('ficha-nota').textContent = notes.join(' ');
 }
 

@@ -61,7 +61,8 @@ test('all installed release values and actual sex availability survive the adapt
 test('control labels remain controls while pending and passed views retain their real verdicts', () => {
  for(const entry of catalog.diseases.filter(d=>d.kind==='release')){
   const v=views[entry.id];
-  const expected=v.portafolio_igual_al_control===true||/control estacional|portafolio rechazado/i.test(v.publication_label)?'control':v.verdict==='PASS'?'pass':'pending';
+  // Orden del autor (9-dic-2026): un FAIL publicado es «fail», nunca control, superada ni en curso.
+  const expected=v.verdict==='FAIL'?'fail':v.portafolio_igual_al_control===true||/control estacional|portafolio rechazado/i.test(v.publication_label)?'control':v.verdict==='PASS'?'pass':'pending';
   assert.equal(entry.status.kind,expected,entry.id);
  }
 });

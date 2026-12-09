@@ -2,11 +2,12 @@
  *
  * La misma semántica que el catálogo del Dashboard y la Galería (assets/dashboard/unified.mjs
  * statusFromView y Reports/galeria_core.mjs STATUS_SHORT): PASS → superada; CONTROL_ONLY → control;
+ * FAIL con sus semanas completas → NO superada (orden del autor, 9-dic-2026, «Publicar con FAIL»);
  * INCOMPLETE → control si la etiqueta publicada dice «control estacional» (portafolio rechazado,
  * caída al control) y, si no, validación en curso. No cambia criterios, veredicto ni datos: sólo los
  * lee y los refleja en la tarjeta de estado como texto explícito y como atributos
- *   data-verdict="<veredicto literal>" data-publication-kind="pass|pending|control"
- * que disease.css colorea (verde, azul neutro, ocre). Un veredicto desconocido o FAIL no recibe
+ *   data-verdict="<veredicto literal>" data-publication-kind="pass|pending|control|fail"
+ * que disease.css colorea (verde, azul neutro, ocre, rojo sobrio). Un veredicto desconocido no recibe
  * color: la tarjeta queda neutra con la etiqueta literal. Las pruebas (tests/fichas.test.mjs)
  * comparan este resultado con statusFromView sobre todas las vistas publicadas.
  */
@@ -16,6 +17,7 @@
     pass: 'Validación prospectiva superada',
     pending: 'Validación prospectiva en curso',
     control: 'Control estacional publicado',
+    fail: 'Validación prospectiva NO superada',
   };
   var CONTROL_RE = /control estacional/i;
   /* Portafolio igual al control (rolling_cv_historia_corta_2024_v1, un año de historia): el único candidato fue el
@@ -40,6 +42,11 @@
     var label = etiqueta(v);
     if (verdict === 'PASS') return 'pass';
     if (verdict === 'CONTROL_ONLY') return 'control';
+    // Un FAIL sólo con las semanas completas y nunca como control (misma regla que unified.mjs statusFromView).
+    if (verdict === 'FAIL') {
+      var completas = typeof v.weeks_required === 'number' && v.weeks_required % 1 === 0 && v.weeks_required > 0 && v.weeks_available === v.weeks_required;
+      return completas && !v.caida_al_control && v.portafolio_igual_al_control !== true ? 'fail' : null;
+    }
     if (verdict === 'INCOMPLETE') return CONTROL_RE.test(label) ? 'control' : 'pending';
     return null;
   }
@@ -50,8 +57,9 @@
   }
 
   /* Mesa de expertos sobre iconografía (24-nov-2026): el icono del estado sale del sprite común. El control estacional
-   * lleva el ciclo de repetición, nunca el reloj (que se leía como «validación en curso») ni la palomita. */
-  var ICONO = { pass: 'i-estado-validado', pending: 'i-estado-en-validacion', control: 'i-estado-control' };
+   * lleva el ciclo de repetición, nunca el reloj (que se leía como «validación en curso») ni la palomita. La validación
+   * NO superada lleva el círculo tachado (orden del autor, 9-dic-2026). */
+  var ICONO = { pass: 'i-estado-validado', pending: 'i-estado-en-validacion', control: 'i-estado-control', fail: 'i-estado-rechazado' };
   function icono(card, kind, d) {
     var svg = card.querySelector && card.querySelector('.status-badge svg');
     if (!svg || !ICONO[kind] || !d.createElementNS) return;

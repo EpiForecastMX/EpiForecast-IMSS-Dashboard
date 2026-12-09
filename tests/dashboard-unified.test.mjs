@@ -94,7 +94,7 @@ test('makeCatalog joins 4 legacy and only published/public/visible/web releases 
   const c = u.makeCatalog({ legacy: LEGACY, publication, views });
   assert.equal(c.schema, 'epidashboard.catalog.v2');
   assert.deepEqual(c.diseases.map((x) => x.id), ['depresion', 'parkinson', 'alzheimer', 'dengue', 'ctrl_c99', 'demo_x01', 'fem_c56', 'pass_e66']);
-  assert.deepEqual(c.summary.statusCounts, { legacy: 4, control: 1, pending: 2, pass: 1 });
+  assert.deepEqual(c.summary.statusCounts, { legacy: 4, control: 1, pending: 2, pass: 1, fail: 0 });
   assert.equal(c.summary.legacy, 4);
   assert.equal(c.summary.release, 4);
   assert.equal(c.summary.series, c.diseases.reduce((a, x) => a + x.nSeries, 0));
@@ -171,11 +171,12 @@ test('legacy entries keep ids, urls, pages, CIE and rounded visual totals', () =
   assert.deepEqual(['parkinson', 'alzheimer'].map((id) => u.catalogEntry(c, id).cie), ['G20', 'G30']);
 });
 
-test('fails closed: missing view, FAIL, identity mismatch, unknown schema, duplicate ids', () => {
+test('fails closed: missing view, incomplete FAIL, identity mismatch, unknown schema, duplicate ids', () => {
   const { publication, views } = fixtureCatalog();
   const without = { ...views };
   delete without.pass_e66;
   assert.throws(() => u.makeCatalog({ legacy: LEGACY, publication, views: without }), /vista ausente/);
+  // Un FAIL sin las semanas completas sigue fallando cerrado (orden del autor del 9-dic-2026: sólo FAIL 4/4).
   assert.throws(() => u.makeCatalog({ legacy: LEGACY, publication, views: { ...views, pass_e66: makeView({ id: 'pass_e66', verdict: 'FAIL' }) } }), /FAIL/);
   assert.throws(() => u.makeCatalog({ legacy: LEGACY, publication, views: { ...views, pass_e66: makeView({ id: 'pass_e66', release: 'otro' }) } }), /release_id/);
   assert.throws(() => u.makeCatalog({ legacy: LEGACY, publication, views: { ...views, pass_e66: makeView({ id: 'demo_x01' }) } }), /disease_id/);
@@ -327,7 +328,7 @@ test('CONTROL_ONLY is accepted as control, never pass, preserving literal verdic
   // La etiqueta se muestra en lenguaje llano (sin «gate» ni «release»; mesa de la plataforma, 25-nov-2026).
   assert.deepEqual(e.status, { kind: 'control', label: u.llano(CONTROL_LABEL), verdict: 'CONTROL_ONLY', weeksAvailable: 4, weeksRequired: 4 });
   assert.doesNotMatch(e.status.label, /\bgate\b/);
-  assert.deepEqual(c.summary.statusCounts, { legacy: 4, control: 2, pending: 2, pass: 0 });
+  assert.deepEqual(c.summary.statusCounts, { legacy: 4, control: 2, pending: 2, pass: 0, fail: 0 });
   const ds = u.normalizeDataset(e, v);
   assert.equal(ds.metadata.status.kind, 'control');
   assert.equal(ds.metadata.status.verdict, 'CONTROL_ONLY');
@@ -338,15 +339,38 @@ test('CONTROL_ONLY is accepted as control, never pass, preserving literal verdic
   assert.equal(u.statusFromView(makeView({ verdict: 'PASS', weeks: 4 })).kind, 'pass');
 });
 
-test('FAIL stays closed in catalog and dataset, with any label or week count', () => {
+// Orden del autor (9-dic-2026, «Publicar con FAIL», «si cambia las reglas»): un FAIL 4/4 se publica con su rótulo honesto.
+const FAIL_LABEL = 'Validación prospectiva NO superada (4/4 semanas) · pronóstico puntual sin intervalos';
+test('FAIL 4/4 is published as its own kind «fail», never pass, pending or control', () => {
   const { publication, views } = fixtureCatalog();
-  for (const label of [CONTROL_LABEL, 'Validación prospectiva superada (4/4 semanas)']) {
-    const v = makeView({ id: 'pass_e66', verdict: 'FAIL', weeks: 4, label });
+  const v = makeView({ id: 'pass_e66', verdict: 'FAIL', weeks: 4, label: FAIL_LABEL });
+  const c = u.makeCatalog({ legacy: LEGACY, publication, views: { ...views, pass_e66: v } });
+  const e = u.catalogEntry(c, 'pass_e66');
+  assert.deepEqual(e.status, { kind: 'fail', label: FAIL_LABEL, verdict: 'FAIL', weeksAvailable: 4, weeksRequired: 4 });
+  assert.match(e.status.label, /^Validación prospectiva NO superada/);
+  assert.equal(c.summary.statusCounts.fail, 1);
+  assert.equal(c.summary.statusCounts.pass, 0);
+  const ds = u.normalizeDataset(e, v);
+  assert.equal(ds.metadata.status.kind, 'fail');
+  assert.equal(ds.metadata.status.verdict, 'FAIL');
+  // validateCatalog acepta el estado «fail» y rechaza un FAIL disfrazado de otro estado
+  assert.doesNotThrow(() => u.validateCatalog(structuredClone(c)));
+  const disfrazado = structuredClone(c);
+  disfrazado.diseases.find((d) => d.id === 'pass_e66').status.kind = 'pass';
+  assert.throws(() => u.validateCatalog(disfrazado), /FAIL/);
+});
+
+test('FAIL stays closed without the full weeks or as a seasonal control', () => {
+  const { publication, views } = fixtureCatalog();
+  for (const weeks of [0, 1, 3]) {
+    const v = makeView({ id: 'pass_e66', verdict: 'FAIL', weeks, label: FAIL_LABEL });
     assert.throws(() => u.makeCatalog({ legacy: LEGACY, publication, views: { ...views, pass_e66: v } }), /FAIL/);
     assert.throws(() => u.statusFromView(v), /FAIL/);
   }
-  const c = u.makeCatalog({ legacy: LEGACY, publication, views });
-  assert.throws(() => u.normalizeDataset(u.catalogEntry(c, 'pass_e66'), makeView({ id: 'pass_e66', verdict: 'FAIL', weeks: 4 })), /FAIL/);
+  const control = { ...makeView({ id: 'pass_e66', verdict: 'FAIL', weeks: 4, label: FAIL_LABEL }), caida_al_control: { motor: 'seasonal_naive_lag52' } };
+  assert.throws(() => u.statusFromView(control), /control/);
+  // una etiqueta de control en un FAIL no lo convierte en control: sigue siendo fail
+  assert.equal(u.statusFromView(makeView({ verdict: 'FAIL', weeks: 4, label: CONTROL_LABEL })).kind, 'fail');
   assert.throws(() => u.statusFromView(makeView({ verdict: 'control_only' })), /desconocido/);
 });
 
@@ -431,7 +455,8 @@ test('real: every published disease and series uses status from current views', 
     assert.equal(e.label, v.nombre_completo);
     assert.equal(e.labelShort, v.display_name);
     assert.ok(e.cie, `${e.id} sin CIE`);
-    if (v.portafolio_igual_al_control === true || /control estacional/i.test(v.publication_label)) assert.equal(e.status.kind, 'control', e.id);
+    if (v.verdict === 'FAIL') assert.equal(e.status.kind, 'fail', e.id);
+    else if (v.portafolio_igual_al_control === true || /control estacional/i.test(v.publication_label)) assert.equal(e.status.kind, 'control', e.id);
     else if (v.verdict === 'INCOMPLETE') assert.equal(e.status.kind, 'pending', e.id);
     const nat = v.series['nacional|mx|general'];
     assert.equal(e.national.general.forecastTotal, nat.pronostico_52_total, e.id);
@@ -451,7 +476,8 @@ test('real: every published disease and series uses status from current views', 
   assert.equal(selected.length, Object.keys(inputs.views).length);
   assert.equal(selected.filter((m) => m.gallery_enabled === false).length,
     inputs.publication.releases.filter((m) => u.isPublishedMember(m) && m.gallery_enabled === false).length);
-  assert.deepEqual(Object.keys(c.summary.statusCounts), ['legacy', 'control', 'pending', 'pass']);
+  assert.deepEqual(Object.keys(c.summary.statusCounts), ['legacy', 'control', 'pending', 'pass', 'fail']);
+  assert.equal(c.summary.statusCounts.fail, Object.values(inputs.views).filter(v => v.verdict === 'FAIL').length);
   assert.equal(c.summary.statusCounts.legacy, 4);
   assert.equal(c.summary.statusCounts.pass, Object.values(inputs.views).filter(v => v.verdict === 'PASS').length);
   // el catálogo de instalación trae 0/4 en todos los pendientes; la vista manda

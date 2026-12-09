@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="only light" />
   <title>EpiForecast-MX — Fiebre paratifoidea (A01.1-A01.4) · Pronóstico semanal</title>
-  <meta name="description" content="Pronóstico semanal de casos de fiebre paratifoidea (CIE-10 A01.1-A01.4) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <meta name="description" content="Pronóstico semanal de casos de fiebre paratifoidea (CIE-10 A01.1-A01.4) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva NO superada (se publica con esa advertencia), sin intervalos de incertidumbre." />
   <link rel="canonical" href="https://epiforecast.mx/paratifoidea_a011.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://epiforecast.mx/paratifoidea_a011.html" />
   <meta property="og:title" content="EpiForecast-MX — Fiebre paratifoidea (A01.1-A01.4) · Pronóstico semanal" />
-  <meta property="og:description" content="Pronóstico semanal de casos de fiebre paratifoidea (CIE-10 A01.1-A01.4) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <meta property="og:description" content="Pronóstico semanal de casos de fiebre paratifoidea (CIE-10 A01.1-A01.4) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva NO superada (se publica con esa advertencia), sin intervalos de incertidumbre." />
   <meta property="og:image" content="https://epiforecast.mx/og-image.png" />
   <meta property="og:locale" content="es_MX" />
   <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="assets/site/site.css?v=5">
-<link rel="stylesheet" href="disease.css?v=20261125u1">
+<link rel="stylesheet" href="disease.css?v=20261209f1">
 
 </head>
 <body class="disease-page">
@@ -180,7 +180,7 @@
       </div>
       <div class="callout">
         <h3>Qué significa y qué no</h3>
-        <p>Es un pronóstico de <strong>casos reportados</strong> al sistema de vigilancia, no de la frecuencia de fiebre paratifoidea en la población. Al no tener intervalos de incertidumbre, las cifras deben leerse como estimaciones puntuales. La comparación con lo observado se actualizará con cada boletín nuevo sin reentrenar los modelos. <strong>Error en la prueba de 2025:</strong> en esa prueba retrospectiva su error en el total nacional fue sMAPE 22.7, frente a 27.6 del control estacional, y en las series por estado y sexo, 62.1 frente a 71.1. La regla pedía no empeorar al control más de 10 % en el total nacional ni más de 5 % en las series. Son errores sobre semanas de 2025 que ya estaban observadas, no el desempeño del pronóstico publicado: ése se medirá con las semanas posteriores al origen.</p>
+        <p>Es un pronóstico de <strong>casos reportados</strong> al sistema de vigilancia, no de la frecuencia de fiebre paratifoidea en la población. Al no tener intervalos de incertidumbre, las cifras deben leerse como estimaciones puntuales. La comparación con lo observado se actualizará con cada boletín nuevo sin reentrenar los modelos. <strong>Error en la prueba de 2025:</strong> en esa prueba retrospectiva su error en el total nacional fue sMAPE 22.7, frente a 27.6 del control estacional, y en las series por estado y sexo, 62.1 frente a 71.1. La regla pedía no empeorar al control más de 10 % en el total nacional ni más de 5 % en las series. Son errores sobre semanas de 2025 que ya estaban observadas, no el desempeño del pronóstico publicado: ése ya se midió con las semanas posteriores al origen y no superó la validación prospectiva (4 de 4 semanas, veredicto FAIL).</p>
         <p class="pico-heredado" data-pico="Michoacán|2026-W32"><strong>Un pico heredado de la fuente.</strong> En la semana epidemiológica 2026-W32 el boletín imprimió 121 casos de Michoacán, frente a 15 y 1 en las semanas vecinas (mediana semanal de la entidad: 2). Los motores de esa serie repiten o promedian semanas de años anteriores, así que el pronóstico de 2027-W32 trae 112 casos de Michoacán: 62.1 % de los 180.4 nacionales de esa semana, 2.6 veces la mediana semanal del horizonte nacional (70.4). El valor es fiel a la fuente y su causa no está establecida; esa semana no debe leerse como un aumento esperado. El dato y el pronóstico se publican sin modificar.</p>
         <p class="aviso-fuente" data-aviso="Michoacán|2026-W32|sostenido"><strong>Un pico que la fuente conserva.</strong> Los 121 casos de Michoacán en 2026-W32 siguen en el acumulado anual: 250 antes, 372 con esa semana y 398 en 2026_sem43, el último boletín disponible. Los motores de esa serie repiten o promedian semanas de años anteriores: el pronóstico de 2027-W32 trae 112 casos de Michoacán, de unos 180 nacionales. Esa semana no debe leerse como un aumento esperado.</p>
         <p class="mono-meta" id="releaseMeta"></p>
@@ -226,7 +226,7 @@
 <!-- site:footer:end -->
 
   <script src="assets/vendor/chart.js-4.4.7/chart.umd.js"></script>
-  <script src="assets/site/estado-ficha.js?v=6"></script>
+  <script src="assets/site/estado-ficha.js?v=7"></script>
   <script>
   (function () {
     'use strict';
@@ -401,7 +401,7 @@
       $('stWeeks').textContent = nac.oos.semanas;
       const motores = Object.keys(V.engines);
       $('mtEngines').textContent = `${motores.length} motores (${motores.map(motor).join(', ')})`;
-      $('mtVerdict').textContent = V.verdict === 'INCOMPLETE' ? 'en curso' : V.verdict;
+      $('mtVerdict').textContent = V.verdict === 'INCOMPLETE' ? 'en curso' : V.verdict === 'FAIL' ? 'NO superada (FAIL)' : V.verdict;
       $('mtWeeks').textContent = `${V.weeks_available} de ${V.weeks_required}`;
       $('releaseMeta').textContent = `Release ${V.release_id} · observación ${V.observation_dataset_id}`;
     }

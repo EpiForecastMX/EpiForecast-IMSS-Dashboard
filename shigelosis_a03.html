@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="only light" />
   <title>EpiForecast-MX — Shigelosis (A03) · Pronóstico semanal</title>
-  <meta name="description" content="Pronóstico semanal de casos de shigelosis (CIE-10 A03) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <meta name="description" content="Pronóstico semanal de casos de shigelosis (CIE-10 A03) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva NO superada (se publica con esa advertencia), sin intervalos de incertidumbre." />
   <link rel="canonical" href="https://epiforecast.mx/shigelosis_a03.html" />
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://epiforecast.mx/shigelosis_a03.html" />
   <meta property="og:title" content="EpiForecast-MX — Shigelosis (A03) · Pronóstico semanal" />
-  <meta property="og:description" content="Pronóstico semanal de casos de shigelosis (CIE-10 A03) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva en curso, sin intervalos de incertidumbre." />
+  <meta property="og:description" content="Pronóstico semanal de casos de shigelosis (CIE-10 A03) reportados al SINAVE para las 32 entidades de México, por sexo, a 52 semanas. Validación prospectiva NO superada (se publica con esa advertencia), sin intervalos de incertidumbre." />
   <meta property="og:image" content="https://epiforecast.mx/og-image.png" />
   <meta property="og:locale" content="es_MX" />
   <meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="assets/site/site.css?v=5">
-<link rel="stylesheet" href="disease.css?v=20261125u1">
+<link rel="stylesheet" href="disease.css?v=20261209f1">
 
 </head>
 <body class="disease-page">
@@ -224,7 +224,7 @@
 <!-- site:footer:end -->
 
   <script src="assets/vendor/chart.js-4.4.7/chart.umd.js"></script>
-  <script src="assets/site/estado-ficha.js?v=6"></script>
+  <script src="assets/site/estado-ficha.js?v=7"></script>
   <script>
   (function () {
     'use strict';
@@ -399,7 +399,7 @@
       $('stWeeks').textContent = nac.oos.semanas;
       const motores = Object.keys(V.engines);
       $('mtEngines').textContent = `${motores.length} motores (${motores.map(motor).join(', ')})`;
-      $('mtVerdict').textContent = V.verdict === 'INCOMPLETE' ? 'en curso' : V.verdict;
+      $('mtVerdict').textContent = V.verdict === 'INCOMPLETE' ? 'en curso' : V.verdict === 'FAIL' ? 'NO superada (FAIL)' : V.verdict;
       $('mtWeeks').textContent = `${V.weeks_available} de ${V.weeks_required}`;
       $('releaseMeta').textContent = `Release ${V.release_id} · observación ${V.observation_dataset_id}`;
     }

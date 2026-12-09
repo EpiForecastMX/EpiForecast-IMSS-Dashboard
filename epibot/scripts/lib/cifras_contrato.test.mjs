@@ -541,7 +541,12 @@ console.log('\nVistas publicadas: la etiqueta dice lo que dice el veredicto');
     [{ ...base, verdict: 'CONTROL_ONLY', caida_al_control: {}, publication_label: 'Control estacional publicado: portafolio rechazado' }, false, 'control publicado'],
     [{ ...base, publication_label: 'Validación prospectiva en curso (0/4 semanas)' }, true, 'etiqueta congelada en 0/4'],
     [{ ...base, verdict: 'FAIL', publication_label: 'Validación prospectiva superada (4/4 semanas)' }, true, 'FAIL con etiqueta de superada'],
-    [{ ...base, verdict: 'FAIL', publication_label: 'Validación prospectiva NO superada (4/4 semanas)' }, true, 'FAIL con etiqueta fiel'],
+    // Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL 4/4 con su etiqueta fiel se publica.
+    [{ ...base, weeks_available: 4, verdict: 'FAIL', publication_label: 'Validación prospectiva NO superada (4/4 semanas) · pronóstico puntual sin intervalos' }, false, 'FAIL 4/4 con etiqueta fiel'],
+    [{ ...base, weeks_available: 4, verdict: 'FAIL', publication_label: 'Validación prospectiva superada (4/4 semanas)' }, true, 'FAIL 4/4 con etiqueta de superada'],
+    [{ ...base, weeks_available: 4, verdict: 'FAIL', publication_label: 'Validación prospectiva en curso (4/4 semanas)' }, true, 'FAIL 4/4 con etiqueta en curso'],
+    [{ ...base, weeks_available: 3, verdict: 'FAIL', publication_label: 'Validación prospectiva NO superada (3/4 semanas)' }, true, 'FAIL sin las semanas completas'],
+    [{ ...base, weeks_available: 4, verdict: 'FAIL', caida_al_control: {}, publication_label: 'Validación prospectiva NO superada (4/4 semanas)' }, true, 'FAIL presentado como control'],
     [{ ...base, verdict: 'PASS', publication_label: 'Validación prospectiva en curso (1/4 semanas)' }, true, 'PASS con etiqueta en curso'],
     [{ ...base, caida_al_control: {}, publication_label: 'Validación prospectiva en curso (1/4 semanas)' }, true, 'control presentado como validación'],
   ];

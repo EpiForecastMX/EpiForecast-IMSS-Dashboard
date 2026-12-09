@@ -11,18 +11,28 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const leer = (rel) => readFileSync(resolve(root, rel), 'utf8');
-const { bloques, proporcion } = await import('../scripts/home_senales.mjs');
+const { bloques, proporcion, fraseMezcla } = await import('../scripts/home_senales.mjs');
 const html = leer('index.html');
 
 test('la portada está al día con la foto vigente del radar', () => {
   execFileSync('node', [resolve(root, 'scripts/home_senales.mjs'), '--check'], { cwd: root });
 });
 
-test('proporción: originales + con modelo + controles = publicados, y el control nunca se cuenta como modelo', () => {
+test('proporción: originales + con modelo + NO superadas + controles = publicados, y el control nunca se cuenta como modelo', () => {
   const p = proporcion();
-  assert.equal(p.originales + p.modelo + p.control, p.total);
+  assert.equal(p.originales + p.modelo + p.fallidos + p.control, p.total);
   assert.equal(p.control, 97);
-  assert.match(html, new RegExp(`${p.modelo} con un modelo que superó su prueba de 2025 y <strong>${p.control} controles estacionales, no validados</strong>`));
+  const medio = p.fallidos ? `, ${p.fallidos} con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas</strong> \\(publicados con esa advertencia\\)` : '';
+  assert.match(html, new RegExp(`${p.modelo} con un modelo que superó su prueba de 2025${medio} y <strong>${p.control} controles estacionales, no validados</strong>`));
+});
+
+// Orden del autor (9-dic-2026, «Publicar con FAIL»): los FAIL se cuentan aparte en la portada.
+test('mezcla: con FAIL publicados la frase los cuenta aparte; sin ellos no cambia', () => {
+  const sin = fraseMezcla({ total: 146, originales: 4, modelo: 45, control: 97, fallidos: 0 });
+  assert.equal(sin, 'De los 146: cuatro originales, 45 con un modelo que superó su prueba de 2025 y <strong>97 controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.');
+  const con = fraseMezcla({ total: 146, originales: 4, modelo: 35, control: 97, fallidos: 10 });
+  assert.match(con, /35 con un modelo que superó su prueba de 2025, 10 con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas<\/strong>/);
+  assert.doesNotMatch(con, /en curso/);
 });
 
 test('señales: mismas cifras que el radar, estado explícito, enlace a su ficha y línea de ayuda si hay un tema sensible', () => {

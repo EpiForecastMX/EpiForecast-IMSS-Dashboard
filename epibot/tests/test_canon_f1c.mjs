@@ -28,8 +28,9 @@ test('1.3 ningún control ni modelo desviado en «lo que más se espera que suba
   for (const n of controles) assert.doesNotMatch(sube, new RegExp(`\\*\\*${n.replace(/[()]/g, '\\$&')}\\*\\*`), `control en el bloque de alzas: ${n}`);
   assert.doesNotMatch(sube, /Leptospirosis|Hepatitis vírica A/);
   assert.match(t, /\*\*Controles estacionales, sin modelo validado:\*\*/);
-  // Boletín 46: una semana más y seis releases retirados (136 → 130).
-  assert.match(t, /Comparo 130 padecimientos, 108 con datos hasta la semana 45 \(8 al 14 de noviembre de 2026\) y 22 con datos hasta la semana 46 \(15 al 21 de noviembre de 2026\)\. Dejo fuera/);
+  // Boletín 47: los mismos 130 (142 del runner menos 12 temas sensibles); 108 con último observado W46 y 22 con W47
+  // (resumen_padecimientos.json, campo «ultimo»: 2026-11-16 y 2026-11-23).
+  assert.match(t, /Comparo 130 padecimientos, 108 con datos hasta la semana 46 \(15 al 21 de noviembre de 2026\) y 22 con datos hasta la semana 47 \(22 al 28 de noviembre de 2026\)\. Dejo fuera/);
   const g = JSON.parse(t.match(/<!--ALZA:(.*?)-->/)[1]);
   assert.equal(g.modo, 'cambio');
   assert.ok(g.filas.every((x) => x.serie && x.serie.o.length === 12 && x.serie.f.length === 4));
@@ -37,10 +38,15 @@ test('1.3 ningún control ni modelo desviado en «lo que más se espera que suba
 });
 
 test('1.5 confiabilidad coherente: desvío grande con una semana baja la confiabilidad; PASS no dice «acertó»; asma explica su semana no prospectiva', async () => {
-  assert.match(await pide('hepatitis A en el país'), /no hay una señal clara de cambio[\s\S]*en las semanas ya comprobadas se ha pasado[\s\S]*\*\*Confiabilidad: baja aquí\.\*\*/);
+  // Boletín 47: hepatitis A completó su validación con FAIL; el desvío de un modelo aún en curso se prueba con
+  // tricomoniasis (INCOMPLETE, 3 semanas: 903 esperados frente a 635 observados).
+  assert.match(await pide('tricomoniasis en el país'), /no hay una señal clara de cambio[\s\S]*en las semanas ya comprobadas se ha pasado[\s\S]*\*\*Confiabilidad: baja aquí\.\*\* El modelo superó su prueba, pero en esta serie se ha desviado/);
+  const hepA = await pide('hepatitis A en el país');
+  assert.match(hepA, /no hay una señal clara de cambio[\s\S]*en las semanas ya comprobadas se ha pasado[\s\S]*\*\*Confiabilidad: baja\.\*\* No superó su validación prospectiva frente al control estacional/);
+  assert.doesNotMatch(hepA, /Confiabilidad: baja aquí|superó su prueba, pero|en curso/);
   const ob = await pide('obesidad en el país');
   assert.match(ob, /no fue peor que el control estacional/);
   assert.doesNotMatch(ob, /acertó/);
-  // Boletín 46: asma completó sus cuatro semanas; la semana 42 sigue declarada como no prospectiva.
-  assert.match(await pide('¿qué tan confiable es el pronóstico de asma?'), /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir el pronóstico: cuenta como observada, no como prospectiva\. Sólo las prospectivas \(3\)/);
+  // Boletín 47: asma tiene observadas W42 a W46; la semana 42 sigue declarada como no prospectiva y quedan 4 prospectivas.
+  assert.match(await pide('¿qué tan confiable es el pronóstico de asma?'), /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir el pronóstico: cuenta como observada, no como prospectiva\. Sólo las prospectivas \(4\)/);
 });

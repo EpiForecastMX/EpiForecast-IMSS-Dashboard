@@ -4,7 +4,8 @@
  * sólo maqueta la lectura de una ficha (título, estado, cifras, controles, gráfica, tablas y método).
  * El estado científico se distingue por texto explícito y por color de apoyo, desde la vista que carga
  * la ficha (assets/site/estado-ficha.js pone data-publication-kind en #statusCard): superada en verde,
- * en curso en azul neutro, control estacional en ocre; cargando, error o veredicto desconocido, neutro.
+ * en curso en azul neutro, control estacional en ocre, NO superada en rojo sobrio; cargando, error o
+ * veredicto desconocido, neutro.
  * Ninguna regla oculta contenido.
  * Las gráficas vivas las dibuja el script de cada ficha; aquí sólo su caja y su leyenda.
  */
@@ -34,6 +35,8 @@
 .status-card[data-publication-kind="pass"] { --estado-bg: var(--mint); --estado-ink: #235a3f; --estado-border: #b9d4c2; }
 .status-card[data-publication-kind="pending"] { --estado-bg: #eef3fa; --estado-ink: #24497a; --estado-border: #c7d6ea; }
 .status-card[data-publication-kind="control"] { --estado-bg: var(--gold-soft); --estado-ink: var(--gold-ink); --estado-border: #dacba6; }
+/* Validación prospectiva NO superada (orden del autor, 9-dic-2026, «Publicar con FAIL»): alerta sobria, nunca verde. */
+.status-card[data-publication-kind="fail"] { --estado-bg: #fbeceb; --estado-ink: #8a1f1b; --estado-border: #e8c4c1; }
 .disease-page :where(h1, h2, h3, h4, p, ul, figure) { margin: 0; }
 .disease-page main { display: block; }
 .disease-page .wrap { max-width: 1200px; }

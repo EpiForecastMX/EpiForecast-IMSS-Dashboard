@@ -35,7 +35,7 @@ for (const [nombre, t] of [['claro', claro], ['oscuro', oscuro]]) {
         assert.ok(contraste(t[k], t[fondo]) >= 3, `${k} sobre ${fondo}: ${contraste(t[k], t[fondo]).toFixed(2)}`);
       }
     }
-    for (const [tx, fo] of [['on-accent', 'green'], ['chip-ink', 'mint'], ['chip-pass-ink', 'chip-pass-bg'], ['chip-legacy-ink', 'chip-legacy-bg'],
+    for (const [tx, fo] of [['on-accent', 'green'], ['chip-ink', 'mint'], ['chip-pass-ink', 'chip-pass-bg'], ['chip-legacy-ink', 'chip-legacy-bg'], ['chip-fail-ink', 'chip-fail-bg'],
       ['gold-ink', 'gold-soft'], ['danger', 'error-bg']]) {
       assert.ok(contraste(t[tx], t[fo]) >= 4.5, `${tx} sobre ${fo}: ${contraste(t[tx], t[fo]).toFixed(2)}`);
     }

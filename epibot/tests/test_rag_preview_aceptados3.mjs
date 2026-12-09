@@ -73,7 +73,11 @@ test('mal del pinto: el estado declara error alto de la prueba y cambio de nivel
   const a = r.answer;
   const wa = VISTA_PINTO.weeks_available ?? 0;
   const wr = VISTA_PINTO.weeks_required ?? 4;
-  assert.match(a, /todavía no está validado/);
+  // Boletín 47 (9-dic-2026): su validación prospectiva se completó con FAIL; se publica con esa advertencia.
+  assert.equal(VISTA_PINTO.verdict, 'FAIL');
+  assert.match(a, /el pronóstico no superó la validación prospectiva \(4 de 4 semanas, veredicto FAIL\)/);
+  assert.match(a, /no quedó validado; se publica con esa advertencia/);
+  assert.doesNotMatch(a, /todavía no está validado|en curso/);
   assert.doesNotMatch(a, /(?<!no )(está|fue) validad[oa]/);
   assert.match(a, /sMAPE 111\.3, frente a 115\.8 del control estacional/);
   assert.match(a, /no que el pronóstico sea preciso/);
@@ -167,7 +171,20 @@ test('otros aceptados: estado desde vista y ficha, sin métricas que su página 
   const { r } = await consultar('¿está validada la vulvovaginitis?', { sinClave: true });
   assert.equal(r.retrieval, 'vista');
   assert.match(r.answer, /Superó la prueba de 2025 frente al control estacional\./);
-  assert.match(r.answer, /todavía no está validado/);
+  // Boletín 47 (9-dic-2026): vulvovaginitis y paratifoidea completaron su validación prospectiva con FAIL. La nota de la
+  // ficha, escrita al emitir («ése se medirá con las semanas posteriores al origen»), se corrigió en la propia ficha
+  // al registrarse el FAIL; la función conserva la reescritura para las fichas que aún no se corrigen.
+  for (const id of ['vulvovaginitis_n76', 'paratifoidea_a011']) {
+    const v = JSON.parse(readFileSync(new URL(`publication/${id}/vista.json`, raiz), 'utf8'));
+    assert.deepEqual([v.verdict, v.weeks_available, v.weeks_required], ['FAIL', 4, 4], id);
+  }
+  for (const f of ['vulvovaginitis_n76.html', 'paratifoidea_a011.html']) {
+    assert.ok(fichaPlana(f).includes('ése ya se midió con las semanas posteriores al origen y no superó la validación prospectiva (4 de 4 semanas, veredicto FAIL).'), f);
+    assert.ok(!fichaPlana(f).includes('se medirá con las semanas posteriores'), f);
+  }
+  assert.match(r.answer, /el pronóstico no superó la validación prospectiva \(4 de 4 semanas, veredicto FAIL\)/);
+  assert.match(r.answer, /ése ya se midió con las semanas posteriores al origen y no superó la validación prospectiva \(4 de 4 semanas, veredicto FAIL\)\./);
+  assert.doesNotMatch(r.answer, /se medirá|todavía no está validado|en curso/);
   // La prueba retrospectiva sale de la nota de su ficha (generada desde el acceptance.json sellado), no de la función:
   // cada sMAPE citado está en la ficha y ninguno se presenta como desempeño fuera de muestra.
   assert.match(r.answer, /\*\*Error en la prueba de 2025:\*\* en esa prueba retrospectiva su error en el total nacional fue sMAPE 8\.9, frente a 11\.4 del control estacional/);
@@ -179,6 +196,8 @@ test('otros aceptados: estado desde vista y ficha, sin métricas que su página 
   assert.match(p, /sMAPE 22\.7, frente a 27\.6 del control estacional/);
   assert.ok(fichaPlana('paratifoidea_a011.html').includes('sMAPE 22.7, frente a 27.6 del control estacional'));
   assert.match(p, /Un pico que la fuente conserva\./);
+  assert.match(p, /veredicto FAIL/);
+  assert.doesNotMatch(p, /se medirá|todavía no está validado|en curso/);
   assert.equal(p.match(/Un pico que la fuente conserva\./g).length, 1, 'el aviso de la fuente no se duplica');
 });
 

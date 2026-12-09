@@ -6,7 +6,9 @@
 //   * sólo miembros lifecycle=published, mode=public, visible!==false y canal web si se declara;
 //     gallery_enabled NO filtra;
 //   * estado, semanas, origen, corte y emisión de un release salen de SU vista actual;
-//     vista ausente, identidad distinta, esquema desconocido o veredicto FAIL fallan cerrados;
+//     vista ausente, identidad distinta, esquema desconocido o veredicto desconocido fallan cerrados;
+//   * un veredicto FAIL (orden del autor, 9-dic-2026, «Publicar con FAIL») se publica como 'fail':
+//     «Validación prospectiva NO superada», nunca como superada, en curso ni control;
 //   * los controles (verdict INCOMPLETE con publication_label de control estacional) se
 //     distinguen como 'control', nunca como validación en curso;
 //   * null = sin dato, 0 es valor real y los negativos se conservan;
@@ -23,7 +25,7 @@ export const PUBLICATION_SCHEMA = 'publication_install.v1';
 export const SPARK_WEEKS = 26;
 
 const SEX_IDS = SEXOS.map((s) => s.id);
-const STATUS_KINDS = Object.freeze(['legacy', 'control', 'pending', 'pass']);
+const STATUS_KINDS = Object.freeze(['legacy', 'control', 'pending', 'pass', 'fail']);
 const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 const ID_RE = /^[a-z0-9_]{1,80}$/;
 
@@ -185,7 +187,7 @@ export function recentOf(oos) {
   return { weeks: oos.semanas, observed: oos.observado_total, expected: oos.pronostico_total, biasPct: isNum(oos.sesgo_pct) ? oos.sesgo_pct : null };
 }
 
-/** Estado visible desde LA VISTA actual. FAIL o veredictos desconocidos lanzan. */
+/** Estado visible desde LA VISTA actual. Veredictos desconocidos lanzan; un FAIL sólo con sus semanas completas. */
 export function statusFromView(view) {
   const verdict = view?.verdict;
   if (typeof view?.publication_label !== 'string' || !view.publication_label) fail(`vista ${view?.disease_id} sin publication_label`);
@@ -198,8 +200,13 @@ export function statusFromView(view) {
   // Contrato canónico (epibot/scripts/lib/candidate.mjs VERDICTS): INCOMPLETE, PASS, FAIL, CONTROL_ONLY.
   // CONTROL_ONLY es siempre control (aunque traiga 4/4), nunca pass; verdict y label se conservan literales.
   let kind;
-  if (verdict === 'FAIL') fail(`vista ${view.disease_id} con veredicto FAIL: no se publica en el tablero`);
-  else if (verdict === 'PASS') kind = 'pass';
+  // Orden del autor (9-dic-2026, «Publicar con FAIL»): el FAIL se muestra tal cual, con sus semanas completas; los
+  // criterios del gate no cambian y nunca se pinta como superada, en curso ni control.
+  if (verdict === 'FAIL') {
+    if (weeksRequired < 1 || weeksAvailable !== weeksRequired) fail(`vista ${view.disease_id} con veredicto FAIL sin las semanas completas (${weeksAvailable}/${weeksRequired})`);
+    if (view.caida_al_control || view.portafolio_igual_al_control === true) fail(`vista ${view.disease_id}: un FAIL no puede ser control estacional`);
+    kind = 'fail';
+  } else if (verdict === 'PASS') kind = 'pass';
   else if (verdict === 'CONTROL_ONLY') kind = 'control';
   else if (verdict === 'INCOMPLETE') kind = CONTROL_RE.test(label) ? 'control' : 'pending';
   else fail(`vista ${view.disease_id} con veredicto desconocido: ${verdict}`);
@@ -453,7 +460,7 @@ export function validateCatalog(catalog) {
     const st = d.status;
     if (!st || !STATUS_KINDS.includes(st.kind) || typeof st.label !== 'string') fail(`${where}: estado inválido`);
     if ((d.kind === 'legacy') !== (st.kind === 'legacy')) fail(`${where}: estado incompatible con kind`);
-    if (st.verdict === 'FAIL') fail(`${where}: veredicto FAIL no publicable`);
+    if ((st.verdict === 'FAIL') !== (st.kind === 'fail')) fail(`${where}: veredicto FAIL y estado ${st.kind} no coinciden`);
     checkWeek(d.origin, `${where}.origin`);
     checkWeek(d.lastObservation, `${where}.lastObservation`);
     if (d.lastIndex !== null && !isIso(d.lastIndex)) fail(`${where}: lastIndex inválido`);

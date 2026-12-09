@@ -148,8 +148,9 @@ export function confiabilidad(v, x, esControl, r = null) {
       'No es un modelo validado: repite el año anterior.');
   }
   if (v.verdict === 'FAIL') {
-    return conBreve('baja', `**Confiabilidad: baja.** No superó la comprobación con datos reales posteriores a su emisión.${comprobado}${sinRango}`,
-      'No superó la comprobación con datos reales.');
+    // Orden del autor (9-dic-2026, «Publicar con FAIL»): se publica, con la advertencia de que no superó la validación.
+    return conBreve('baja', `**Confiabilidad: baja.** No superó su validación prospectiva: en las ${v.weeks_required} semanas reales posteriores a su emisión no cumplió el criterio frente al control estacional. Se publica con esa advertencia.${comprobado}${sinRango}`,
+      'No superó su validación prospectiva frente al control estacional.');
   }
   // Plan canónico 1.5: también con una sola semana, si el desvío es grande (más de 50 %) y hay al menos 20 casos.
   const desvio2 = o.semanas >= 2 && Math.abs(o.sesgo_pct) > 20 && Math.max(o.observado_total, o.pronostico_total) >= 10;

@@ -1051,12 +1051,15 @@ export function problemasDePortada(indexHtml, hero, kb, hayBento) {
 
 // --- Vistas publicadas: la etiqueta dice lo que dice el veredicto (7-nov-2026) ---
 // El productor semanal no pasa por `revisa_releases`, así que este es el último freno antes de
-// publicar: corre en cada build. Un FAIL no se pinta, y una etiqueta congelada en 0/4 con semanas
-// ya observadas tampoco.
+// publicar: corre en cada build. Una etiqueta congelada en 0/4 con semanas ya observadas no se pinta.
+// Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL se publica, pero sólo con las semanas
+// completas (4/4) y la etiqueta «Validación prospectiva NO superada»; nunca como control ni como
+// validación superada o en curso.
 const INICIO_ETIQUETA = {
   PASS: 'Validación prospectiva superada',
   INCOMPLETE: 'Validación prospectiva en curso',
   CONTROL_ONLY: 'Publicado el control: sin contraste prospectivo',
+  FAIL: 'Validación prospectiva NO superada',
 };
 
 export function problemasDeVistaPublicada(archivo, v) {
@@ -1064,6 +1067,16 @@ export function problemasDeVistaPublicada(archivo, v) {
     return [`${archivo}: veredicto ${v.verdict} no es publicable`];
   }
   const etiqueta = String(v.publication_label ?? '');
+  if (v.verdict === 'FAIL') {
+    const p = [];
+    if (!Number.isInteger(v.weeks_required) || v.weeks_required < 1 || v.weeks_available !== v.weeks_required) {
+      p.push(`${archivo}: un FAIL exige las semanas completas y trae ${v.weeks_available}/${v.weeks_required}`);
+    }
+    if (v.caida_al_control || v.portafolio_igual_al_control === true) {
+      p.push(`${archivo}: un FAIL no puede presentarse como control estacional`);
+    }
+    if (p.length) return p;
+  }
   // alta_b44 (19-nov-2026): un portafolio igual al control (un año de historia) sólo puede ser el control estacional, sin
   // caída tras rechazo, y el catálogo del EpiBot debe declararlo para que ninguna superficie lo pinte «en curso».
   if (v.portafolio_igual_al_control === true) {

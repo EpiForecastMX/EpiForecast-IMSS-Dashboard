@@ -19,10 +19,10 @@ await import('../js/release_catalog.js');
 const { soloProspectivas } = await import('../js/obesidad_kb.js');
 const vista = (id) => JSON.parse(readFileSync(new URL(`publication/${id}/vista.json`, raiz), 'utf-8'));
 
-test('asma: W42 ya era pública; sólo W43 a W45 son prospectivas (8,196 frente a 9,650.5, sMAPE 16.4 %)', () => {
+test('asma: W42 ya era pública; sólo W43 a W46 son prospectivas (10,887 frente a 12,956.1, sMAPE 17.4 %)', () => {
   const v = vista('asma_j45'), x = v.series['nacional|mx|general'];
   const p = soloProspectivas(v, x, ['2026-W42']);
-  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [3, 8196, 9650.5, 16.4]); // boletín 46
+  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [4, 10887, 12956.1, 17.4]); // boletín 47: observadas W42 a W46
   // Sin semanas excluidas, coincide con el sMAPE publicado de la vista.
   const todo = soloProspectivas(v, x, []);
   assert.equal(todo.semanas, x.oos.semanas);
@@ -47,5 +47,5 @@ test('la respuesta del EpiBot sobre asma separa la semana no prospectiva', async
   const texto = JSON.stringify(r);
   assert.match(texto, /sMAPE/, 'la ficha del EpiBot trae el desempeño');
   assert.match(texto, /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir el pronóstico/);
-  assert.match(texto, /Sólo las prospectivas \(3\): sMAPE \*\*16\.4 %\*\*/);
+  assert.match(texto, /Sólo las prospectivas \(4\): sMAPE \*\*17\.4 %\*\* \(10,887 observados frente a 12,956 pronosticados\)/);
 });

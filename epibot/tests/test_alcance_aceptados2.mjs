@@ -1,7 +1,7 @@
 /**
  * Mal del pinto (A67) y vulvovaginitis (N76), aceptados en su prueba única de 2025 (alta20c, 15-nov-2026): validación
- * prospectiva en curso (0 de 4), nunca PASS ni control. Vulvovaginitis no tiene desglose por sexo (37 series) y el bot
- * lo dice si se pide un sexo; «vaginitis» o una vulvovaginitis con agente nombrado (candidiásica, por tricomonas)
+ * prospectiva completa desde el boletín 47 con veredicto FAIL (publicado con su advertencia), nunca validado ni control.
+ * Vulvovaginitis no tiene desglose por sexo (37 series) y el bot lo dice si se pide un sexo; «vaginitis» o una vulvovaginitis con agente nombrado (candidiásica, por tricomonas)
  * piden precisar, porque la candidiasis urogenital (B37.3-B37.4) es otro bloque publicado y la tricomoniasis no se
  * modela. La ficha de mal del pinto declara su error absoluto alto y el cambio de nivel de 2024 sin leerlo como menor
  * incidencia.
@@ -30,15 +30,37 @@ async function pregunta(q) {
   return { handler: r.handler, md: String(r.response ?? '') };
 }
 
-for (const [q, marca] of [['mal del pinto en Veracruz', 'MAL_DEL_PINTO_A67'], ['A67 en Tamaulipas', 'MAL_DEL_PINTO_A67'],
-  ['pronostico de mal del pinto', 'MAL_DEL_PINTO_A67'], ['vulvovaginitis en Jalisco', 'VULVOVAGINITIS_N76'],
-  ['vulvovaginitis inespecífica en Sonora', 'VULVOVAGINITIS_N76'], ['N76 en Puebla', 'VULVOVAGINITIS_N76'],
-  ['pronostico de vulvovaginitis', 'VULVOVAGINITIS_N76']]) {
-  test(`aceptado: «${q}» responde su release con validación en curso`, async () => {
+/*
+ * Boletín 47 (9-dic-2026): las cuatro semanas de la validación prospectiva se completaron. El veredicto se ancla aquí y se
+ * coteja con la vista publicada; un FAIL se publica con «Validación prospectiva NO superada» (orden del autor del 9-dic-2026)
+ * y, como un PASS, nunca se presenta como validación en curso ni como control.
+ */
+const vistaDe = (id) => JSON.parse(readFileSync(new URL(`../../publication/${id}/vista.json`, import.meta.url), 'utf-8'));
+function exigeVeredicto(md, id, veredicto, q) {
+  const v = vistaDe(id);
+  assert.equal(v.verdict, veredicto, `${id}: veredicto de la vista`);
+  assert.deepEqual([v.weeks_available, v.weeks_required], [4, 4], `${id}: semanas de la vista`);
+  assert.doesNotMatch(md, /Validación prospectiva en curso|validación prospectiva está en curso|control estacional, no validado|\bPASS\b/i, q);
+  if (veredicto === 'FAIL') {
+    assert.match(md, /\*\*Validación prospectiva NO superada\*\* \(4 de 4 semanas\)/, q);
+    assert.match(md, /No superó su validación prospectiva/, q);
+    assert.doesNotMatch(md, /Validación prospectiva superada|\*\*¿Está validado\?\*\* Sí/, q);
+  } else {
+    assert.match(md, /Validación prospectiva superada \(4\/4 semanas\)/, q);
+    assert.doesNotMatch(md, /NO superada|No superó su validación prospectiva/, q);
+  }
+}
+
+for (const [q, marca, id] of [['mal del pinto en Veracruz', 'MAL_DEL_PINTO_A67', 'mal_del_pinto_a67'],
+  ['A67 en Tamaulipas', 'MAL_DEL_PINTO_A67', 'mal_del_pinto_a67'], ['pronostico de mal del pinto', 'MAL_DEL_PINTO_A67', 'mal_del_pinto_a67'],
+  ['vulvovaginitis en Jalisco', 'VULVOVAGINITIS_N76', 'vulvovaginitis_n76'],
+  ['vulvovaginitis inespecífica en Sonora', 'VULVOVAGINITIS_N76', 'vulvovaginitis_n76'],
+  ['N76 en Puebla', 'VULVOVAGINITIS_N76', 'vulvovaginitis_n76'], ['pronostico de vulvovaginitis', 'VULVOVAGINITIS_N76', 'vulvovaginitis_n76']]) {
+  test(`aceptado: «${q}» responde su release con veredicto prospectivo FAIL`, async () => {
     const { md } = await pregunta(q);
     assert.match(md, new RegExp(marca), q);
-    assert.match(md, /Validación prospectiva en curso|validación prospectiva está en curso/i, q);
-    assert.doesNotMatch(md, /control estacional, no validado|\bPASS\b|CANDIDIASIS_B37/, q);
+    exigeVeredicto(md, id, 'FAIL', q);
+    assert.doesNotMatch(md, /CANDIDIASIS_B37/, q);
   });
 }
 

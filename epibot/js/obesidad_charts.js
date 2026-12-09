@@ -17,7 +17,7 @@
  */
 import { RELEASES, releaseDeId } from './release_config.js?v=63';
 import { semanaSiguiente } from './calendario_boletin.js?v=2';
-import { semanaTxt } from './resumen_llano.js?v=12';
+import { semanaTxt } from './resumen_llano.js?v=13';
 
 const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const has = (q, ks) => ks.some((k) => q.includes(k));
@@ -306,6 +306,9 @@ export function graficaObesidad(v, qn, ent = {}, opciones = {}) {
       metric: error ? 'sMAPE %' : 'casos' } };
   }
   if (tipo === 'entidades' && Array.isArray(opciones.valores) && opciones.valores.length) return barrasDelTexto(v, sexo, opciones);
+  // «¿Dónde sube más rápido?» sin ningún estado en la lista del texto: ninguna gráfica (antes caía en el total de 52 semanas
+  // de todos los estados, una gráfica que el texto no describe).
+  if (tipo === 'entidades' && opciones.ventana === 'ritmo') return null;
   if (tipo === 'entidades') {
     const filas = estados(v, sexo).sort((a, b) => b.pronostico_52_total - a.pronostico_52_total);
     return barrasEstados(v, filas, (e) => Math.round(e.pronostico_52_total), `Casos en ${v.horizon_weeks} semanas`, `casos ${esControlV(v) ? 'del control estacional' : 'pronosticados'} por estado, ${SEXO_NOMBRE[sexo]}`, 'Casos notificados, sin ajustar por población');

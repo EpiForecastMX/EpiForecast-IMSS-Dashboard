@@ -57,10 +57,13 @@ test('error fuera de muestra: 0 frente a 0 es «sin casos», sin semanas es «�
   assert.equal(E.errorOos({ semanas: 1, observado_total: 0, pronostico_total: 0, smape: 0 }, pct), 'sin casos');
   assert.equal(E.errorOos({ semanas: 0 }, pct), '—');
   assert.equal(E.errorOos({ semanas: 2, observado_total: 5402, pronostico_total: 6128.5, smape: 12.51 }, pct), '12.5 %');
-  // Tracoma y triquinosis tenían «0.0 %» por 0 frente a 0 en el nacional (dictamen de Fable).
+  // Tracoma y triquinosis tenían «0.0 %» por 0 frente a 0 en el nacional (dictamen de Fable). Con el boletín 47
+  // triquinosis registró un caso observado frente a 0 esperados: deja de ser «sin casos» y muestra su sMAPE.
   for (const id of ['tracoma_a71', 'triquinosis_b75']) {
-    const nac = vista(id).series['nacional|mx|general'];
-    if (nac?.oos?.semanas) assert.equal(E.errorOos(nac.oos, pct), 'sin casos', id);
+    const o = vista(id).series['nacional|mx|general']?.oos;
+    if (!o?.semanas) continue;
+    if (o.observado_total === 0 && o.pronostico_total === 0) assert.equal(E.errorOos(o, pct), 'sin casos', id);
+    else assert.notEqual(E.errorOos(o, pct), 'sin casos', id);
   }
 });
 
@@ -81,7 +84,7 @@ test('rótulos: el sMAPE nacional dice con cuántas semanas; en un control, tít
   E.rotulos(d, vista('varicela_b01'));
   // Decisión del autor (25-nov-2026): el sMAPE va junto a observados y esperados, con aviso si hay pocas semanas o casos.
   const nac = vista('varicela_b01').series['nacional|mx|general'].oos;
-  assert.equal(lab.textContent, `sMAPE nacional fuera de muestra · ${nac.semanas} semanas: ${new Intl.NumberFormat('es-MX').format(nac.observado_total)} observados frente a ${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(nac.pronostico_total)} esperados (pocas semanas o pocos casos: varía mucho)`);
+  assert.equal(lab.textContent, `sMAPE nacional fuera de muestra · ${nac.semanas} semanas: ${new Intl.NumberFormat('es-MX').format(nac.observado_total)} observados frente a ${new Intl.NumberFormat('es-MX', { maximumFractionDigits: 0 }).format(nac.pronostico_total)} esperados${nac.semanas < 4 || nac.observado_total + nac.pronostico_total < 20 ? ' (pocas semanas o pocos casos: varía mucho)' : ''}`);
   assert.equal(nodos['#explorador h2'].textContent, 'Control estacional frente a lo observado');
   assert.equal(nodos['.legend .sw-fc:txt'].textContent, 'Control, no validado');
   assert.equal(nodos['.legend .sw-band:txt'].textContent, 'Semanas ya observadas del control');
@@ -123,8 +126,8 @@ test('semanas no prospectivas: la ficha y el catálogo del EpiBot declaran las m
   E.aplica({ getAttribute: () => '2026-W42', setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.deepEqual([...E.noProspectivas()], ['2026-W42']);
   const p = E.soloProspectivas(s, v);
-  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [3, 8196, 9650.5, 16.4]); // boletín 46: tres semanas prospectivas
-  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(3\): sMAPE 16\.4 %$/);
+  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [4, 10887, 12956.1, 17.4]); // boletín 47: cuatro semanas prospectivas
+  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(4\): sMAPE 17\.4 %$/);
   E.aplica({ getAttribute: () => null, setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.doesNotMatch(E.rotuloOos(s.oos, 'sMAPE', s, v), /prospectiva/);
 });

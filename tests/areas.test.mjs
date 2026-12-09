@@ -48,8 +48,11 @@ test('un solo mapa de iconos de estado (galería, Dashboard y fichas) y el contr
   assert.match(leer('assets/dashboard/dashboard.mjs'), /from '\.\.\/site\/estado\.mjs'/);
   // La ficha (script clásico) repite la tabla: debe coincidir con el módulo.
   const ficha = leer('assets/site/estado-ficha.js');
-  for (const k of ['pass', 'pending', 'control']) assert.match(ficha, new RegExp(`${k}: '${ICONO_ESTADO[k]}'`), k);
+  for (const k of ['pass', 'pending', 'control', 'fail']) assert.match(ficha, new RegExp(`${k}: '${ICONO_ESTADO[k]}'`), k);
   assert.doesNotMatch(ficha, /control: 'i-estado-(validado|en-validacion)'/);
+  // Validación prospectiva NO superada (orden del autor, 9-dic-2026): nunca la palomita ni el reloj.
+  assert.equal(ICONO_ESTADO.fail, 'i-estado-rechazado');
+  assert.doesNotMatch(ficha, /fail: 'i-estado-(validado|en-validacion)'/);
 });
 
 test('fichas: los controles dicen su método y no «Modelos finales»; microdefiniciones; Línea de la Vida arriba en las sensibles', () => {

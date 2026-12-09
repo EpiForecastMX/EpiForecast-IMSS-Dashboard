@@ -22,12 +22,15 @@ const FICHAS = [...RELEASES, { id: 'dengue', page: 'dengue.html' }];
 
 // Una ficha de cada clase pedida por la auditoría.
 // Boletín 46: asma completó su validación (4/4, PASS) y pulmón se retiró; los relevan la diabetes en el embarazo
-// (pendiente) y el estómago (otra oncológica).
-const FIXTURE = { obesidad: 'pass', embarazo_diabetes_o24: 'pending', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_estomago_c16: 'onco' };
+// (pendiente) y el estómago (otra oncológica). Boletín 47: la diabetes en el embarazo completó su validación (PASS);
+// la releva el herpes genital (pendiente, 3/4), y shigelosis representa la validación NO superada (FAIL, publicable
+// por orden del autor del 9-dic-2026).
+const FIXTURE = { obesidad: 'pass', herpes_genital_a600: 'pending', shigelosis_a03: 'fail', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_estomago_c16: 'onco' };
 
-test('el fixture cubre PASS, PENDING, CONTROL, sólo General, LEGACY y otra oncológica', () => {
+test('el fixture cubre PASS, PENDING, FAIL, CONTROL, sólo General, LEGACY y otra oncológica', () => {
   assert.equal(byId.get('obesidad').status.kind, 'pass');
-  assert.equal(byId.get('embarazo_diabetes_o24').status.kind, 'pending');
+  assert.equal(byId.get('herpes_genital_a600').status.kind, 'pending');
+  assert.equal(byId.get('shigelosis_a03').status.kind, 'fail');
   assert.equal(byId.get('anorexia_f50').status.kind, 'control');
   assert.deepEqual(byId.get('cancer_prostata_c61').sexes, ['general']);
   assert.equal(byId.get('dengue').kind, 'legacy');
@@ -101,22 +104,35 @@ test('estado: el script lo toma de la vista actual (misma regla que Dashboard/Ga
     visto[id] = esperado;
   }
   // Casos de la auditoría: control por caída al control (veredicto INCOMPLETE) ≠ PENDING genuino.
-  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.embarazo_diabetes_o24], ['control', 'control', 'pass', 'pending']);
+  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.herpes_genital_a600, visto.shigelosis_a03], ['control', 'control', 'pass', 'pending', 'fail']);
   // Al reunir sus cuatro observaciones (boletín 46) el control pasa de INCOMPLETE a CONTROL_ONLY; sigue siendo control.
   assert.ok(['INCOMPLETE', 'CONTROL_ONLY'].includes(JSON.parse(leer('publication/anorexia_f50/vista.json')).verdict));
-  // Veredicto desconocido / FAIL: neutro, etiqueta literal, sin color.
+  // Veredicto desconocido, o FAIL sin las semanas completas: neutro, etiqueta literal, sin color.
   const attrs = { 'data-publication-kind': 'pass' };
   const nodos = { pubKind: { textContent: 'x', hidden: false }, pubLabel: { textContent: '' } };
   const card = { setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; } };
   assert.equal(E.aplica(card, { verdict: 'FAIL', publication_label: 'Etiqueta literal' }, { getElementById: (x) => nodos[x] }), null);
   assert.deepEqual(attrs, { 'data-verdict': 'FAIL' });
   assert.deepEqual([nodos.pubKind.hidden, nodos.pubLabel.textContent], [true, 'Etiqueta literal']);
+  assert.equal(E.aplica(card, { verdict: 'RARO', weeks_available: 4, weeks_required: 4, publication_label: 'Otra' }, { getElementById: (x) => nodos[x] }), null);
+  assert.equal(attrs['data-publication-kind'], undefined);
+  // Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL 4/4 se publica con su rótulo y su color propios, igual que el
+  // Dashboard (statusFromView), nunca como superada, en curso ni control.
+  const vistaFail = { verdict: 'FAIL', weeks_available: 4, weeks_required: 4,
+    publication_label: 'Validación prospectiva NO superada (4/4 semanas) · pronóstico puntual sin intervalos' };
+  assert.equal(E.aplica(card, vistaFail, { getElementById: (x) => nodos[x] }), 'fail');
+  assert.deepEqual(attrs, { 'data-verdict': 'FAIL', 'data-publication-kind': 'fail' });
+  assert.deepEqual([nodos.pubKind.hidden, nodos.pubKind.textContent, nodos.pubLabel.textContent],
+    [false, 'Validación prospectiva NO superada', '(4/4 semanas) · pronóstico puntual sin intervalos']);
+  assert.equal(statusFromView({ ...vistaFail, disease_id: 'x' }).kind, 'fail');
+  assert.equal(E.trazo(vistaFail).control, false, 'un FAIL no se dibuja como control');
   // CSS: PENDING azul neutro ≠ PASS verde ≠ control ocre; sin datos (cargando/error) neutro.
   const css = leer('disease.css');
   const regla = (k) => css.match(new RegExp(`\\.status-card\\[data-publication-kind="${k}"\\] \\{([^}]*)\\}`))[1];
   assert.match(regla('pass'), /--estado-bg: var\(--mint\)/);
   assert.match(regla('pending'), /--estado-bg: #eef3fa; --estado-ink: #24497a/);
   assert.match(regla('control'), /--estado-bg: var\(--gold-soft\)/);
+  assert.match(regla('fail'), /--estado-bg: #fbeceb; --estado-ink: #8a1f1b/);
   assert.doesNotMatch(css, /disease-control/);
   assert.match(css, /\.disease-page \{[^}]*--estado-bg: var\(--tint\)/);
 });

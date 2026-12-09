@@ -44,5 +44,6 @@ test('2.3 las respuestas de la mesa no traen fechas sueltas ni etiquetas ISO fue
     assert.doesNotMatch(llano(await pide(q)), ISO, q);
   }
   assert.match(await pide('¿qué tan confiable es el pronóstico de asma?'), /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir/);
-  assert.match(await pide('¿qué estados tendrán más casos de dengue el próximo mes?'), /\*\*, desde la semana 47 \(/);
+  // Boletín 47: dengue (sin rezago) trae datos hasta la semana 47, así que el próximo mes empieza en la 48.
+  assert.match(await pide('¿qué estados tendrán más casos de dengue el próximo mes?'), /\*\*, desde la semana 48 \(29 de noviembre al 5 de diciembre de 2026\)/);
 });
