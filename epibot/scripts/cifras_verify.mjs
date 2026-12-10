@@ -164,7 +164,7 @@ try {
   console.log(`  portada (hero_series, motor líder, Dengue 52 pasos): ${p.length ? `${p.length} PROBLEMAS` : `al día (${hero?.ultima_observada}, corte ${hero?.corte})`}`);
 }
 
-// Vistas instaladas: ni un FAIL ni una etiqueta distinta del veredicto llegan al sitio.
+// Vistas instaladas: ninguna etiqueta distinta del veredicto llega al sitio (un FAIL sólo con 4/4 y «NO superada»).
 {
   const raiz = resolve(RAIZ_PUBLICADA, 'publication');
   let n = 0;

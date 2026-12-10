@@ -1,7 +1,8 @@
 /**
  * Fiebre paratifoidea (A01.1-A01.4), aceptada en su prueba única de 2025 (alta20c, 15-nov-2026): validación prospectiva
- * en curso (0 de 4), nunca PASS ni control. «Tifoidea» a secas sigue en la fiebre tifoidea (A01.0, control publicado) y
- * «salmonelosis» en otras salmonelosis (A02); «A01» a secas pide precisar entre los dos bloques.
+ * completa desde el boletín 47 con veredicto FAIL (publicada con su advertencia), nunca validada ni control. «Tifoidea»
+ * a secas sigue en la fiebre tifoidea (A01.0, control publicado) y «salmonelosis» en otras salmonelosis (A02); «A01» a
+ * secas pide precisar entre los dos bloques.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,15 +28,35 @@ async function pregunta(q) {
   return { handler: r.handler, md: String(r.response ?? '') };
 }
 
+/*
+ * Boletín 47 (9-dic-2026): las cuatro semanas de la validación prospectiva se completaron. El veredicto se ancla aquí y se
+ * coteja con la vista publicada; un FAIL se publica con «Validación prospectiva NO superada» (orden del autor del 9-dic-2026)
+ * y, como un PASS, nunca se presenta como validación en curso ni como control.
+ */
+const vistaDe = (id) => JSON.parse(readFileSync(new URL(`../../publication/${id}/vista.json`, import.meta.url), 'utf-8'));
+function exigeVeredicto(md, id, veredicto, q) {
+  const v = vistaDe(id);
+  assert.equal(v.verdict, veredicto, `${id}: veredicto de la vista`);
+  assert.deepEqual([v.weeks_available, v.weeks_required], [4, 4], `${id}: semanas de la vista`);
+  assert.doesNotMatch(md, /Validación prospectiva en curso|validación prospectiva está en curso|control estacional, no validado|\bPASS\b/i, q);
+  if (veredicto === 'FAIL') {
+    assert.match(md, /\*\*Validación prospectiva NO superada\*\* \(4 de 4 semanas\)/, q);
+    assert.match(md, /No superó su validación prospectiva/, q);
+    assert.doesNotMatch(md, /Validación prospectiva superada|\*\*¿Está validado\?\*\* Sí/, q);
+  } else {
+    assert.match(md, /Validación prospectiva superada \(4\/4 semanas\)/, q);
+    assert.doesNotMatch(md, /NO superada|No superó su validación prospectiva/, q);
+  }
+}
+
 for (const q of ['paratifoidea en Sonora', 'fiebre paratifoidea en Jalisco', 'A01.2 en Jalisco', 'salmonella paratyphi en Jalisco',
   'pronostico de fiebre paratifoidea']) {
-  test(`aceptado: «${q}» responde paratifoidea con validación en curso`, async () => {
+  test(`aceptado: «${q}» responde paratifoidea con veredicto prospectivo FAIL`, async () => {
     assert.equal(mencionaNoModelada(norm(q)), null, q);
     const { md } = await pregunta(q);
     assert.match(md, /PARATIFOIDEA_A011/, q);
     assert.doesNotMatch(md, /TIFOIDEA_A01[^1]|SALMONELOSIS_A02/, q);
-    assert.match(md, /Validación prospectiva en curso|validación prospectiva está en curso/i, q);
-    assert.doesNotMatch(md, /control estacional, no validado|\bPASS\b/, q);
+    exigeVeredicto(md, 'paratifoidea_a011', 'FAIL', q);
   });
 }
 

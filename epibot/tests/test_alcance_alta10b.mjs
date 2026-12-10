@@ -1,6 +1,6 @@
 /**
  * Alcance del lote alta10b (12-nov-2026): cuatro aceptados en la prueba única de 2025 con la política de
- * cinco motores (validación prospectiva en curso) y seis controles estacionales publicados tras el rechazo
+ * cinco motores (validación prospectiva completa desde el boletín 47: ascariasis PASS, los otros tres FAIL) y seis controles estacionales publicados tras el rechazo
  * por autorización del autor (nunca validados). Cada consulta clara llega a su release con su estado; los
  * subtipos con código propio no reciben cifras de un bloque vecino; los términos genéricos piden precisar;
  * los rechazos sin control autorizado siguen sin modelarse.
@@ -35,18 +35,42 @@ const SIN_CIFRAS = (md, q) => {
   assert.doesNotMatch(md, /casos pronosticados|Pronóstico \*\*congelado\*\*/, q);
 };
 
+/*
+ * Boletín 47 (9-dic-2026): las cuatro semanas de la validación prospectiva se completaron. El veredicto se ancla aquí y se
+ * coteja con la vista publicada; un FAIL se publica con «Validación prospectiva NO superada» (orden del autor del 9-dic-2026)
+ * y, como un PASS, nunca se presenta como validación en curso ni como control.
+ */
+const vistaDe = (id) => JSON.parse(readFileSync(new URL(`../../publication/${id}/vista.json`, import.meta.url), 'utf-8'));
+function exigeVeredicto(md, id, veredicto, q) {
+  const v = vistaDe(id);
+  assert.equal(v.verdict, veredicto, `${id}: veredicto de la vista`);
+  assert.deepEqual([v.weeks_available, v.weeks_required], [4, 4], `${id}: semanas de la vista`);
+  assert.doesNotMatch(md, /Validación prospectiva en curso|validación prospectiva está en curso|control estacional, no validado|\bPASS\b/i, q);
+  if (veredicto === 'FAIL') {
+    assert.match(md, /\*\*Validación prospectiva NO superada\*\* \(4 de 4 semanas\)/, q);
+    assert.match(md, /No superó su validación prospectiva/, q);
+    assert.doesNotMatch(md, /Validación prospectiva superada|\*\*¿Está validado\?\*\* Sí/, q);
+  } else {
+    assert.match(md, /Validación prospectiva superada \(4\/4 semanas\)/, q);
+    assert.doesNotMatch(md, /NO superada|No superó su validación prospectiva/, q);
+  }
+}
+
 const ACEPTADOS = [
-  ['ascariasis en Chiapas', 'ASCARIASIS_B77'], ['hepatitis A en Sonora', 'HEPATITIS_A_B15'],
-  ['hepatitis vírica A en Jalisco', 'HEPATITIS_A_B15'], ['golpe de calor en Sonora', 'CALOR_T67'],
-  ['efectos del calor y de la luz en Nuevo León', 'CALOR_T67'], ['otras hepatitis víricas en Jalisco', 'OTRAS_HEPATITIS_B17'],
-  ['hepatitis E en Jalisco', 'OTRAS_HEPATITIS_B17'], ['B18.1 en Jalisco', 'OTRAS_HEPATITIS_B17'],
+  ['ascariasis en Chiapas', 'ASCARIASIS_B77', 'ascariasis_b77', 'PASS'],
+  ['hepatitis A en Sonora', 'HEPATITIS_A_B15', 'hepatitis_a_b15', 'FAIL'],
+  ['hepatitis vírica A en Jalisco', 'HEPATITIS_A_B15', 'hepatitis_a_b15', 'FAIL'],
+  ['golpe de calor en Sonora', 'CALOR_T67', 'calor_t67', 'FAIL'],
+  ['efectos del calor y de la luz en Nuevo León', 'CALOR_T67', 'calor_t67', 'FAIL'],
+  ['otras hepatitis víricas en Jalisco', 'OTRAS_HEPATITIS_B17', 'otras_hepatitis_b17', 'FAIL'],
+  ['hepatitis E en Jalisco', 'OTRAS_HEPATITIS_B17', 'otras_hepatitis_b17', 'FAIL'],
+  ['B18.1 en Jalisco', 'OTRAS_HEPATITIS_B17', 'otras_hepatitis_b17', 'FAIL'],
 ];
-for (const [q, marca] of ACEPTADOS) {
-  test(`aceptado: «${q}» responde su release con validación en curso`, async () => {
+for (const [q, marca, id, veredicto] of ACEPTADOS) {
+  test(`aceptado: «${q}» responde su release con veredicto prospectivo ${veredicto}`, async () => {
     const { md } = await pregunta(q);
     assert.match(md, new RegExp(marca));
-    assert.match(md, /Validación prospectiva en curso|validación prospectiva está en curso/i);
-    assert.doesNotMatch(md, /control estacional, no validado|PASS/);
+    exigeVeredicto(md, id, veredicto, q);
   });
 }
 

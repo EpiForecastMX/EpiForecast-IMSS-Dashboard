@@ -86,5 +86,5 @@ test('catalog entries expose the brief contract for the UI', { skip: !REAL }, ()
   assert.deepEqual(ids.slice(0, 4), ['depresion', 'parkinson', 'alzheimer', 'dengue']);
   assert.equal(new Set(ids).size, expectedCount());
   const counts = catalog.summary.statusCounts;
-  assert.equal(counts.legacy + counts.control + counts.pending + counts.pass, expectedCount());
+  assert.equal(counts.legacy + counts.control + counts.pending + counts.pass + counts.fail, expectedCount());
 });

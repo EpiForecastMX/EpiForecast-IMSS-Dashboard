@@ -14,14 +14,14 @@ import { mencionaNoModelada } from './entities.js?v=90';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=66';
+} from './obesidad_charts.js?v=67';
 import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=63';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
-import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=12';
-import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=8';
+import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=13';
+import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=9';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
-import { filaLegacyMixta } from './conversacion.js?v=35';
+import { filaLegacyMixta } from './conversacion.js?v=36';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { DEFINICIONES } from './definiciones.js?v=2';
 
@@ -57,6 +57,7 @@ function ficha(v, x, encabezado, r) {
   return [
     ...inicio,
     ...(esControl(v) ? [avisoDeControl(v), ''] : []),
+    ...(esFail(v) ? [avisoFail(v), ''] : []),
     `**Cómo le ha ido fuera de muestra**, en ${x.oos.semanas === 1 ? '1 semana observada' : `${x.oos.semanas} semanas observadas`} hasta la ${semana(v.observation_cutoff)}:`,
     `- sMAPE: **${num1(x.oos.smape)} %**`,
     `- Error medio absoluto: ${ent0(x.oos.mae)} casos por semana`,
@@ -107,6 +108,16 @@ function avisoSinAlternativa(v) {
 /** Aviso de un release del control: caída tras rechazo o control sin alternativa. */
 export const avisoDeControl = (v) => (v.caida_al_control ? avisoControl(v) : avisoSinAlternativa(v));
 
+/**
+ * Orden del autor (9-dic-2026, «Publicar con FAIL», «si cambia las reglas»): un release con veredicto prospectivo FAIL se
+ * publica, pero se dice sin rodeos que su validación prospectiva de cuatro semanas NO se superó frente al control estacional.
+ * Nunca «validación en curso», nunca validado y nunca control. Los criterios del gate no cambian.
+ */
+export const esFail = (v) => v?.verdict === 'FAIL';
+export const avisoFail = (v) => `**Validación prospectiva NO superada** (${v.weeks_available} de ${v.weeks_required} semanas): en las semanas ` +
+  'reales posteriores a su emisión, el pronóstico no cumplió el criterio fijado frente al control estacional. Se publica con ' +
+  'esa advertencia: no está validado y conviene leerlo con cautela.';
+
 const AMBITO = {
   smape_bases: (sinSexo) => (sinSexo ? 'las series por estado' : 'las series por estado y sexo'),
   smape_all: () => 'el conjunto de las series publicadas',
@@ -150,7 +161,7 @@ export function errorDelControl(c, anio, sinSexo, estatalPocoInformativo = false
 }
 
 /** Estado de una validación sin semanas observadas: se dice, no se rellena con cifras. */
-const enCurso = (v) => (esControl(v) ? avisoDeControl(v) : `**Validación prospectiva en curso** (${v.weeks_available} de ${v.weeks_required} semanas): todavía no hay semanas observadas después del origen, así que aún no se publica su desempeño fuera de muestra.`);
+const enCurso = (v) => (esControl(v) ? avisoDeControl(v) : esFail(v) ? avisoFail(v) : `**Validación prospectiva en curso** (${v.weeks_available} de ${v.weeks_required} semanas): todavía no hay semanas observadas después del origen, así que aún no se publica su desempeño fuera de muestra.`);
 
 /** Desempeño de una fila, o lo que hay mientras no exista ninguna semana observada. */
 /* Decisión del autor (25-nov-2026): las semanas cuyo boletín ya era público al emitir (no_prospectivas en release_catalog.js)
@@ -195,6 +206,7 @@ function ranuraPedida(qn, v, x, r) {
         : 'el modelo probado no superó su prueba de aceptación de 2025';
       return `**¿Está validado?** No. ${r.nombre} se publica como **control estacional**: repite los casos de las mismas semanas del año anterior, porque ${motivo}. No tiene validación propia.`;
     }
+    if (esFail(v)) return `**¿Está validado?** No. Superó su prueba de aceptación de 2025, pero **no superó su validación prospectiva** frente al control estacional (${v.weeks_available} de ${v.weeks_required} semanas reales posteriores a su emisión). Se publica con esa advertencia.`;
     if (v.verdict === 'PASS') return `**¿Está validado?** Sí: superó su prueba de aceptación de 2025 y su validación con datos reales posteriores a su emisión (${v.weeks_available} de ${v.weeks_required} semanas).`;
     const np = r.no_prospectivas?.length ? ` De las semanas observadas, ${np2(r.no_prospectivas)}.` : '';
     return `**¿Está validado?** Todavía no del todo: superó su prueba de aceptación de 2025 y la validación con datos reales posteriores a su emisión va en ${v.weeks_available} de ${v.weeks_required} semanas.${np}`;
@@ -423,7 +435,10 @@ function answerRelease(q, ent, s, d, r) {
       const primero = ordenR[0];
       const cab = `**${r.etiqueta}${enRegion}, ${sexoTxt}:`;
       const verbo = baja ? 'baja' : 'sube';
-      const veredicto = !primero ? `${cab}** no lo puedo decir: ningún estado tiene casos suficientes para comparar porcentajes.`
+      // Boletín 47: con estados comparables que van todos en el sentido contrario (hepatitis A: los dos con base suficiente
+      // bajan), la lista queda vacía; eso no es falta de casos y no se dice así.
+      const veredicto = !comparables.length ? `${cab}** no lo puedo decir: ningún estado tiene casos suficientes para comparar porcentajes.`
+        : !primero ? `${cab}** ${comparables.length === 1 ? 'el único estado con casos suficientes para comparar no' : `ninguno de los ${comparables.length} estados con casos suficientes para comparar`} ${verbo} en las próximas 4 semanas frente a las 4 anteriores.`
         : (baja ? primero.c.delta >= -0.1 : primero.c.delta <= 0.1)
           ? `${cab}** ningún estado ${verbo} de forma clara en las próximas 4 semanas frente a las 4 anteriores.`
           : `${cab} ${verbo} más rápido en ${nombreEstado(primero.x.nombre)}** (${pctR(primero.c.delta)} en las próximas 4 semanas frente a las 4 anteriores).`;

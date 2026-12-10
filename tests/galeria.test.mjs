@@ -223,6 +223,13 @@ test('textos: estado literal, emisión nula de la cohorte original sin inventar 
   assert.equal(p.estado, FIX.pending.status.label);
   assert.equal(p.estadoCorto, 'Validación prospectiva en curso');
   assert.ok(!/validad[oa]/i.test(C.STATUS_SHORT.control), 'control no se presenta como validado');
+  // Orden del autor (9-dic-2026): un FAIL tiene su propio rótulo corto, que dice NO superada.
+  assert.equal(C.STATUS_SHORT.fail, 'Validación prospectiva NO superada');
+  const fallido = { ...FIX.pending, status: { kind: 'fail', verdict: 'FAIL', weeksAvailable: 4, weeksRequired: 4, label: 'Validación prospectiva NO superada (4/4 semanas) · pronóstico puntual sin intervalos' } };
+  const ff = C.entryFacts(fallido);
+  assert.equal(ff.estadoCorto, 'Validación prospectiva NO superada');
+  assert.equal(ff.estadoDetalle, '(4/4 semanas) · pronóstico puntual sin intervalos');
+  assert.doesNotMatch(ff.estadoCorto, /en curso/);
   const sum = C.catalogSummary(catalog);
   assert.equal(sum.series, catalog.summary.series);
   assert.equal(sum.legacy.n + sum.release.n, catalog.diseases.length);

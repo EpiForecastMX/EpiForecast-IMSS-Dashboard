@@ -500,7 +500,7 @@ const textoPlano = (h) => String(h || '').replace(/<[^>]+>/g, '')
  * de la sección «Qué significa y qué no» de la ficha publicada del release: son las limitaciones que su página
  * declara con cifras de su propia fuente. Los párrafos `aviso-fuente` se omiten porque llegan de avisos_fuente.js.
  */
-function notasFicha(html) {
+function notasFicha(html, v = null) {
   const s = String(html || '');
   const ini = s.indexOf('<h3>Qué significa y qué no</h3>');
   if (ini < 0) return [];
@@ -510,10 +510,29 @@ function notasFicha(html) {
     if (/class="[^"]*\baviso-fuente\b/.test(m[1] || '')) continue;
     for (const parte of m[2].split(/(?=<strong>[^<]*[.:]<\/strong>)/)) {
       const r = parte.match(/^<strong>([^<]*[.:])<\/strong>([\s\S]*)$/);
-      if (r) notas.push({ titulo: textoPlano(r[1]), texto: textoPlano(r[2]) });
+      if (r) notas.push({ titulo: textoPlano(r[1]), texto: notaSegunVeredicto(textoPlano(r[2]), v) });
     }
   }
   return notas;
+}
+
+/**
+ * La nota de la prueba retrospectiva de la ficha se escribió al emitir («ése se medirá con las semanas posteriores al
+ * origen»). Con la validación prospectiva ya completa (PASS o FAIL) esa frase en futuro contradice el veredicto: se dice
+ * que ya se midió y con qué resultado (boletín 47, orden del autor del 9-dic-2026, «Publicar con FAIL»). INCOMPLETE y los
+ * controles conservan el texto de la ficha.
+ */
+function notaSegunVeredicto(texto, v) {
+  const futuro = /ése se medirá con las semanas posteriores al origen\./;
+  if (!v || !futuro.test(texto)) return texto;
+  const wa = v.weeks_available ?? 0, wr = v.weeks_required ?? 4;
+  if (v.verdict === 'FAIL') {
+    return texto.replace(futuro, `ése ya se midió con las semanas posteriores al origen y no superó la validación prospectiva (${wa} de ${wr} semanas, veredicto FAIL).`);
+  }
+  if (v.verdict === 'PASS') {
+    return texto.replace(futuro, `ése ya se midió con las semanas posteriores al origen y superó la validación prospectiva (${wa} de ${wr} semanas, veredicto PASS).`);
+  }
+  return texto;
 }
 /** Frase de la ficha con el resultado de la prueba única («Superó la prueba de 2025 frente al control…»), o null. */
 function pruebaSuperada(html) {
@@ -554,7 +573,7 @@ function estadoDeAceptado(query, leerVista, leerFicha) {
   }
   const prueba = pruebaSuperada(html);
   if (!prueba) return null;
-  const notas = notasFicha(html);
+  const notas = notasFicha(html, v);
   const wa = v.weeks_available ?? 0, wr = v.weeks_required ?? 4;
   const nombre = v.nombre_completo || r.etiqueta;
   const veredicto = String(v.verdict || '').trim();
@@ -568,8 +587,9 @@ function estadoDeAceptado(query, leerVista, leerFicha) {
     cabecera = `el pronóstico superó la validación prospectiva (${wa} de ${wr} semanas, veredicto PASS).`;
     prospectiva = `En la validación prospectiva cuenta con ${wa} de ${wr} semanas evaluadas y veredicto PASS (superó la compuerta prospectiva); su desempeño fuera de muestra se consulta en su página.`;
   } else if (veredicto === 'FAIL') {
+    // Orden del autor (9-dic-2026, «Publicar con FAIL»): se publica con la advertencia, nunca como validado ni en curso.
     cabecera = `el pronóstico no superó la validación prospectiva (${wa} de ${wr} semanas, veredicto FAIL).`;
-    prospectiva = `La validación prospectiva registró ${wa} de ${wr} semanas con veredicto FAIL: el pronóstico falló esa evaluación y no quedó validado; su desempeño fuera de muestra se consulta en su página.`;
+    prospectiva = `La validación prospectiva registró ${wa} de ${wr} semanas con veredicto FAIL: el pronóstico falló esa evaluación frente al control estacional y no quedó validado; se publica con esa advertencia. Su desempeño fuera de muestra se consulta en su página.`;
   } else {
     const lit = veredicto || 'sin veredicto';
     cabecera = `el pronóstico no está validado (veredicto prospectivo ${lit}).`;
@@ -604,7 +624,7 @@ function hechosDeFoco(foco, query, leerVista, leerFicha) {
     }
     const prueba = v && !v.caida_al_control && v.portafolio_igual_al_control !== true ? pruebaSuperada(html) : null;
     if (prueba) L.push(`${nombre}: ${prueba.frase} No es la validación prospectiva (${v.weeks_available ?? 0} de ${v.weeks_required ?? 4} semanas).`);
-    for (const n of notasFicha(html)) L.push(`${nombre} — ${n.titulo} ${n.texto}`);
+    for (const n of notasFicha(html, v)) L.push(`${nombre} — ${n.titulo} ${n.texto}`);
     const av = avisosFuenteRag(id);
     if (av) L.push(`${nombre} — ${av.trim()}`);
   }

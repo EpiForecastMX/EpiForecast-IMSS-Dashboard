@@ -582,6 +582,18 @@ const semanaSiguiente = ([a, s], k) => {
 };
 const fechaLarga = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
 
+
+/**
+ * Veredicto prospectivo FAIL publicado (orden del autor, 9-dic-2026, «Publicar con FAIL», «si cambia las reglas»): la
+ * validación prospectiva de cuatro semanas NO se superó frente al control estacional y el pronóstico se publica con esa
+ * advertencia. Los criterios del gate no cambian.
+ */
+export function textoFail(v) {
+  return `La validación prospectiva NO se superó: en las semanas reales posteriores a su emisión (${v.weeks_available} de ` +
+    `${v.weeks_required}), el pronóstico no cumplió el criterio fijado frente al control estacional (veredicto FAIL). Se ` +
+    'publica con esa advertencia; no debe presentarse como validado, como validación en curso ni como control. ';
+}
+
 /**
  * Tarjetas del release publicado a partir de su vista derivada (observado + desempeño fuera de
  * muestra). La vista se exige del MISMO release que el catálogo: una vista de otro release no entra.
@@ -639,7 +651,10 @@ function vistaChunks(root, r) {
       `${globalThis.EPI_CATALOGO.motivoRechazo((caida?.comprobaciones || []).filter((c) => !c.pasa).map((c) => ({ nombre: AMBITOS[c.ambito] || c.ambito, portafolio: c.portafolio, control: c.control })))}. ` +
       `No debe presentarse como validado ni como aceptado; no tiene validación prospectiva que superar. ` +
       `${errorDelControl(caida, anioPrueba, sinSexo, !!releaseDeId(r.disease_id)?.controlEstatalPocoInformativo)} `
-    : (sinAlternativa ? `${globalThis.EPI_CATALOGO.textoSinAlternativa(r.disease_id, sinSexo)} ` : '');
+    : (sinAlternativa ? `${globalThis.EPI_CATALOGO.textoSinAlternativa(r.disease_id, sinSexo)} `
+      // Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL se publica, pero el corpus dice que no superó su
+      // validación prospectiva frente al control estacional; nunca «en curso», validado ni control.
+      : (v.verdict === 'FAIL' ? textoFail(v) : ''));
   // Un pico aislado impreso en la fuente que el pronóstico repite se contextualiza (tercera
   // auditoría, A3): el dato y el release no se tocan, pero no debe leerse como señal predictiva.
   const picos = picosHeredados(v).map((p) => `Pico heredado de la fuente: ${textoPico(p)}`);

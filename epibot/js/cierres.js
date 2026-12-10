@@ -59,15 +59,19 @@ export function hechos(md) {
   const fecha = (vinetas['Datos hasta'] && vinetas['Datos hasta'].replace(/\.$/, ''))
     || (todo.match(/observadas? hasta la (semana \d+ \([^)]+\))/) || [])[1]
     || (todo.match(/datos hasta la (semana \d+ \([^)]+\))/i) || [])[1] || '';
-  const control = /no es un modelo validado|control estacional/i.test(`${motivo} ${todo}`);
+  // Sólo las frases del control publicado: un FAIL también nombra al «control estacional» (como la referencia que no superó)
+  // y no es un control (orden del autor del 9-dic-2026, «Publicar con FAIL»).
+  const control = /no es un modelo validado|control estacional, no validado/i.test(`${motivo} ${todo}`);
+  const fail = !control && /validación prospectiva NO superada|no superó su validación prospectiva/i.test(`${motivo} ${todo}`);
   const sinIntervalo = /sin intervalo/i.test(todo);
-  return { sujeto, veredicto, vinetas, nivel, motivo, fecha: fecha.replace(/^la /, ''), control, sinIntervalo };
+  return { sujeto, veredicto, vinetas, nivel, motivo, fecha: fecha.replace(/^la /, ''), control, fail, sinIntervalo };
 }
 
 const NO_DICE = (h) => [
   'son casos notificados al sistema de vigilancia, no todas las personas enfermas',
   'no es una cifra oficial ni una alerta',
   h.control ? 'es el control estacional (repite el año anterior), no un modelo validado' : '',
+  h.fail ? 'no es un pronóstico validado (no superó su validación prospectiva)' : '',
   h.sinIntervalo ? 'es un pronóstico puntual, sin intervalo de incertidumbre' : '',
   'no es consejo médico',
 ].filter(Boolean);

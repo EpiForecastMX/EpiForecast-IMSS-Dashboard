@@ -1,12 +1,14 @@
 /**
  * estado.mjs — icono de cada estado de publicación, una sola fuente para la Galería y el Dashboard (24-nov-2026, mesa
  * de expertos). assets/site/estado-ficha.js (script clásico de las fichas) lleva la misma tabla; tests/areas.test.mjs
- * exige que coincidan. El control estacional nunca usa el icono de validado ni el de validación en curso.
+ * exige que coincidan. El control estacional nunca usa el icono de validado ni el de validación en curso. Una validación
+ * prospectiva NO superada (orden del autor, 9-dic-2026) lleva el círculo tachado, nunca la palomita ni el reloj.
  */
 export const ICONO_ESTADO = Object.freeze({
   pass: 'i-estado-validado',
   pending: 'i-estado-en-validacion',
   control: 'i-estado-control',
+  fail: 'i-estado-rechazado',
   legacy: 'i-estado-previo',
 });
 

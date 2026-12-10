@@ -61,6 +61,8 @@ export const STATUS_SHORT = Object.freeze({
   pass: 'Validación prospectiva superada',
   pending: 'Validación prospectiva en curso',
   control: 'Control estacional publicado',
+  // Orden del autor (9-dic-2026, «Publicar con FAIL»): se publica con el resultado, nunca como validado ni en curso.
+  fail: 'Validación prospectiva NO superada',
   legacy: 'Cohorte original',
 });
 export const PAGE_SIZE = 24;

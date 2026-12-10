@@ -490,6 +490,12 @@ test('el fragmento estatal de un control lleva el aviso y el error por estado', 
   const est = buildChunks({}).chunks.find((x) => x.id.startsWith('release:parotiditis_b26:') && x.id.endsWith(':estados'));
   assert.match(est.text, /control estacional, no validado/);
   assert.match(est.text, /Por estado es una referencia poco informativa: su error en las series por estado y sexo fue sMAPE 97\.3/);
-  const acep = buildChunks({}).chunks.find((x) => x.id.startsWith('release:alimentaria_a05:') && x.id.endsWith(':estados'));
+  // Un aceptado con la validación prospectiva superada no se presenta como control ni menciona el control.
+  const acep = buildChunks({}).chunks.find((x) => x.id.startsWith('release:amebiasis_a06:') && x.id.endsWith(':estados'));
   assert.doesNotMatch(acep.text, /control estacional/);
+  // Boletín 47: alimentaria (A05) completó su validación con FAIL. Nombra al control estacional sólo como la referencia que
+  // no superó; nunca como control publicado, validado ni en curso.
+  const fail = buildChunks({}).chunks.find((x) => x.id.startsWith('release:alimentaria_a05:') && x.id.endsWith(':estados'));
+  assert.match(fail.text, /La validación prospectiva NO se superó: en las semanas reales posteriores a su emisión \(4 de 4\), el pronóstico no cumplió el criterio fijado frente al control estacional \(veredicto FAIL\)/);
+  assert.doesNotMatch(fail.text, /control estacional, no validado|validación prospectiva está en curso|Validación prospectiva en curso/);
 });

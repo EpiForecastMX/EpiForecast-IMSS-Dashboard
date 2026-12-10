@@ -8,25 +8,25 @@ const knowledge = JSON.parse(readFileSync(new URL('../knowledge.json', import.me
 
 test('las dos rondas conservan denominadores y ventanas separados', () => {
   for (const pad of ['Depresion','Parkinson','Alzheimer']) {
-    assert.equal(resumenPares(filasComparacion(data,pad),'anterior').n,40);
-    assert.equal(resumenPares(filasComparacion(data,pad),'actual').n,9);
-    assert.equal(resumenPares(filasComparacion(data,pad,'archivo'),'anterior').n,23);
-    assert.equal(filasComparacion(data,pad,'actual').length,9);
+    assert.equal(resumenPares(filasComparacion(data,pad),'anterior').n,41);
+    assert.equal(resumenPares(filasComparacion(data,pad),'actual').n,10);
+    assert.equal(resumenPares(filasComparacion(data,pad,'archivo'),'anterior').n,24);
+    assert.equal(filasComparacion(data,pad,'actual').length,10);
     assert.ok(data.series[pad].semanas.filter(w=>w.semana<=37).every(w=>w.actual===null));
   }
 });
 
 test('se reproducen los pares publicados de Depresión, sin ajuste dentro de muestra', () => {
   const rows=filasComparacion(data,'Depresion','actual');
-  assert.deepEqual(rows.map(w=>[w.semana,w.real,w.actual]),[[38,2748,3118],[39,3332,3136],[40,3229,3140],[41,3417,3237],[42,3202,3261],[43,2914,3240],[44,3293,3213],[45,2757,3139],[46,2992,3057]]);
-  assert.deepEqual(resumenPares(rows,'actual'),{n:9,observado:27884,previsto:28541,diferencia:657,mae:1747/9});
+  assert.deepEqual(rows.map(w=>[w.semana,w.real,w.actual]),[[38,2748,3118],[39,3332,3136],[40,3229,3140],[41,3417,3237],[42,3202,3261],[43,2914,3240],[44,3293,3213],[45,2757,3139],[46,2992,3057],[47,2678,3009]]);
+  assert.deepEqual(resumenPares(rows,'actual'),{n:10,observado:30562,previsto:31550,diferencia:988,mae:2078/10});
 });
 
 test('un observado ausente no se transforma en cero ni entra en el denominador', () => {
   const rows=structuredClone(filasComparacion(data,'Depresion','actual'));
   rows[0].real=null;
-  assert.equal(resumenPares(rows,'actual').n,8);
-  assert.equal(resumenPares(rows,'actual').observado,25136);
+  assert.equal(resumenPares(rows,'actual').n,9);
+  assert.equal(resumenPares(rows,'actual').observado,27814);
 });
 
 test('el origen de cada punto anterior permite distinguir retrospectiva y archivo previo', () => {
@@ -45,17 +45,17 @@ test('las fechas del horizonte son las oficiales, sin desplazar el corte al últ
   assert.deepEqual(data.horizonte_actual.pasos_sin_semana,['2026-12-28']);
 });
 
-test('el gráfico marca W38–W46 y no conecta ausencias ni muestra ajuste W1–W37', () => {
+test('el gráfico marca W38–W47 y no conecta ausencias ni muestra ajuste W1–W37', () => {
   const c=graficoRondas(data,'Depresion');
   const actual=c.datasets.find(d=>d.label==='Actual · W37');
-  assert.equal(actual.data.filter(Number.isFinite).length,9);
+  assert.equal(actual.data.filter(Number.isFinite).length,10);
   assert.ok(actual.pointRadius<=4, 'marcadores discretos (mesa de gráficas)');
   assert.equal(actual.spanGaps,false);
   // Mesa de gráficas (25-nov-2026): la ronda anterior se separa en reconstrucción retrospectiva (W7–W23) y archivo (W24+).
   const retro=c.datasets.find(d=>d.label==='Anterior: retrospectiva'), arch=c.datasets.find(d=>d.label==='Anterior: archivada');
   assert.ok(retro && arch);
   c.labels.forEach((l,i)=>{ const w=Number(l.replace('Sem ','')); if(w>=24) assert.equal(retro.data[i],null); if(w<=23) assert.equal(arch.data[i],null); });
-  assert.deepEqual(graficoRondas(data,'Depresion','actual').labels,['Sem 38','Sem 39','Sem 40','Sem 41','Sem 42','Sem 43','Sem 44','Sem 45','Sem 46']);
+  assert.deepEqual(graficoRondas(data,'Depresion','actual').labels,['Sem 38','Sem 39','Sem 40','Sem 41','Sem 42','Sem 43','Sem 44','Sem 45','Sem 46','Sem 47']);
 });
 
 globalThis.fetch=async url=>({ok:true,json:async()=>structuredClone(String(url).includes('comparacion_rondas')?data:knowledge)});
@@ -89,7 +89,7 @@ test('no atribuye el archivo nacional a una serie estatal o a un sexo', async ()
 
 test('Dengue sólo compara las semanas que tienen archivo, sin inventar W7–W21', () => {
   const rows=filasComparacion(data,'Dengue');
-  assert.equal(resumenPares(rows,'anterior').n,25);
-  assert.equal(resumenPares(rows,'actual').n,9);
+  assert.equal(resumenPares(rows,'anterior').n,26);
+  assert.equal(resumenPares(rows,'actual').n,10);
   assert.ok(rows.filter(w=>w.semana<22).every(w=>w.anterior===null));
 });

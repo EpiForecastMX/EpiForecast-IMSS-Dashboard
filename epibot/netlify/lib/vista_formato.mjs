@@ -82,7 +82,7 @@ export function metaVista(r, v, pruebaAnio = null) {
     : v.portafolio_igual_al_control === true
     ? `Control estacional no validado (sin alternativa con un año de historia; ${wa}/${wr} contador técnico)`
     : (v.verdict === 'FAIL'
-      ? `Portafolio aceptado en prueba ${anio}; validación prospectiva ${wa}/${wr} FAIL`
+      ? `Portafolio aceptado en prueba ${anio}; validación prospectiva NO superada (${wa}/${wr} FAIL)`
       : `Portafolio aceptado en ${anio} (${wa}/${wr} ${v.verdict})`);
   return { nombre: v.nombre_completo || r.etiqueta, wOr, wIni, wFin, nac, wa, wr, anio, wOos, preEm, estCorto };
 }
@@ -122,7 +122,8 @@ export function resumenMetodo(r, v, m, prueba, serieRef, sinSexo) {
   } else if (v.verdict === 'PASS') {
     prosp = `la validación prospectiva completó **${m.wa} de ${m.wr}** semanas (veredicto **PASS**)`;
   } else if (v.verdict === 'FAIL') {
-    prosp = `la validación prospectiva registró **${m.wa} de ${m.wr}** semanas con veredicto **FAIL** (el pronóstico no superó la validación prospectiva)`;
+    // Orden del autor (9-dic-2026, «Publicar con FAIL»): se publica con la advertencia, nunca como validado ni en curso.
+    prosp = `la validación prospectiva registró **${m.wa} de ${m.wr}** semanas con veredicto **FAIL** (el pronóstico no superó la validación prospectiva frente al control estacional y se publica con esa advertencia)`;
   } else {
     prosp = `la validación prospectiva registra **${m.wa} de ${m.wr}** semanas (veredicto **${v.verdict}**)`;
   }

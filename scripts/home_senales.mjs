@@ -41,25 +41,46 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const NF = new Intl.NumberFormat('es-MX');
 const PALABRAS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco'];
 
-/** Proporción de lo publicado: originales, con modelo propio y controles estacionales, desde cada vista. */
+/**
+ * Proporción de lo publicado: originales, con modelo propio, con validación prospectiva NO superada y controles
+ * estacionales, desde cada vista. Orden del autor (9-dic-2026, «Publicar con FAIL»): un FAIL se cuenta aparte, nunca
+ * entre los que tienen modelo vigente ni entre los controles.
+ */
 export function proporcion(raiz = RAIZ) {
   const L = (rel) => JSON.parse(readFileSync(resolve(raiz, rel), 'utf8'));
-  let modelo = 0, control = 0;
+  let modelo = 0, control = 0, fallidos = 0;
   for (const r of RELEASES) {
     const t = E.tipo(L(`publication/${r.id}/vista.json`));
     if (t === 'control') control++;
+    else if (t === 'fail') fallidos++;
     else if (t === 'pass' || t === 'pending') modelo++;
     else throw new Error(`${r.id}: estado sin clasificar (${t})`);
   }
   const total = L(`${L('assets/boletin/actual.json').carpeta}/data.json`).meta.platform_published;
   const originales = total - RELEASES.length;
   if (originales !== 4) throw new Error(`se esperaban 4 originales y salen ${originales}`);
-  return { total, originales, modelo, control };
+  return { total, originales, modelo, control, fallidos };
 }
 
-function estadoDe(d) {
-  const sens = !!RELEASES.find((r) => r.id === d.platform_id)?.sensible;
-  if (d.status === 'Publicada') return { kind: 'pronostico', texto: 'Con pronóstico publicado', href: platformPage(d.platform_id), sens };
+/** Frase de la mezcla de la portada; los FAIL sólo aparecen si los hay (la frase de antes no cambia sin ellos). */
+export function fraseMezcla(p) {
+  const palabra = (n) => PALABRAS[n] ?? NF.format(n);
+  const fallidos = p.fallidos
+    ? `, ${NF.format(p.fallidos)} con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas</strong> (publicados con esa advertencia)`
+    : '';
+  return `De los ${NF.format(p.total)}: ${palabra(p.originales)} originales, ${NF.format(p.modelo)} con un modelo que superó su prueba de 2025${fallidos} y <strong>${NF.format(p.control)} controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.`;
+}
+
+function estadoDe(d, raiz = RAIZ) {
+  const r = RELEASES.find((x) => x.id === d.platform_id);
+  const sens = !!r?.sensible;
+  if (d.status === 'Publicada') {
+    // Orden del autor (9-dic-2026): un FAIL publicado lo dice; nunca se presenta como un pronóstico sin advertencia.
+    const ruta = r ? resolve(raiz, `publication/${r.id}/vista.json`) : null;
+    const fallido = ruta && existsSync(ruta) && E.tipo(JSON.parse(readFileSync(ruta, 'utf8'))) === 'fail';
+    const texto = fallido ? 'Pronóstico publicado, validación NO superada' : 'Con pronóstico publicado';
+    return { kind: 'pronostico', texto, href: platformPage(d.platform_id), sens };
+  }
   if (d.status === 'Control publicado') return { kind: 'control', texto: 'Control estacional, no validado', href: platformPage(d.platform_id), sens };
   if (d.status === 'No modelable') return { kind: 'sin-modelo', texto: 'Sin modelo validado', href: `no_modelables.html#cat-${d.id}`, sens };
   if (d.status === 'Rechazada') return { kind: 'sin-modelo', texto: 'Analizada y rechazada', href: 'rechazados.html', sens };
@@ -77,7 +98,7 @@ export function bloques(raiz = RAIZ) {
   const s = senales(data.diseases, num);
   let sensibles = 0;
   const fila = (x) => {
-    const e = estadoDe(x.d);
+    const e = estadoDe(x.d, raiz);
     if (e.sens) sensibles++;
     return `      <li><a class="home-senales__nombre" href="${esc(e.href)}">${esc(nombreVisible(x.d.id, x.d.name))}</a>`
       + `<span class="home-senales__cambio home-senales__cambio--${x.pct > 0 ? 'sube' : 'baja'}">${esc(textoCambio(x.pct))}</span>`
@@ -109,9 +130,8 @@ ${cols}
 </section>
 <!-- home:radar:end -->`;
   const p = proporcion(raiz);
-  const palabra = (n) => PALABRAS[n] ?? NF.format(n);
   const mezcla = `<!-- home:mezcla:start -->
-      <p class="home-hero__mezcla" id="mezclaPadecimientos">De los ${NF.format(p.total)}: ${palabra(p.originales)} originales, ${NF.format(p.modelo)} con un modelo que superó su prueba de 2025 y <strong>${NF.format(p.control)} controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.</p>
+      <p class="home-hero__mezcla" id="mezclaPadecimientos">${fraseMezcla(p)}</p>
       <!-- home:mezcla:end -->`;
   return { radar, mezcla, senales: s, proporcion: p };
 }
@@ -134,6 +154,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     console.log('[home_senales] portada al día');
   } else if (nuevo !== html) {
     writeFileSync(ruta, nuevo);
-    console.log(`[home_senales] portada actualizada: ${b.senales.suben.length} alzas, ${b.senales.bajan.length} bajas; ${b.proporcion.modelo} con modelo y ${b.proporcion.control} controles`);
+    console.log(`[home_senales] portada actualizada: ${b.senales.suben.length} alzas, ${b.senales.bajan.length} bajas; ${b.proporcion.modelo} con modelo, ${b.proporcion.fallidos} con validación NO superada y ${b.proporcion.control} controles`);
   } else console.log('[home_senales] portada al día');
 }

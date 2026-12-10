@@ -424,7 +424,8 @@ los releases del runner se dibujan desde su vista publicada, sin métricas de er
   `--solo-estaticos`), con las anclas de `assets/site/nota-ancla.js`; el JS lo repinta igual.
 - Fichas: `assets/site/estado-ficha.js` pone `data-verdict` y `data-publication-kind` en `#statusCard`
   desde la vista cargada (misma regla que el Dashboard y la Galería) y `disease.css` lo colorea: superada
-  verde, en curso azul, control ocre. Una ficha nueva copiada de otra hereda la llamada
+  verde, en curso azul, control ocre y NO superada (veredicto FAIL 4/4, publicado por orden del autor del
+  9-dic-2026) en rojo sobrio. Una ficha nueva copiada de otra hereda la llamada
   `EpiEstadoFicha.aplica($('statusCard'), V)`; no lleva clase de estado estática.
 
 `Reports/obesidad_galeria.js` es el controlador de releases de la galería ANTERIOR. La galería actual

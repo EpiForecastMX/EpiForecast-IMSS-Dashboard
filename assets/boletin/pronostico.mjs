@@ -63,11 +63,16 @@ export function etiquetaVista(v) {
   return v && typeof v.publication_label === 'string' ? llano(v.publication_label) : '';
 }
 
-/** pass | pending | control | null, con la semántica de estado-ficha.js tipo(). */
+/** pass | pending | control | fail | null, con la semántica de estado-ficha.js tipo(). */
 export function tipoVista(v) {
   const verdict = v && v.verdict;
   if (verdict === 'PASS') return 'pass';
   if (verdict === 'CONTROL_ONLY') return 'control';
+  // Orden del autor (9-dic-2026, «Publicar con FAIL»): sólo con las semanas completas y nunca como control.
+  if (verdict === 'FAIL') {
+    const completas = Number.isInteger(v.weeks_required) && v.weeks_required > 0 && v.weeks_available === v.weeks_required;
+    return completas && !v.caida_al_control && v.portafolio_igual_al_control !== true ? 'fail' : null;
+  }
   if (verdict === 'INCOMPLETE') return CONTROL_RE.test(etiquetaVista(v)) ? 'control' : 'pending';
   return null;
 }
@@ -84,6 +89,7 @@ export function rotuloPublicado(v) {
   if (k === 'control') return `Control estacional, no validado; ${wa}/${wr} semanas registradas como contador técnico`;
   if (k === 'pass') return `Aceptado en su prueba única; validación prospectiva superada (${wa}/${wr} semanas)`;
   if (k === 'pending') return `Aceptado en su prueba única; validación prospectiva en curso (${wa}/${wr} semanas), aún no validado`;
+  if (k === 'fail') return `Aceptado en su prueba única; validación prospectiva NO superada frente al control estacional (${wa}/${wr} semanas), no validado: se publica con esa advertencia`;
   return etiquetaVista(v) || `Veredicto ${v.verdict ?? 'sin dato'}`;
 }
 

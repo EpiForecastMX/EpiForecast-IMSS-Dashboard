@@ -29,7 +29,13 @@ export const SHARD_SCHEMA = 'publication_shard.v1';
 export const PROSPECTIVE_STATUS_SCHEMA = 'prospective_status.v2';
 /** Los cuatro que puede emitir `evaluate` en el backend; la prueba de contrato de cada repo los fija. */
 export const VERDICTS = ['INCOMPLETE', 'PASS', 'FAIL', 'CONTROL_ONLY'];
-export const VERDICTS_PUBLICABLES = VERDICTS.filter((v) => v !== 'FAIL');
+/**
+ * Orden del autor (9-dic-2026, «Publicar con FAIL», «si cambia las reglas»): un veredicto FAIL también se publica,
+ * con el rótulo honesto «Validación prospectiva NO superada (4/4 semanas)». Los criterios del gate no cambian: sólo se
+ * permite mostrar el resultado, nunca presentarlo como validado, como validación en curso ni como control. Igual que
+ * `VERDICTS_PUBLICABLES` del backend.
+ */
+export const VERDICTS_PUBLICABLES = [...VERDICTS];
 /**
  * Claves EXACTAS del bloque de estado, las once que emite `status_facts()` en el backend.
  *
