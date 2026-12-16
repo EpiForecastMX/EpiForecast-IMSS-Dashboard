@@ -24,12 +24,18 @@ const FICHAS = [...RELEASES, { id: 'dengue', page: 'dengue.html' }];
 // Boletín 46: asma completó su validación (4/4, PASS) y pulmón se retiró; los relevan la diabetes en el embarazo
 // (pendiente) y el estómago (otra oncológica). Boletín 47: la diabetes en el embarazo completó su validación (PASS);
 // la releva el herpes genital (pendiente, 3/4), y shigelosis representa la validación NO superada (FAIL, publicable
-// por orden del autor del 9-dic-2026).
-const FIXTURE = { obesidad: 'pass', herpes_genital_a600: 'pending', shigelosis_a03: 'fail', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_estomago_c16: 'onco' };
+// por orden del autor del 9-dic-2026). Boletín 48: el herpes genital completó sus cuatro semanas (FAIL) y ya no queda
+// ningún release en curso; la clase «pendiente» se prueba con su propia vista devuelta a 3/4.
+const FIXTURE = { obesidad: 'pass', herpes_genital_a600: 'fail', shigelosis_a03: 'fail', anorexia_f50: 'control', cancer_prostata_c61: 'general-only', dengue: 'legacy', cancer_estomago_c16: 'onco' };
+
+const vistaPendiente = () => ({ ...JSON.parse(leer('publication/herpes_genital_a600/vista.json')), verdict: 'INCOMPLETE', weeks_available: 3,
+  publication_label: 'Validación prospectiva en curso (3/4 semanas) · pronóstico puntual sin intervalos' });
 
 test('el fixture cubre PASS, PENDING, FAIL, CONTROL, sólo General, LEGACY y otra oncológica', () => {
   assert.equal(byId.get('obesidad').status.kind, 'pass');
-  assert.equal(byId.get('herpes_genital_a600').status.kind, 'pending');
+  assert.equal(byId.get('herpes_genital_a600').status.kind, 'fail');
+  assert.equal(catalog.diseases.filter((d) => d.status.kind === 'pending').length, 0, 'boletín 48: los 142 tienen sus cuatro semanas');
+  assert.equal(statusFromView(vistaPendiente()).kind, 'pending');
   assert.equal(byId.get('shigelosis_a03').status.kind, 'fail');
   assert.equal(byId.get('anorexia_f50').status.kind, 'control');
   assert.deepEqual(byId.get('cancer_prostata_c61').sexes, ['general']);
@@ -104,7 +110,10 @@ test('estado: el script lo toma de la vista actual (misma regla que Dashboard/Ga
     visto[id] = esperado;
   }
   // Casos de la auditoría: control por caída al control (veredicto INCOMPLETE) ≠ PENDING genuino.
-  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.herpes_genital_a600, visto.shigelosis_a03], ['control', 'control', 'pass', 'pending', 'fail']);
+  assert.deepEqual([visto.anorexia_f50, visto.cancer_prostata_c61, visto.obesidad, visto.herpes_genital_a600, visto.shigelosis_a03], ['control', 'control', 'pass', 'fail', 'fail']);
+  const aPend = {}, nPend = { pubKind: { textContent: '', hidden: true }, pubLabel: { textContent: '' } };
+  assert.equal(E.aplica({ setAttribute: (k, v) => { aPend[k] = v; }, removeAttribute() {} }, vistaPendiente(), { getElementById: (x) => nPend[x] }), 'pending');
+  assert.deepEqual(aPend, { 'data-verdict': 'INCOMPLETE', 'data-publication-kind': 'pending' });
   // Al reunir sus cuatro observaciones (boletín 46) el control pasa de INCOMPLETE a CONTROL_ONLY; sigue siendo control.
   assert.ok(['INCOMPLETE', 'CONTROL_ONLY'].includes(JSON.parse(leer('publication/anorexia_f50/vista.json')).verdict));
   // Veredicto desconocido, o FAIL sin las semanas completas: neutro, etiqueta literal, sin color.

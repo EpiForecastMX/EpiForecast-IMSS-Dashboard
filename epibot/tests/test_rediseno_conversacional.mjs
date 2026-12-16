@@ -170,9 +170,15 @@ test('un control estacional nunca se presenta como validado ni con confiabilidad
   }
 });
 test('una caída atípica de la notificación no se presenta como aumento', async () => {
-  const { md } = await conversa('¿cómo va la tuberculosis respiratoria?');
-  assert.match(md.split('\n')[0], /muy por debajo de lo habitual/);
-  assert.doesNotMatch(md.split('\n')[0], /se espera que \*\*aumente\*\*/);
+  // Boletín 48: la tuberculosis respiratoria lleva ya dos meses baja (503 casos en 4 semanas, por encima de 0.6 veces las 8
+  // previas), así que pasa de «muy por debajo» a «sin señal clara»; en ningún caso se anuncia un aumento.
+  const tb = (await conversa('¿cómo va la tuberculosis respiratoria?')).md.split('\n')[0];
+  assert.match(tb, /no hay una señal clara de cambio/);
+  assert.doesNotMatch(tb, /se espera que \*\*aumente\*\*/);
+  // La caída recién iniciada: picadura de abeja en Colima (13 casos frente a unos 36).
+  const ab = (await conversa('picadura de abeja en Colima')).md.split('\n')[0];
+  assert.match(ab, /muy por debajo de lo habitual/);
+  assert.doesNotMatch(ab, /se espera que \*\*aumente\*\*/);
 });
 
 // 7. Ranking.

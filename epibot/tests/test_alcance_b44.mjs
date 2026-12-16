@@ -146,7 +146,9 @@ for (const id of IDS) {
 for (const id of SIN_ALT) {
   test(`control sin alternativa: ${id} se presenta como control, nunca «en curso», en tablero, bot, RAG y corpus`, async () => {
     const v = vista(id);
-    assert.match(v.publication_label, /en curso/, 'la etiqueta sellada del shard dice «en curso»');
+    // Desde el boletín 48 reúne sus cuatro semanas: CONTROL_ONLY, «sin contraste prospectivo» (antes la vista decía «en curso»).
+    assert.equal(v.verdict, 'CONTROL_ONLY', id);
+    assert.match(v.publication_label, /sin contraste prospectivo \(4\/4 semanas\)/, id);
     assert.equal(etiquetaVisible(v), ETIQUETA_SIN_ALTERNATIVA);
     assert.equal(unified.statusFromView(v).kind, 'control');
     assert.doesNotMatch(unified.statusFromView(v).label, /en curso/);

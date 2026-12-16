@@ -88,3 +88,13 @@ test('catalog entries expose the brief contract for the UI', { skip: !REAL }, ()
   const counts = catalog.summary.statusCounts;
   assert.equal(counts.legacy + counts.control + counts.pending + counts.pass + counts.fail, expectedCount());
 });
+
+test('el resumen del panorama cuenta todos los estados, también los que no superaron la validación', () => {
+  // Defecto hallado en el boletín 48: la tira omitía los FAIL y sus cifras no sumaban el total de padecimientos.
+  const src = fs.readFileSync(new URL('../assets/dashboard/dashboard.mjs', import.meta.url), 'utf8');
+  const cuerpo = src.slice(src.indexOf('function renderPanoramaSummary'), src.indexOf('const DESVIO_MIN_CASOS'));
+  for (const k of ['pass', 'pending', 'fail', 'control', 'legacy']) {
+    assert.match(cuerpo, new RegExp(`\\b${k}: 0`), k);
+    assert.match(cuerpo, new RegExp(`NF\\.format\\(counts\\.${k}\\)`), k);
+  }
+});

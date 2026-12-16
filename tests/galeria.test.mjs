@@ -16,11 +16,16 @@ const PAGE = leer('Reports/index.html');
 const DATA = JSON.parse(PAGE.match(/^const DATA = (\[.*\]);$/m)[1]);
 const vista = (id) => JSON.parse(leer(`publication/${id}/vista.json`));
 
+// Con el boletín 48 los 142 releases completaron sus cuatro semanas y no queda ninguno en curso: la clase se prueba con un
+// release real con desglose por sexo cuyo estado se devuelve a 3/4 (el catálogo publicado no se altera).
+const enCurso = (d) => ({ ...d, status: { kind: 'pending', verdict: 'INCOMPLETE', weeksAvailable: 3, weeksRequired: 4,
+  label: 'Validación prospectiva en curso (3/4 semanas) · pronóstico puntual sin intervalos' } });
+
 // Fixture con un padecimiento de cada clase: validación superada (release), en curso, control,
 // cohorte original (legacy) y sin desglose por sexo.
 const FIX = {
   pass: catalog.diseases.find((d) => d.status.kind === 'pass'),
-  pending: catalog.diseases.find((d) => d.status.kind === 'pending' && d.sexes.length === 3),
+  pending: enCurso(catalog.diseases.find((d) => d.kind === 'release' && d.status.kind === 'fail' && d.sexes.length === 3)),
   control: catalog.diseases.find((d) => d.status.kind === 'control'),
   legacy: byId('depresion'),
   sinSexo: catalog.diseases.find((d) => d.kind === 'release' && d.sexes.length === 1),

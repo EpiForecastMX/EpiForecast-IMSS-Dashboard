@@ -1,12 +1,12 @@
 {
   "meta": {
-    "generado": "2026-12-09",
-    "ultima_real": "2026-11-09",
+    "generado": "2026-12-16",
+    "ultima_real": "2026-11-16",
     "ultima_semana_boletin": {
       "anio": 2026,
-      "semana": 47,
-      "inicio": "2026-11-22",
-      "fin": "2026-11-28"
+      "semana": 48,
+      "inicio": "2026-11-29",
+      "fin": "2026-12-05"
     },
     "corte_modelo": {
       "anio": 2026,
@@ -3200,16 +3200,14 @@
       "ds": "2026-11-09",
       "sem": "2026-W47",
       "y": 797.0
-    }
-  ],
-  "pronostico": [
+    },
     {
       "ds": "2026-11-16",
       "sem": "2026-W48",
-      "yhat": 239.6,
-      "yhat_lower": 223.5,
-      "yhat_upper": 253.7
-    },
+      "y": 589.0
+    }
+  ],
+  "pronostico": [
     {
       "ds": "2026-11-23",
       "sem": "2026-W49",

@@ -85,7 +85,7 @@ function isNeuro(p) { return NEURO_PADS.includes(p); }
 
 // Version de los datos para cache-bust estable (evita re-descargar 1.3 MB por visita).
 // Subir esta constante cuando cambie knowledge.json / zoom_series.json.
-const DATA_VERSION = '20261209';
+const DATA_VERSION = '20261216';
 
 /*
  * Peticiones compartidas con reintento (mesa de la plataforma, 25-nov-2026, y plan canónico 3.1, Codex Astra). Mientras una
@@ -1916,7 +1916,7 @@ function answerBoletin(q, ent, s, d) {
     lines.push(`**${pad}** (${yrStr}):\n`);
     const currentYear = new Date().getFullYear();
     const partialWeek = bol.meta?.max_semana || 52;
-    const isPartialYear = (y) => y === currentYear && bol.meta?.max_anio === currentYear && partialWeek < 48;
+    const isPartialYear = (y) => y === currentYear && bol.meta?.max_anio === currentYear && partialWeek < 52;
     const missing = [];
     for (const y of years) {
       const c = anual[String(y)];
@@ -2051,7 +2051,7 @@ function answerBoletin(q, ent, s, d) {
 
     const currentYear = new Date().getFullYear();
     const maxWeek = bol.meta?.max_semana || 52;
-    const isPartial = (bol.meta?.max_anio || currentYear) === currentYear && maxWeek < 48;
+    const isPartial = (bol.meta?.max_anio || currentYear) === currentYear && maxWeek < 52;
     const todos = Object.keys(fuente).sort();
     const completos = isPartial ? todos.filter(y => Number(y) !== currentYear) : todos;
     const lastN = ent._lastNYears;
@@ -2153,7 +2153,7 @@ function answerBoletin(q, ent, s, d) {
     const currentYear = new Date().getFullYear();
     const maxWeek = bol.meta?.max_semana || 52;
     const maxAnio = bol.meta?.max_anio || currentYear;
-    const isPartial = maxAnio === currentYear && maxWeek < 48;
+    const isPartial = maxAnio === currentYear && maxWeek < 52;
 
     let sortedYears = Object.keys(anual).sort();
     // Excluir a\u00f1o parcial de la lista principal de tendencia
@@ -2234,7 +2234,7 @@ function answerBoletin(q, ent, s, d) {
 
     const currentYear = new Date().getFullYear();
     const maxWeek = meta.max_semana || 52;
-    const isPartial = (meta.max_anio === currentYear) && maxWeek < 48;
+    const isPartial = (meta.max_anio === currentYear) && maxWeek < 52;
 
     for (const p of pads) {
       const data = anualPad[p];
@@ -2765,7 +2765,7 @@ function answerHistorico(q, ent, s, d) {
   // A\u00f1o parcial
   const maxWeek = bol.meta?.max_semana || 52;
   const maxAnio = bol.meta?.max_anio || currentYear;
-  const isPartialYear = (y) => y === currentYear && maxAnio === currentYear && maxWeek < 48;
+  const isPartialYear = (y) => y === currentYear && maxAnio === currentYear && maxWeek < 52;
 
   const months = ent._months || [];
   const lines = [];

@@ -235,17 +235,17 @@ test('exploratorio: archivo al día, método declarado, 52 semanas consecutivas 
   assert.deepEqual(nivelDoc, [...sinBaseEstacional].sort());
   assert.deepEqual(Object.entries(doc.categorias).filter(([, c]) => c.metodo === 'nivel_reciente_acumulado_de_notas').map(([k]) => k).sort(),
     [...viaNotas].sort());
-  // Foto 2026-w47, comprobado con las curvas y las notas:
+  // Foto 2026-w48, comprobado con las curvas y las notas:
   //  - Asfixia (p80b1) y ahogamiento (p80b2) tienen cuadro desde 2025-W47 (boletín 48 de 2025). Con origen 2026-W45
-  //    la semana 2026-W46 no tenía año base; con origen 2026-W46 las 52 semanas (2026-W47..2027-W46) lo tienen y
-  //    pasan a la referencia estacional.
-  //  - Quemaduras solares (p80b3) empieza en 2026-W01: 2026-W47..W52 siguen sin año base (seis semanas).
-  //  - P. falciparum (p33b1) pierde la vía de notas: el boletín 47 rectifica dos casos importados y el acumulado baja
-  //    de 6 a 5, así que el tramo se corta (falla cerrado) y cae al respaldo del cuadro.
-  assert.deepEqual(nivelDoc, ['p33b1', 'p80b3']);
-  for (const k of ['p80b1', 'p80b2']) assert.deepEqual([doc.categorias[k].metodo, ...doc.categorias[k].origen], ['media_estacional_misma_semana', 2026, 46], k);
-  assert.match(doc.categorias.p80b3.motivo_respaldo, /^6 de las 52 semanas siguientes al origen no tienen la misma semana impresa/);
-  assert.deepEqual([...viaNotas], ['p10b2']);
+  //    la semana 2026-W46 no tenía año base; desde el origen 2026-W46 las 52 semanas siguientes lo tienen y usan la
+  //    referencia estacional.
+  //  - Quemaduras solares (p80b3) empieza en 2026-W01: 2026-W48..W52 siguen sin año base (cinco semanas).
+  //  - P. falciparum (p33b1) recupera la vía de notas: el boletín 47 rectificó dos casos importados (de 6 a 5) y cortó
+  //    el tramo; con el 48, que repite el acumulado de 5, el tramo nuevo ya deja una semana derivada.
+  assert.deepEqual(nivelDoc, ['p80b3']);
+  for (const k of ['p80b1', 'p80b2']) assert.deepEqual([doc.categorias[k].metodo, ...doc.categorias[k].origen], ['media_estacional_misma_semana', 2026, 47], k);
+  assert.match(doc.categorias.p80b3.motivo_respaldo, /^5 de las 52 semanas siguientes al origen no tienen la misma semana impresa/);
+  assert.deepEqual([...viaNotas].sort(), ['p10b2', 'p33b1']);
   assert.equal(doc.conteo.con_pronostico, doc.conteo.estacional + doc.conteo.nivel_reciente + doc.conteo.notas);
   assert.equal(doc.conteo.sin_pronostico, doc.conteo.solo_observado);
   assert.equal(doc.conteo.solo_observado, 3);
@@ -360,11 +360,11 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   }
   // La foto vigente trae su boletin.txt: reagregarlo reproduce el mismo documento (idempotente).
   const txt = leer(`${actual.carpeta}/boletin.txt`);
-  assert.deepEqual(agregar(notas, txt, '2026_sem47'), notas);
-  // Boletín 47, p. 33: «… nueve casos importados … en cinco la especie Plasmodium falciparum …» (el 46 decía seis).
-  const f47 = leerBoletin(txt, '2026_sem47').falciparum;
-  assert.equal(f47.acumulado, 5);
-  assert.match(f47.frase, /en cinco la especie Plasmodium falciparum/);
+  assert.deepEqual(agregar(notas, txt, '2026_sem48'), notas);
+  // Boletín 48, p. 33: «… nueve casos importados … en cinco la especie Plasmodium falciparum …» (el 47, igual; el 46 decía seis).
+  const f48 = leerBoletin(txt, '2026_sem48').falciparum;
+  assert.equal(f48.acumulado, 5);
+  assert.match(f48.frase, /en cinco la especie Plasmodium falciparum/);
   // Tramo: corta en el cambio de año, en un boletín faltante y si el acumulado baja (falla cerrado).
   const P = (anio, semana, acumulado) => ({ boletin: `${anio}_sem${String(semana).padStart(2, '0')}`, anio, semana, acumulado, se_impresa: semana });
   assert.deepEqual(tramoNotas([P(2025, 52, 7), P(2026, 1, 1), P(2026, 2, 3)]).semanales, [{ y: 2026, w: 2, valor: 2 }]);
@@ -397,14 +397,14 @@ test('notas del boletín: acumulados nacionales con evidencia, tramo consistente
   assert.match(doc.categorias.p10b2.nota_base, /por última vez en el boletín 2025_sem53/);
   assert.match(doc.categorias.p10b2.nota_base, /2025_sem36 la frase dice semana 35/);
   // P. falciparum: hasta el boletín 46 usaba el tramo 2026-W25..W46. El boletín 47 rectifica a negativos dos casos
-  // importados (p. 33) y el acumulado baja de 6 a 5: el tramo se corta en ese boletín y, sin semanas derivadas, la
-  // categoría cae al respaldo del cuadro, cuyas últimas cifras son los guiones de 2024 (nivel 0). Es la regla vigente;
-  // queda señalado al autor porque las notas sí imprimen casos en 2026.
+  // importados (p. 33) y el acumulado baja de 6 a 5: el tramo se corta ahí. Con el boletín 48 (acumulado 5) el tramo
+  // nuevo W47..W48 deja una sola semana derivada, de 0 casos, y el nivel plano es 0. Es la regla vigente; queda
+  // señalado al autor porque las notas sí imprimen casos en 2026.
   const falc = notas.series.falciparum.puntos;
   assert.match(tramoNotas(falc).corte, /el acumulado baja de 6 \(2026_sem46\) a 5 \(2026_sem47\)/);
-  assert.equal(tramoNotas(falc).semanales.length, 0);
+  assert.deepEqual(tramoNotas(falc).semanales, [{ y: 2026, w: 48, valor: 0 }]);
   assert.deepEqual([doc.categorias.p33b1.metodo, doc.categorias.p33b1.periodo_base, doc.categorias.p33b1.nivel],
-    ['nivel_reciente_sin_estacionalidad', '2024-W45 a 2024-W52', 0]);
+    ['nivel_reciente_acumulado_de_notas', '2026-W48 a 2026-W48', 0]);
   // La activación semanal agrega el boletín de la foto antes de generar el exploratorio.
   assert.match(leer('scripts/boletin_semana_activa.py'), /radar_notas_acumulados\.mjs'\), '--root', str\(raiz\),\s*'--agrega', str\(txt\)/);
   const { ROTULO_NOTAS: R } = await imp('assets/boletin/pronostico.mjs');
