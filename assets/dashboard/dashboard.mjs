@@ -367,13 +367,14 @@ function syncPanoramaControls() {
 function renderPanoramaSummary(nDis, nSeries) {
   const list = $('pano-resumen');
   clear(list);
-  const counts = { pass: 0, pending: 0, control: 0, legacy: 0 };
+  const counts = { pass: 0, pending: 0, fail: 0, control: 0, legacy: 0 };
   for (const d of catalog.diseases) counts[statusKind(d)] += 1;
   const items = [
     [NF.format(nDis), 'padecimientos'],
     [NF.format(nSeries), 'series publicadas'],
     [NF.format(counts.pass), 'con validación superada'],
-    [NF.format(counts.pending), 'en validación'],
+    ...(counts.pending ? [[NF.format(counts.pending), 'en validación']] : []),
+    [NF.format(counts.fail), 'sin superar la validación'],
     [NF.format(counts.control), 'controles estacionales'],
     [NF.format(counts.legacy), 'series históricas'],
   ];
