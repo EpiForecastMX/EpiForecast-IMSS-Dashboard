@@ -126,8 +126,8 @@ test('semanas no prospectivas: la ficha y el catálogo del EpiBot declaran las m
   E.aplica({ getAttribute: () => '2026-W42', setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.deepEqual([...E.noProspectivas()], ['2026-W42']);
   const p = E.soloProspectivas(s, v);
-  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [4, 10887, 12956.1, 17.4]); // boletín 47: cuatro semanas prospectivas
-  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(4\): sMAPE 17\.4 %$/);
+  assert.deepEqual([p.semanas, p.observado_total, p.pronostico_total, Math.round(p.smape * 10) / 10], [5, 13865, 16045.2, 14.7]); // boletín 48: cinco semanas prospectivas
+  assert.match(E.rotuloOos(s.oos, 'sMAPE', s, v), /2026-W42 ya era pública al emitir, no es prospectiva; sólo las prospectivas \(5\): sMAPE 14\.7 %$/);
   E.aplica({ getAttribute: () => null, setAttribute() {}, removeAttribute() {} }, v, { getElementById: () => null });
   assert.doesNotMatch(E.rotuloOos(s.oos, 'sMAPE', s, v), /prospectiva/);
 });

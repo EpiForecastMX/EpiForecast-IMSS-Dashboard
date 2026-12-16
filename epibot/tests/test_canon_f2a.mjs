@@ -22,11 +22,11 @@ const pide = async (q) => { kb._resetContext?.(); const r = await kb.answerWithT
 const resumen = JSON.parse(readFileSync(new URL('epibot/resumen_padecimientos.json', raiz), 'utf-8'));
 
 test('2.1 «dónde sube más rápido» ordena por cambio porcentual, con el veredicto en la primera línea', async () => {
-  // Boletín 47: en hepatitis A los dos estados con base suficiente (Ciudad de México y Estado de México) bajan, así que el
-  // orden se prueba con la amebiasis intestinal (PASS), donde sube más rápido el Estado de México (de 163 a unos 320 casos).
+  // Boletín 48: en hepatitis A el único estado con base suficiente (Ciudad de México) baja, así que el
+  // orden se prueba con la amebiasis intestinal (PASS), donde sube más rápido el Estado de México (de 169 a unos 287 casos).
   const t = await pide('¿dónde sube más rápido la amebiasis intestinal?');
   const primera = t.split('\n').find((l) => l.trim());
-  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Estado de México\*\* \(\+97 %/);
+  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Estado de México\*\* \(\+70 %/);
   const pcts = [...t.split('\n').filter((l) => l.startsWith('- ')).join('\n').matchAll(/\(([+\u2212]\d+) %\)/g)].map((m) => Number(m[1].replace('\u2212', '-')));
   assert.ok(pcts.length >= 2, 'varias entidades comparables');
   assert.ok(pcts.every((p) => p > 0), 'ningún estado que baja en «sube»');
@@ -39,12 +39,14 @@ test('2.1 «dónde sube» sin ningún estado que suba no dice que falten casos',
   // suficientes para comparar porcentajes», falso: dos estados tienen base suficiente y ninguno sube.
   const t = await pide('¿dónde sube más rápido la hepatitis A?');
   const primera = t.split('\n').find((l) => l.trim());
-  assert.match(primera, /^\*\*Hepatitis vírica A \(B15\), ambos sexos:\*\* ninguno de los 2 estados con casos suficientes para comparar sube en las próximas 4 semanas frente a las 4 anteriores\./);
+  assert.match(primera, /^\*\*Hepatitis vírica A \(B15\), ambos sexos:\*\* el único estado con casos suficientes para comparar no sube en las próximas 4 semanas frente a las 4 anteriores\./);
+  // La forma plural, con los 32 estados comparables y ninguno que suba: conjuntivitis.
+  assert.match(await pide('¿dónde sube más rápido la conjuntivitis?'), /^\*\*Conjuntivitis \(H10\), ambos sexos:\*\* ninguno de los 32 estados con casos suficientes para comparar sube/);
   assert.doesNotMatch(t, /ningún estado tiene casos suficientes/);
   assert.doesNotMatch(t.split('<!--DETALLE-->')[0], /^- /m, 'sin filas');
   const baja = await pide('¿dónde baja más la hepatitis A?');
-  assert.match(baja, /- \*\*Ciudad de México\*\*: de 37 a unos 35 casos/);
-  assert.match(baja, /- \*\*Estado de México\*\*: de 20 a unos 18 casos/);
+  assert.match(baja, /- \*\*Ciudad de México\*\*: de 36 a unos 31 casos/);
+  assert.doesNotMatch(baja, /- \*\*Estado de México\*\*/, 'con menos de 10 casos de base no se compara');
 });
 
 test('2.1 «dónde baja» sólo trae estados que bajan', async () => {
@@ -70,6 +72,8 @@ test('2.1 en los originales: «¿en qué estado sube más rápido el dengue?» y
   assert.match(baja.split('\n')[0], /^\*\*Dengue, ambos sexos: baja más rápido en /);
   assert.ok(lista(baja).every((p) => p < 0));
   assert.match(await pide('¿en qué estado sube más rápido la depresión?'), /^\*\*Depresión, ambos sexos: sube más rápido en /);
-  assert.match(await pide('¿dónde sube más el alzheimer en mujeres?'), /^\*\*Alzheimer, mujeres:\*\* no lo puedo decir/);
+  assert.match(await pide('¿dónde sube más el alzheimer en hombres?'), /^\*\*Alzheimer, hombres:\*\* no lo puedo decir/);
+  // Boletín 48, p. 70 del PDF (cuadro 17): en Nuevo León el acumulado de mujeres pasa de 47 a 82, así que ya hay un estado comparable.
+  assert.match(await pide('¿dónde sube más el alzheimer en mujeres?'), /^\*\*Alzheimer, mujeres:\*\* ningún estado con casos suficientes sube/);
   assert.match(await pide('¿qué estados tendrán más casos de dengue el próximo mes?'), /^\*\*Estados con más casos de dengue esperados/, 'el ranking por volumen sigue');
 });

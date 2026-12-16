@@ -48,7 +48,7 @@ const CON_SERIES = new Set(['answerEstado', 'answerSpecificSeries', 'answerPadec
 const AJENO = /casos totales|modelos de producci[oó]n|agregado estatal neuro|Se pronostican|Pron[oó]stico \*\*congelado/;
 const LINEA = /L[ií]nea de la Vida/;
 /** Misma regla que el pulidor de app.js: un «publica» verbal sin clítico se volvería «pública». */
-const PULIDOR_PUBLICA = /(?<!\b(?:se|que|no|lo|le|ya|también|tambien|galería|galeria) )\bpublica\b/;
+const PULIDOR_PUBLICA = /(?<!\b(?:[Ss]e|que|no|lo|le|ya|también|tambien|galería|galeria) )\bpublica\b/;
 
 async function conversa(...qs) {
   kb._resetContext();

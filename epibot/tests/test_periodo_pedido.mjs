@@ -21,36 +21,45 @@ const pide = async (q) => { kb._resetContext?.(); return JSON.stringify(await kb
 const primera = (t) => JSON.parse(t).response?.split('\n').filter((l) => l.trim() && !l.startsWith('_') && !/^\*\*[^*]+\*\*$/.test(l.trim()))[0] ?? t;
 
 test('semana N de AAAA: se contesta esa semana, con su rango de fechas', async () => {
-  // El cuadro 17 del boletín 47 llega hasta la semana 46: los 2,678 casos de depresión son de la semana 46 (15 al 21 de
-  // noviembre; renglón F32 del PDF 2026_sem47). Las semanas 43, 44 y 45 conservan sus 3,293, 2,757 y 2,992 casos.
+  // El cuadro 17 del boletín 48 llega hasta la semana 47: los 2,923 casos de depresión son de la semana 47 (22 al 28 de
+  // noviembre; renglón F32 del PDF 2026_sem48). Las semanas 43 a 46 conservan sus 3,293, 2,757, 2,992 y 2,678 casos.
   const dep = await pide('¿Cuántos casos de depresión hubo en la semana 43 de 2026?');
   assert.match(dep, /\*\*En la semana 43 de 2026\*\* \(25 al 31 de octubre de 2026\) se notificaron \*\*3,293 casos\*\*/);
   assert.match(await pide('depresión en la semana 44 de 2026'), /\*\*En la semana 44 de 2026\*\* \(1 al 7 de noviembre de 2026\) se notificaron \*\*2,757 casos\*\*/);
   assert.match(await pide('depresión en la semana 45 de 2026'), /\*\*En la semana 45 de 2026\*\* \(8 al 14 de noviembre de 2026\) se notificaron \*\*2,992 casos\*\*/);
   assert.match(await pide('depresión en la semana 46 de 2026'), /\*\*En la semana 46 de 2026\*\* \(15 al 21 de noviembre de 2026\) se notificaron \*\*2,678 casos\*\*/);
-  assert.match(await pide('depresión en la semana 47 de 2026'), /\*\*La semana 47 de 2026\*\* \(22 al 28 de noviembre de 2026\) \*\*aún no tiene dato\*\*/);
+  assert.match(await pide('depresión en la semana 47 de 2026'), /\*\*En la semana 47 de 2026\*\* \(22 al 28 de noviembre de 2026\) se notificaron \*\*2,923 casos\*\*/);
+  assert.match(await pide('depresión en la semana 48 de 2026'), /\*\*La semana 48 de 2026\*\* \(29 de noviembre al 5 de diciembre de 2026\) \*\*aún no tiene dato\*\*/);
   const den = await pide('dengue en la semana 44 de 2026');
   assert.match(den, /se notificaron \*\*575 casos\*\*/);
   // Una semana sin dato todavía: se dice y se da lo esperado, sin inventar un observado.
-  // Varicela: la semana 46 ya trae los 1,005 casos del boletín 47 (renglón B01 del PDF); la 47 aún no tiene dato.
+  // Varicela: la semana 47 ya trae los 1,132 casos del boletín 48 (renglón B01 del PDF); la 48 aún no tiene dato.
   assert.match(await pide('varicela en la semana 46'), /\*\*En la semana 46 de 2026\*\* \(15 al 21 de noviembre de 2026\) se notificaron \*\*1,005 casos\*\*/);
-  const vari = await pide('varicela en la semana 47');
-  assert.match(vari, /\*\*La semana 47 de 2026\*\* \(22 al 28 de noviembre de 2026\) \*\*aún no tiene dato\*\*/);
+  assert.match(await pide('varicela en la semana 47'), /\*\*En la semana 47 de 2026\*\* \(22 al 28 de noviembre de 2026\) se notificaron \*\*1,132 casos\*\*/);
+  const vari = await pide('varicela en la semana 48');
+  assert.match(vari, /\*\*La semana 48 de 2026\*\* \(29 de noviembre al 5 de diciembre de 2026\) \*\*aún no tiene dato\*\*/);
 });
 
 test('en 52 semanas: el total del horizonte encabeza, con su periodo', async () => {
   const r = await pide('¿Cuántos casos de asma se pronostican en México en 52 semanas?');
   assert.match(r, /\*\*En las 52 semanas del pronóstico\*\*, de la semana \d+ \([^)]+\) a la semana \d+ \([^)]+\), se esperan unos \*\*131,068 casos\*\*/);
-  // Próximas 4 semanas tras el boletín 47 (W47 a W50 de la vista): 3,089.1 + 3,111.9 + 3,333.6 + 3,166.1 = 12,700.7.
-  assert.match(r, /unos 12,701 casos en las próximas 4 semanas/);
-  assert.ok(r.indexOf('131,068') < r.indexOf('12,701'), 'el total de 52 semanas va antes que las próximas 4');
+  // Próximas 4 semanas tras el boletín 48 (W48 a W51 de la vista): 3,111.9 + 3,333.6 + 3,166.1 + 2,674.3 = 12,285.9.
+  assert.match(r, /unos 12,286 casos en las próximas 4 semanas/);
+  assert.ok(r.indexOf('131,068') < r.indexOf('12,286'), 'el total de 52 semanas va antes que las próximas 4');
 });
 
 test('en lo que va del año: se aclara que es la suma de las semanas de la serie', async () => {
-  // Boletín 47: suma de las semanas 2026 de la serie nacional de la vista (49,813); el boletín imprime 50,885 acumulados.
+  // Boletín 48: suma de las semanas 2026 de la serie nacional de la vista (50,945); el boletín imprime 52,062 acumulados.
   const r = await pide('casos de varicela en lo que va de 2026');
-  assert.match(r, /\*\*En lo que va de 2026\*\* se han notificado \*\*49,813 casos\*\* en el país \(suma de las semanas de la serie publicada/);
+  assert.match(r, /\*\*En lo que va de 2026\*\* se han notificado \*\*50,945 casos\*\* en el país \(suma de las semanas de la serie publicada/);
   // Plan canónico 2.4: la viñeta ya no lleva la aclaración; va, igual de explícita, en la ficha plegada.
   const [, detalle] = r.split('<!--DETALLE-->');
   assert.match(detalle, /«En lo que va de 2026» es la suma de las semanas de la serie publicada/);
+});
+
+test('el año en curso sigue siendo parcial hasta completar sus 52 semanas', async () => {
+  // Defecto hallado en el boletín 48: desde la semana 48 el año se daba por completo y entraba en tendencias y comparaciones.
+  const r = await pide('tendencia de parkinson ultimos 3 anos');
+  assert.match(r, /entre 2023 y 2025/);
+  assert.match(r, /2026: [\d,]+ casos \*\(parcial, semana \d+ de 52\)\*/);
 });
