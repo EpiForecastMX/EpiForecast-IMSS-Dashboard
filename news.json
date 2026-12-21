@@ -2,12 +2,14 @@
     "_generated": "2026-12-16",
     "items": [
         {
-            "date": "16 de diciembre de 2026",
+            "id": "nota-2026-12-16-ya-contamos-con-la-semana-epidemiologica-48-de-2",
             "iso": "2026-12-16",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 48 de 2026",
+            "date": "16 de diciembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 48,
+            "title": "Se integró la semana epidemiológica 48 de 2026",
             "summary": "Boletín SINAVE de la semana 48 (29 de noviembre al 5 de diciembre): 146 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 48 de 2026</strong> (29 de noviembre al 5 de diciembre) en los 146 padecimientos publicados, con las 32 entidades. Los pronósticos publicados se conservan, sin reentrenar.",
@@ -20,62 +22,68 @@
             }
         },
         {
-            "date": "9 de diciembre de 2026",
+            "id": "nota-2026-12-09-ya-contamos-con-la-semana-epidemiologica-47-de-2",
             "iso": "2026-12-09",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 47 de 2026",
+            "date": "9 de diciembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 47,
+            "title": "Se integró la semana epidemiológica 47 de 2026",
+            "summary": "Boletín SINAVE de la semana 47 (22 al 28 de noviembre): 146 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 47 de 2026</strong> (22 al 28 de noviembre) en los 146 padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 47 (22 al 28 de noviembre): 146 padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "1 de diciembre de 2026",
+            "id": "nota-2026-12-01-ya-contamos-con-la-semana-epidemiologica-46-de-2",
             "iso": "2026-12-01",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 46 de 2026",
+            "date": "1 de diciembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 46,
+            "title": "Se integró la semana epidemiológica 46 de 2026",
+            "summary": "Boletín SINAVE de la semana 46 (15 al 21 de noviembre): 146 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 46 de 2026</strong> (15 al 21 de noviembre) en los 146 padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 46 (15 al 21 de noviembre): 146 padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "26 de noviembre de 2026",
+            "id": "nota-2026-11-26-ya-contamos-con-la-semana-epidemiologica-45-de-2",
             "iso": "2026-11-26",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 45 de 2026",
+            "date": "26 de noviembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 45,
+            "title": "Se integró la semana epidemiológica 45 de 2026",
+            "summary": "Boletín SINAVE de la semana 45 (8 al 14 de noviembre): 152 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 45 de 2026</strong> (8 al 14 de noviembre) en los 152 padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 45 (8 al 14 de noviembre): 152 padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "19 de noviembre de 2026",
+            "id": "nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo",
             "iso": "2026-11-19",
-            "type": "radar",
-            "tag": "Datos",
-            "featured": true,
+            "date": "19 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Treinta y dos categorías del boletín sin modelo validado, con su motivo medido",
             "summary": "Las 32 categorías del boletín 44 que seguían por incorporar no se pueden modelar con el método actual. El radar, el EpiBot y una página nueva las muestran como no modelables, con el motivo de cada una y sus cifras impresas. No tienen pronóstico publicado: el radar les muestra un pronóstico exploratorio, no validado.",
             "body": [
@@ -90,16 +98,16 @@
             }
         },
         {
-            "date": "19 de noviembre de 2026",
+            "id": "nota-2026-11-19-paludismo-por-plasmodium-vivax-el-sitio-llega-a",
             "iso": "2026-11-19",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
-            "title": "Paludismo por Plasmodium vivax: el sitio llega a ciento cincuenta y dos padecimientos",
-            "summary": "Se incorpora el paludismo por Plasmodium vivax (B51): su portafolio no superó la prueba única y, por autorización del autor, se publica el control estacional, no validado, sin desglose por sexo.",
+            "date": "19 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
+            "title": "El paludismo por Plasmodium vivax se publica con el control estacional",
+            "summary": "Se incorpora el paludismo por Plasmodium vivax (B51): su portafolio no superó la prueba única y, por decisión del autor, se publica el control estacional, no validado, sin desglose por sexo.",
             "body": [
-                "EpiForecast-MX publica el <strong>paludismo por Plasmodium vivax</strong> (B51), con lo que el sitio llega a <strong>ciento cincuenta y dos</strong> padecimientos: cuatro del carril original y 148 pronósticos del ejecutor genérico.",
-                "El portafolio no superó su prueba única de 2025: en las series por estado y en el conjunto de las series publicadas, portafolio y control tuvieron error cero, y el cambio relativo frente a un control de cero queda indefinido, así que la regla lo trata como rechazo. Por autorización nominal del autor se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura.",
+                "EpiForecast-MX publica el <strong>paludismo por Plasmodium vivax</strong> (B51), con lo que el sitio llega a <strong>ciento cincuenta y dos</strong> padecimientos: los cuatro originales y 148 más con pronóstico propio.",
+                "El portafolio no superó su prueba única de 2025: en las series por estado y en el conjunto de las series publicadas, portafolio y control tuvieron error cero, y el cambio relativo frente a un control de cero queda indefinido, así que la regla lo trata como rechazo. Por decisión del autor se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura.",
                 "La serie empieza en 2015 y se modela sin desglose por sexo: hasta 2020 el boletín imprime sólo el total por entidad y desde 2021 la serie suma hombres y mujeres. Su página declara además la semana imputada por el cambio de rezago y el cambio de nivel de la serie, sin atribuirle causa. El paludismo por Plasmodium falciparum no se pronostica."
             ],
             "link": {
@@ -109,16 +117,16 @@
             }
         },
         {
-            "date": "19 de noviembre de 2026",
+            "id": "nota-2026-11-19-seis-padecimientos-mas-del-boletin-el-sitio-lleg",
             "iso": "2026-11-19",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
-            "title": "Seis padecimientos más del boletín: el sitio llega a ciento cincuenta y uno",
-            "summary": "Se incorporan la tuberculosis respiratoria, que superó su prueba única frente al control estacional, y cinco categorías cuyo portafolio no la superó y se publican con el control estacional, no validado, por autorización del autor: meningitis tuberculosa, lepra, otras rickettsiosis, fiebre manchada y leishmaniasis cutánea.",
+            "date": "19 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
+            "title": "Seis padecimientos más: uno aceptado y cinco con el control estacional",
+            "summary": "Se incorporan la tuberculosis respiratoria, que superó su prueba única frente al control estacional, y cinco categorías cuyo portafolio no la superó y se publican con el control estacional, no validado, por decisión del autor: meningitis tuberculosa, lepra, otras rickettsiosis, fiebre manchada y leishmaniasis cutánea.",
             "body": [
-                "EpiForecast-MX publica <strong>seis padecimientos más</strong> del Boletín Epidemiológico del SINAVE, con lo que el sitio llega a <strong>ciento cincuenta y uno</strong>: cuatro del carril original y 147 pronósticos del ejecutor genérico. Cada uno conserva el nombre y el código CIE del boletín, y su página explica de dónde salen los datos.",
-                "La tuberculosis respiratoria (A15-A16) superó su prueba única frente al control estacional; su validación prospectiva está en curso y no se presenta como superada. En la meningitis tuberculosa, la lepra, las otras rickettsiosis, la fiebre manchada y la leishmaniasis cutánea el portafolio no superó esa prueba y, por autorización nominal del autor, se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura.",
+                "EpiForecast-MX publica <strong>seis padecimientos más</strong> del Boletín Epidemiológico del SINAVE, con lo que el sitio llega a <strong>ciento cincuenta y uno</strong>: los cuatro originales y 147 más con pronóstico propio. Cada uno conserva el nombre y el código CIE del boletín, y su página explica de dónde salen los datos.",
+                "La tuberculosis respiratoria (A15-A16) superó su prueba única frente al control estacional; su validación prospectiva está en curso y no se presenta como superada. En la meningitis tuberculosa, la lepra, las otras rickettsiosis, la fiebre manchada y la leishmaniasis cutánea el portafolio no superó esa prueba y, por decisión del autor, se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura.",
                 "Las páginas declaran los avisos medidos de la fuente: el pico de 2019-2020 de la tuberculosis respiratoria y los cambios de nivel de la meningitis tuberculosa, las otras rickettsiosis y la fiebre manchada, sin atribuirles causa, y las semanas imputadas por el cambio de rezago del boletín."
             ],
             "link": {
@@ -128,17 +136,17 @@
             }
         },
         {
-            "date": "19 de noviembre de 2026",
+            "id": "nota-2026-11-19-cincuenta-y-nueve-padecimientos-mas-del-boletin",
             "iso": "2026-11-19",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
-            "title": "Cincuenta y nueve padecimientos más del boletín: el sitio llega a ciento cuarenta y cinco",
-            "summary": "Se incorporan cincuenta y nueve categorías del boletín 44: catorce superaron su prueba única frente al control estacional; en treinta y cinco el portafolio no la superó y se publica el control estacional, no validado, por autorización del autor; y diez, con un año de historia, sólo tienen el control estacional.",
+            "date": "19 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
+            "title": "Cincuenta y nueve padecimientos más del boletín 44",
+            "summary": "Se incorporan cincuenta y nueve categorías del boletín 44: catorce superaron su prueba única frente al control estacional; en treinta y cinco el portafolio no la superó y se publica el control estacional, no validado, por decisión del autor; y diez, con un año de historia, sólo tienen el control estacional.",
             "body": [
-                "EpiForecast-MX publica <strong>cincuenta y nueve padecimientos más</strong> del Boletín Epidemiológico del SINAVE, con lo que el sitio llega a <strong>ciento cuarenta y cinco</strong>: cuatro del carril original y 141 pronósticos del ejecutor genérico. Entre ellos hay intoxicaciones y mordeduras por animales ponzoñosos, infecciones de transmisión sexual, malformaciones congénitas, parasitosis, infecciones prevenibles por vacunación, lesiones y la infección por VIH. Cada uno conserva el nombre y el código CIE del boletín, y su página explica de dónde salen los datos.",
-                "En catorce el portafolio de modelos superó su prueba única frente al control estacional; su validación prospectiva está en curso y no se presenta como superada. En treinta y cinco el portafolio no superó esa prueba y, por autorización nominal del autor para cada uno, se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura. Las diez categorías de picaduras y mordeduras que se modelan desde 2024 tienen un año de historia, así que no hubo alternativa que elegir: también son controles estacionales, no validados.",
-                "Las categorías de lesiones autoinfligidas, ideación suicida, violencia intrafamiliar, heridas por arma de fuego, intoxicación por alcohol y VIH se publican por decisión nominal del autor, sin una revisión clínica acreditada. El EpiBot sólo las reconoce por su nombre técnico completo o su código; ante cualquier consulta de riesgo personal responde con la Línea de la Vida (800 911 2000) y sin cifras.",
+                "EpiForecast-MX publica <strong>cincuenta y nueve padecimientos más</strong> del Boletín Epidemiológico del SINAVE, con lo que el sitio llega a <strong>ciento cuarenta y cinco</strong>: los cuatro originales y 141 más con pronóstico propio. Entre ellos hay intoxicaciones y mordeduras por animales ponzoñosos, infecciones de transmisión sexual, malformaciones congénitas, parasitosis, infecciones prevenibles por vacunación, lesiones y la infección por VIH. Cada uno conserva el nombre y el código CIE del boletín, y su página explica de dónde salen los datos.",
+                "En catorce el portafolio de modelos superó su prueba única frente al control estacional; su validación prospectiva está en curso y no se presenta como superada. En treinta y cinco el portafolio no superó esa prueba y, por decisión del autor para cada uno, se publica el control estacional, que repite los casos de 52 semanas antes: no está validado ni promete una validación futura. Las diez categorías de picaduras y mordeduras que se modelan desde 2024 tienen un año de historia, así que no hubo alternativa que elegir: también son controles estacionales, no validados.",
+                "Las categorías de lesiones autoinfligidas, ideación suicida, violencia intrafamiliar, heridas por arma de fuego, intoxicación por alcohol y VIH se publican por decisión del autor, sin una revisión clínica acreditada. El EpiBot sólo las reconoce por su nombre técnico completo o su código; ante cualquier consulta de riesgo personal responde con la Línea de la Vida (800 911 2000) y sin cifras.",
                 "Las páginas de cada padecimiento declaran los avisos medidos de la fuente: saltos de nivel sin atribuirles causa, reparaciones y celdas imputadas, cambios de rótulo o de definición y picos impresos que el control repite."
             ],
             "link": {
@@ -148,15 +156,15 @@
             }
         },
         {
-            "date": "17 de noviembre de 2026",
+            "id": "nota-2026-11-17-la-sifilis-adquirida-se-publica-como-control-est",
             "iso": "2026-11-17",
-            "type": "a51",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "17 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "La sífilis adquirida se publica como control estacional no validado",
-            "summary": "El portafolio de modelos de la sífilis adquirida (A51-A53) no superó su única prueba de 2025 en el total nacional. Por autorización nominal del autor posterior al rechazo se publica el control estacional, no validado, que repite los casos de 52 semanas antes.",
+            "summary": "El portafolio de modelos de la sífilis adquirida (A51-A53) no superó su única prueba de 2025 en el total nacional. Por decisión del autor, tomada después del rechazo, se publica el control estacional, no validado, que repite los casos de 52 semanas antes.",
             "body": [
-                "EpiForecast-MX publica como control estacional no validado la <strong>sífilis adquirida (A51-A53)</strong> para las 32 entidades, por sexo (111 series, sin desglose por edad ni por embarazo; la sífilis congénita A50 y la sífilis en el embarazo O98.1 son renglones distintos y no se modelan). En su única prueba de 2025, que se conserva íntegra sin reentrenar ni reabrir, el portafolio de cinco motores estacionales no superó la regla en el total nacional. La caída automática al control no autoriza publicar: el control estacional (release <code style=\"color:var(--cream)\">sifilis_adquirida_a51_release_a18527def134</code>), que repite los casos observados 52 semanas antes, se publica por autorización nominal del autor posterior al rechazo. No está validado ni tiene validación prospectiva propia ni está en validación: como el propio control sería su comparador, el registro técnico de cuatro semanas sólo documenta lo observado y pasa a <code style=\"color:var(--cream)\">CONTROL_ONLY</code> sin obtener aprobación científica.",
+                "EpiForecast-MX publica como control estacional no validado la <strong>sífilis adquirida (A51-A53)</strong> para las 32 entidades, por sexo (111 series, sin desglose por edad ni por embarazo; la sífilis congénita A50 y la sífilis en el embarazo O98.1 son renglones distintos y no se modelan). En su única prueba de 2025, que se conserva íntegra sin reentrenar ni reabrir, el portafolio de cinco motores estacionales no superó la regla en el total nacional. La caída automática al control no autoriza publicar: el control estacional (release <code>sifilis_adquirida_a51_release_a18527def134</code>), que repite los casos observados 52 semanas antes, se publica por decisión del autor posterior al rechazo. No está validado ni tiene validación prospectiva propia ni está en validación: como el propio control sería su comparador, el registro técnico de cuatro semanas sólo documenta lo observado y pasa a <code>CONTROL_ONLY</code> sin obtener aprobación científica.",
                 "El modelo se entrenó con datos hasta la semana 42 de 2026 (boletín 43) y su único pronóstico puntual congelado, sin intervalos de incertidumbre, cubre 52 semanas desde el origen (2026-W43 a 2027-W42, no 52 semanas futuras). El boletín 44, que trae la semana 2026-W43 y estuvo disponible a las 01:23 UTC del 17 de noviembre de 2026, ya era público antes de emitir el pronóstico a las 01:32 UTC del mismo 17 de noviembre (16 de noviembre en Ciudad de México) y antes de sellar el gate técnico: no se usó para entrenar y se registró por separado, pero ese primer objetivo (2026-W43) no cuenta como prospectivo respecto de la información.",
                 "En parte de la serie histórica el reparto semanal por sexo proviene de una reconstrucción contable desde acumulados y no equivale a un conteo directo independiente, y la evaluación retrospectiva de 2025 no fue ciega porque el cierre anual ya constaba en el reporte previo de aseguramiento de datos. La página del padecimiento detalla las métricas completas de esa prueba, las salvedades de la fuente y el pico impreso de Coahuila en 2026-W11 que el control repite por construcción en 2027-W11."
             ],
@@ -167,28 +175,30 @@
             }
         },
         {
-            "date": "16 de noviembre de 2026",
+            "id": "nota-2026-11-16-ya-contamos-con-la-semana-epidemiologica-44-de-2",
             "iso": "2026-11-16",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 44 de 2026",
+            "date": "16 de noviembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 44,
+            "title": "Se integró la semana epidemiológica 44 de 2026",
+            "summary": "Boletín SINAVE de la semana 44 (1 al 7 de noviembre): 86 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 44 de 2026</strong> (1 al 7 de noviembre) en los 86 padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 44 (1 al 7 de noviembre): 86 padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "15 de noviembre de 2026",
+            "id": "nota-2026-11-15-cinco-padecimientos-mas-publicados-como-controle",
             "iso": "2026-11-15",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "15 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Cinco padecimientos más, publicados como controles estacionales no validados",
             "summary": "El portafolio de modelos de cinco padecimientos no superó la prueba de 2025 en el total nacional. Por un dictamen tomado bajo delegación del autor se publica su control estacional, no validado, que repite los casos de 52 semanas antes.",
             "body": [
@@ -203,11 +213,11 @@
             }
         },
         {
-            "date": "15 de noviembre de 2026",
+            "id": "nota-2026-11-15-mal-del-pinto-y-vulvovaginitis-se-publican-tras",
             "iso": "2026-11-15",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
+            "date": "15 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Mal del pinto y vulvovaginitis se publican tras superar la prueba de 2025",
             "summary": "Los portafolios del mal del pinto (A67) y de la vulvovaginitis (N76) superaron la prueba de 2025 frente al control estacional. Su validación prospectiva está en curso (0 de 4 semanas).",
             "body": [
@@ -222,11 +232,11 @@
             }
         },
         {
-            "date": "15 de noviembre de 2026",
+            "id": "nota-2026-11-15-la-fiebre-paratifoidea-se-publica-tras-superar-l",
             "iso": "2026-11-15",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
+            "date": "15 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "La fiebre paratifoidea se publica tras superar la prueba de 2025",
             "summary": "El portafolio de la fiebre paratifoidea (A01.1-A01.4) superó la prueba de 2025 frente al control estacional en las series por estado, en el conjunto y en el total nacional. Su validación prospectiva está en curso (0 de 4 semanas).",
             "body": [
@@ -241,11 +251,11 @@
             }
         },
         {
-            "date": "15 de noviembre de 2026",
+            "id": "nota-2026-11-15-doce-padecimientos-mas-publicados-como-controles",
             "iso": "2026-11-15",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "15 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Doce padecimientos más, publicados como controles estacionales no validados",
             "summary": "El portafolio de modelos de doce padecimientos no superó la prueba de 2025 en el total nacional. Por un dictamen tomado bajo delegación del autor se publica su control estacional, no validado, que repite los casos de 52 semanas antes.",
             "body": [
@@ -260,13 +270,13 @@
             }
         },
         {
-            "date": "12 de noviembre de 2026",
+            "id": "nota-2026-11-12-diez-padecimientos-mas-cuatro-aceptados-y-seis-c",
             "iso": "2026-11-12",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
+            "date": "12 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Diez padecimientos más: cuatro aceptados y seis controles estacionales no validados",
-            "summary": "Ascariasis, hepatitis vírica A, efectos del calor y de la luz y otras hepatitis víricas superaron la prueba de 2025. Para otros seis, cuyo portafolio no la superó en el total nacional, se publica el control estacional, no validado, por autorización del autor.",
+            "summary": "Ascariasis, hepatitis vírica A, efectos del calor y de la luz y otras hepatitis víricas superaron la prueba de 2025. Para otros seis, cuyo portafolio no la superó en el total nacional, se publica el control estacional, no validado, por decisión del autor.",
             "body": [
                 "EpiForecast-MX publica diez padecimientos más del Boletín Epidemiológico del SINAVE. Cuatro superaron la prueba de 2025 frente al control estacional: <strong>ascariasis (B77), hepatitis vírica A (B15), efectos del calor y de la luz (T67, X30) y otras hepatitis víricas (B17-B19, excepto B17.1 y B18.2)</strong>. Compitieron sólo los cinco motores estacionales, sin ETS ni regresión armónica, por decisión del autor del 12 de noviembre, porque esos dos motores no producían pronósticos utilizables en algunas series estatales. Se evaluaron en un orden fijado antes de abrir 2025 y la serie se detuvo al llegar a cuatro aceptados; cinco candidatos que no superaron la prueba quedan sin publicar. Su validación prospectiva está en curso (0 de 4 semanas).",
                 "En otros seis el portafolio no superó la prueba de 2025 en el total nacional y, por autorización expresa del autor, se publica el control estacional, que repite los casos de 52 semanas antes: <strong>desnutrición leve (E44.1), otras salmonelosis (A02), fiebre tifoidea (A01.0), escarlatina (A38), hepatitis vírica C (B17.1, B18.2) y displasia cervical severa y cáncer cervicouterino in situ (N87.2, D06)</strong>. Son controles no validados: no se comparan contra sí mismos ni prometen una validación futura. Cada página da el error del control en esa prueba por estado, en el conjunto de las series y en el total nacional; salvo en desnutrición leve, el error por estado fue muy alto y esa referencia es poco informativa.",
@@ -279,13 +289,13 @@
             }
         },
         {
-            "date": "12 de noviembre de 2026",
+            "id": "nota-2026-11-12-quince-padecimientos-mas-cinco-aceptados-y-diez",
             "iso": "2026-11-12",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
+            "date": "12 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Quince padecimientos más: cinco aceptados y diez controles estacionales no validados",
-            "summary": "Intoxicación alimentaria bacteriana, shigelosis, erisipela, candidiasis urogenital y diabetes mellitus en el embarazo superaron la prueba de 2025. Para otros diez, cuyo portafolio no la superó, se publica el control estacional, no validado, por autorización del autor.",
+            "summary": "Intoxicación alimentaria bacteriana, shigelosis, erisipela, candidiasis urogenital y diabetes mellitus en el embarazo superaron la prueba de 2025. Para otros diez, cuyo portafolio no la superó, se publica el control estacional, no validado, por decisión del autor.",
             "body": [
                 "EpiForecast-MX publica quince padecimientos más del Boletín Epidemiológico del SINAVE. Cinco superaron la prueba de 2025 frente al control estacional: <strong>intoxicación alimentaria bacteriana (A05), shigelosis (A03), erisipela (A46), candidiasis urogenital (B37.3-B37.4) y diabetes mellitus en el embarazo (O24.4)</strong>. Compitieron sólo los cinco motores estacionales, sin ETS ni regresión armónica, por decisión del autor del 12 de noviembre, porque esos dos motores no producían pronósticos utilizables en algunas series estatales. Su validación prospectiva está en curso (0 de 4 semanas).",
                 "En otros diez el portafolio no superó la prueba de 2025 y, por autorización expresa del autor, se publica el control estacional, que repite los casos de 52 semanas antes: <strong>quemaduras (T20-T32), insuficiencia venosa periférica (I87.2), hiperplasia de la próstata (N40), escabiosis (B86), otras infecciones intestinales debidas a protozoarios (A07.0, A07.2, A07.9), faringitis y amigdalitis estreptocócicas (J02.0, J03.0), peatón lesionado en accidente de transporte (V01-V09), displasia cervical leve y moderada (N87.0-N87.1), varicela (B01) y parotiditis infecciosa (B26)</strong>. Son controles no validados: no se comparan contra sí mismos ni prometen una validación futura. Cada página da el error del control en esa prueba por estado, en el conjunto de las series y en el total nacional; en parotiditis, peatón lesionado y protozoarios el error por estado fue muy alto y esa referencia es poco informativa.",
@@ -298,11 +308,11 @@
             }
         },
         {
-            "date": "12 de noviembre de 2026",
+            "id": "nota-2026-11-12-cinco-padecimientos-nuevos-con-pronostico-semana",
             "iso": "2026-11-12",
-            "type": "radar",
-            "tag": "Pronóstico publicado",
-            "featured": true,
+            "date": "12 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Cinco padecimientos nuevos con pronóstico semanal",
             "summary": "Otitis media aguda, conjuntivitis, amebiasis intestinal, accidentes de transporte en vehículos con motor y trastornos hipertensivos en el embarazo, parto y puerperio superaron la prueba de 2025 frente al control estacional.",
             "body": [
@@ -317,11 +327,11 @@
             }
         },
         {
-            "date": "10 de noviembre de 2026",
+            "id": "nota-2026-11-10-las-neumonias-y-bronconeumonias-se-publican-con",
             "iso": "2026-11-10",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "10 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Las neumonías y bronconeumonías se publican con el control estacional",
             "summary": "Pronóstico a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo. Su portafolio no superó la prueba de 2025 en el total nacional, así que se publica el control estacional, sin validar.",
             "body": [
@@ -336,28 +346,30 @@
             }
         },
         {
-            "date": "9 de noviembre de 2026",
+            "id": "nota-2026-11-09-ya-contamos-con-la-semana-epidemiologica-43-de-2",
             "iso": "2026-11-09",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 43 de 2026",
+            "date": "9 de noviembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 43,
+            "title": "Se integró la semana epidemiológica 43 de 2026",
+            "summary": "Boletín SINAVE de la semana 43 (25 al 31 de octubre): 34 padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 43 de 2026</strong> (25 al 31 de octubre) en los 34 padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 43 (25 al 31 de octubre): 34 padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "9 de noviembre de 2026",
+            "id": "nota-2026-11-09-el-asma-se-incorpora-al-pronostico",
             "iso": "2026-11-09",
-            "type": "radar",
-            "tag": "Nuevo padecimiento",
-            "featured": true,
+            "date": "9 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "El asma se incorpora al pronóstico",
             "summary": "Pronóstico a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo. Superó la prueba de 2025 y su validación prospectiva está en curso.",
             "body": [
@@ -372,11 +384,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-nueve-tipos-de-cancer-se-reevaluan-con-los-datos",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Corrección de datos",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "correccion",
+            "tag": "Corrección",
             "title": "Nueve tipos de cáncer se reevalúan con los datos corregidos de 2026",
             "summary": "Una auditoría encontró semanas de 2026 en las que la lectura del boletín perdía estados. Con los datos completos se repitió la evaluación retrospectiva y ningún resultado cambió: siete aceptados y dos con el control estacional.",
             "body": [
@@ -390,11 +402,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-cinco-tipos-de-cancer-se-publican-con-el-control",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Cinco tipos de cáncer se publican con el control estacional",
             "summary": "Riñón, próstata, huesos, hígado y esófago no superaron la prueba de 2026. Se publica el control, que repite los casos de 52 semanas antes, para el país, 4 regiones y las 32 entidades.",
             "body": [
@@ -409,11 +421,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-diez-tipos-de-cancer-se-incorporan-al-pronostico",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Nuevos padecimientos",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Diez tipos de cáncer se incorporan al pronóstico",
             "summary": "Pulmón, estómago, colon y recto, linfomas de Hodgkin y no Hodgkin, leucemia, páncreas, encéfalo, cuerpo del útero y ovario, a 52 semanas para el país, 4 regiones y las 32 entidades.",
             "body": [
@@ -428,11 +440,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-el-tumor-maligno-del-cuello-del-utero-se-incorpo",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Nuevo padecimiento",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "El tumor maligno del cuello del útero se incorpora al pronóstico",
             "summary": "Superó la prueba de 2025. Es el primer padecimiento sin desglose por sexo: se pronostica el total de cada entidad, a 52 semanas, para el país, 4 regiones y las 32 entidades.",
             "body": [
@@ -447,11 +459,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-el-tumor-maligno-de-la-mama-se-publica-con-el-co",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "El tumor maligno de la mama se publica con el control estacional",
             "summary": "Su portafolio no superó la prueba de 2025 en el total nacional. Se publica el control, que repite los casos de 52 semanas antes, para el país, 4 regiones y las 32 entidades, por sexo.",
             "body": [
@@ -466,11 +478,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-infecciones-respiratorias-agudas-y-gingivitis-se",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Control estacional",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Infecciones respiratorias agudas y gingivitis se publican con el control estacional",
             "summary": "Su portafolio no superó la prueba de 2025. Se publica el control, que repite los casos de 52 semanas antes, para el país, 4 regiones y las 32 entidades, por sexo.",
             "body": [
@@ -485,11 +497,11 @@
             }
         },
         {
-            "date": "8 de noviembre de 2026",
+            "id": "nota-2026-11-08-infecciones-intestinales-vias-urinarias-y-ulcera",
             "iso": "2026-11-08",
-            "type": "radar",
-            "tag": "Nuevos padecimientos",
-            "featured": true,
+            "date": "8 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Infecciones intestinales, vías urinarias y úlceras-gastritis se incorporan al pronóstico",
             "summary": "Tres padecimientos del radar del boletín 42, a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo. Los tres superaron la prueba de 2025.",
             "body": [
@@ -504,11 +516,11 @@
             }
         },
         {
-            "date": "7 de noviembre de 2026",
+            "id": "nota-2026-11-07-hipertension-enfermedad-isquemica-y-cerebrovascu",
             "iso": "2026-11-07",
-            "type": "cardio",
-            "tag": "Nuevos padecimientos",
-            "featured": true,
+            "date": "7 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Hipertensión, enfermedad isquémica y cerebrovascular se incorporan al pronóstico",
             "summary": "Pronóstico semanal a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo. Hipertensión superó la prueba de 2025; las otras dos publican el control estacional.",
             "body": [
@@ -523,11 +535,11 @@
             }
         },
         {
-            "date": "6 de noviembre de 2026",
+            "id": "nota-2026-11-06-anorexia-bulimia-y-otros-trastornos-alimentarios",
             "iso": "2026-11-06",
-            "type": "f50",
-            "tag": "Nuevo padecimiento",
-            "featured": true,
+            "date": "6 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "Anorexia, bulimia y otros trastornos alimentarios se incorporan con el control estacional",
             "summary": "Pronóstico semanal a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo. Repite los casos de 52 semanas antes, porque el portafolio no superó la prueba de 2025.",
             "body": [
@@ -542,11 +554,11 @@
             }
         },
         {
-            "date": "4 de noviembre de 2026",
+            "id": "nota-2026-11-04-la-obesidad-se-incorpora-como-quinto-padecimient",
             "iso": "2026-11-04",
-            "type": "obesidad",
-            "tag": "Nuevo padecimiento",
-            "featured": true,
+            "date": "4 de noviembre de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "La obesidad se incorpora como quinto padecimiento",
             "summary": "Pronóstico semanal a 52 semanas para el país, 4 regiones y las 32 entidades, por sexo, comparado cada semana con lo observado.",
             "body": [
@@ -561,85 +573,93 @@
             }
         },
         {
-            "date": "4 de noviembre de 2026",
+            "id": "nota-2026-11-04-ya-contamos-con-la-semana-epidemiologica-42-de-2",
             "iso": "2026-11-04",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 42 de 2026",
+            "date": "4 de noviembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 42,
+            "title": "Se integró la semana epidemiológica 42 de 2026",
+            "summary": "Boletín SINAVE de la semana 42 (18 al 24 de octubre): cuatro padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 42 de 2026</strong> (18 al 24 de octubre) en los cuatro padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 42 (18 al 24 de octubre): cuatro padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "27 de octubre de 2026",
+            "id": "nota-2026-10-27-ya-contamos-con-la-semana-epidemiologica-41-de-2",
             "iso": "2026-10-27",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 41 de 2026",
+            "date": "27 de octubre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 41,
+            "title": "Se integró la semana epidemiológica 41 de 2026",
+            "summary": "Boletín SINAVE de la semana 41 (11 al 17 de octubre): cuatro padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 41 de 2026</strong> (11 al 17 de octubre) en los cuatro padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 41 (11 al 17 de octubre): cuatro padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "20 de octubre de 2026",
+            "id": "nota-2026-10-20-ya-contamos-con-la-semana-epidemiologica-40-de-2",
             "iso": "2026-10-20",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 40 de 2026",
+            "date": "20 de octubre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 40,
+            "title": "Se integró la semana epidemiológica 40 de 2026",
+            "summary": "Boletín SINAVE de la semana 40 (4 al 10 de octubre): cuatro padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 40 de 2026</strong> (4 al 10 de octubre) en los cuatro padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 40 (4 al 10 de octubre): cuatro padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "14 de octubre de 2026",
+            "id": "nota-2026-10-14-ya-contamos-con-la-semana-epidemiologica-39-de-2",
             "iso": "2026-10-14",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 39 de 2026",
+            "date": "14 de octubre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 39,
+            "title": "Se integró la semana epidemiológica 39 de 2026",
+            "summary": "Boletín SINAVE de la semana 39 (27 de septiembre al 3 de octubre): cuatro padecimientos en las 32 entidades.",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 39 de 2026</strong> (27 de septiembre al 3 de octubre) en los cuatro padecimientos, con las 32 entidades. Los pronósticos publicados se conservaron, sin reentrenar."
             ],
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver observado y pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "summary": "Boletín SINAVE de la semana 39 (27 de septiembre al 3 de octubre): cuatro padecimientos en las 32 entidades."
+            }
         },
         {
-            "date": "3 de septiembre de 2026",
+            "id": "nota-2026-09-03-epiforecast-mx-va-al-congreso-mundial-de-psiquia",
             "iso": "2026-09-03",
-            "type": "wcp",
-            "tag": "Internacional",
-            "featured": true,
+            "date": "3 de septiembre de 2026",
+            "type": "congreso",
+            "tag": "Congresos y premios",
             "title": "EpiForecast-MX va al Congreso Mundial de Psiquiatría, en Estocolmo",
             "summary": "El E-Poster 3134 fue aceptado en el 26.º Congreso Mundial de Psiquiatría de la WPA, del 23 al 26 de septiembre en Estocolmo.",
             "body": [
                 "El <strong>E-Poster 3134</strong> fue aceptado en el <strong>26.º Congreso Mundial de Psiquiatría</strong> de la World Psychiatric Association, que se celebra del <strong>23 al 26 de septiembre de 2026</strong> en Estocolmo. Presenta el pronóstico de incidencia notificada de depresión, Alzheimer y Parkinson con inteligencia artificial sobre datos públicos del SINAVE.",
                 "La afirmación central es de validación prospectiva: el archivo de pronóstico se escribió el <strong>5 de junio de 2026</strong> y ocho de las semanas que se puntúan <strong>todavía no habían ocurrido</strong> entonces. En depresión el error fue de <strong>5.0&#37;</strong> en esas ocho semanas y de <strong>8.7&#37;</strong> sobre las veinticinco posteriores al corte de entrenamiento.",
-                "La página del congreso publica las dos ventanas juntas, el desglose por sexo, el mapa por entidad —donde la mediana estatal es muy superior al acierto nacional— y lo que el trabajo deliberadamente no afirma."
+                "La página del congreso publica las dos ventanas juntas, el desglose por sexo, el mapa por entidad (donde la mediana estatal es muy superior al acierto nacional) y lo que el trabajo deliberadamente no afirma."
             ],
             "link": {
                 "href": "wcp2026.html",
@@ -648,29 +668,31 @@
             }
         },
         {
-            "date": "2 de septiembre de 2026",
+            "id": "nota-2026-09-02-ya-contamos-con-la-semana-epidemiologica-33-de-2",
             "iso": "2026-09-02",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 33 de 2026",
+            "date": "2 de septiembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 33,
+            "title": "Se integró la semana epidemiológica 33 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 33 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "27 de agosto de 2026",
+            "id": "nota-2026-08-27-epiforecast-mx-se-presento-en-el-calass-2026-en",
             "iso": "2026-08-27",
-            "type": "calass",
-            "tag": "Internacional",
-            "featured": true,
+            "date": "27 de agosto de 2026",
+            "type": "congreso",
+            "tag": "Congresos y premios",
             "title": "EpiForecast-MX se presentó en el CALASS 2026, en Montréal",
             "summary": "La Dra. Ruth Pérez-Hernández y Javier Rebull expusieron la Comunicación 75 ante la ALASS, en la Université de Montréal, con la sala hablando cuatro idiomas.",
             "body": [
@@ -684,155 +706,165 @@
             }
         },
         {
-            "date": "18 de agosto de 2026",
+            "id": "nota-2026-08-18-ya-contamos-con-la-semana-epidemiologica-31-de-2",
             "iso": "2026-08-18",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 31 de 2026",
+            "date": "18 de agosto de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 31,
+            "title": "Se integró la semana epidemiológica 31 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 31 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "21 de julio de 2026",
+            "id": "nota-2026-07-21-ya-contamos-con-la-semana-epidemiologica-27-de-2",
             "iso": "2026-07-21",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 27 de 2026",
+            "date": "21 de julio de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 27,
+            "title": "Se integró la semana epidemiológica 27 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 27 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "8 de julio de 2026",
+            "id": "nota-2026-07-08-ya-contamos-con-la-semana-epidemiologica-25-de-2",
             "iso": "2026-07-08",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 25 de 2026",
+            "date": "8 de julio de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 25,
+            "title": "Se integró la semana epidemiológica 25 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 25 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "30 de junio de 2026",
+            "id": "nota-2026-06-30-ya-contamos-con-la-semana-epidemiologica-24-de-2",
             "iso": "2026-06-30",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 24 de 2026",
+            "date": "30 de junio de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 24,
+            "title": "Se integró la semana epidemiológica 24 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 24 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "11 de junio de 2026",
+            "id": "nota-2026-06-11-ya-contamos-con-la-semana-epidemiologica-21-de-2",
             "iso": "2026-06-11",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Ya contamos con la semana epidemiológica 21 de 2026",
+            "date": "11 de junio de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 21,
+            "title": "Se integró la semana epidemiológica 21 de 2026",
             "body": [
                 "Se integró el Boletín SINAVE hasta la <strong>semana 21 de 2026</strong> en los cuatro padecimientos."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
-                "text": "Ver real vs pronóstico en la galería",
+                "text": "Ver los casos observados y el pronóstico en la galería",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "6 de junio de 2026",
+            "id": "nota-2026-06-06-galeria-de-pronosticos-renovada",
             "iso": "2026-06-06",
+            "date": "6 de junio de 2026",
             "type": "plataforma",
-            "tag": "Reportes",
-            "featured": false,
+            "tag": "Plataforma",
             "title": "Galería de pronósticos renovada",
             "body": [
-                "La sección de <strong>Reportes</strong> estrena la vista <strong>Zoom 52 Semanas</strong> (realidad contra pronóstico hasta la semana vigente, interactiva en el visor), con <strong>banda de confianza</strong> sobre el tramo a futuro. Se incorporaron los <strong>cuatro clústeres regionales del Dengue</strong> (calculados al agregar sus estados), se marca la <strong>banda COVID</strong> en todas las series y los ciclos de <strong>El Niño y La Niña</strong> en Dengue. Las secciones quedaron ordenadas Nacional, Estatal y Regional."
+                "La sección de <strong>Reportes</strong> estrena la vista <strong>Zoom 52 Semanas</strong> (casos observados frente al pronóstico hasta la semana vigente, interactiva en el visor), con <strong>banda de confianza</strong> sobre el tramo a futuro. Se incorporaron los <strong>cuatro clústeres regionales del Dengue</strong> (calculados al agregar sus estados), se marca la <strong>banda COVID</strong> en todas las series y los ciclos de <strong>El Niño y La Niña</strong> en Dengue. Las secciones quedaron ordenadas Nacional, Estatal y Regional."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "Reports/index.html",
                 "text": "Ver la galería de pronósticos",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><polyline points=\"22 12 18 12 15 21 9 3 6 12 2 12\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "5 de junio de 2026",
+            "id": "nota-2026-06-05-re-seleccion-de-motores-sobre-pronosticos-fresco",
             "iso": "2026-06-05",
-            "type": "modelos",
-            "tag": "Modelos",
-            "featured": false,
-            "title": "Re-selección de motores sobre pronósticos frescos",
+            "date": "5 de junio de 2026",
+            "type": "investigacion",
+            "tag": "Investigación",
+            "title": "Nueva selección de modelos con los pronósticos republicados",
             "body": [
                 "Tras republicar los pronósticos, se volvió a elegir el motor productivo de las <strong>333 series neuronales</strong> contra la realidad del Boletín SINAVE 2026. Resultado: <strong>142 reasignaciones</strong> y una nueva distribución productiva (DeepAR 98, Prophet 94, Ensemble 85, Stacking 56)."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "reporte_resultados.html",
                 "text": "Ver resultados",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><line x1=\"18\" y1=\"20\" x2=\"18\" y2=\"10\"/><line x1=\"12\" y1=\"20\" x2=\"12\" y2=\"4\"/><line x1=\"6\" y1=\"20\" x2=\"6\" y2=\"14\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "4 de junio de 2026",
+            "id": "nota-2026-06-04-el-dengue-ya-esta-en-produccion-en-epiforecast-m",
             "iso": "2026-06-04",
-            "type": "dengue",
-            "tag": "Nueva línea",
-            "featured": true,
+            "date": "4 de junio de 2026",
+            "type": "cobertura",
+            "tag": "Padecimientos",
             "title": "El Dengue ya está en producción en EpiForecast-MX",
             "body": [
                 "El <strong>Dengue</strong> se incorpora como cuarto padecimiento y primera enfermedad transmitida por vector del proyecto. Se construyó y validó la <strong>serie histórica semanal del dengue confirmado (2018 a 2026, las 32 entidades federativas)</strong> directamente desde los boletines del SINAVE, contrastada celda por celda. Con respaldo en la literatura, se modela de forma agregada (en conteos absolutos). Se entrenaron <strong>cinco motores</strong> y en producción quedan <strong>DeepAR, Prophet y NB-GLM</strong> (el nuevo motor de conteos con el regresor de El Niño; los modelos de árboles no extrapolan la dinámica epidémica). El asistente EpiBot también responde sobre Dengue y muestra sus gráficas."
             ],
+            "historico": true,
+            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado.",
             "link": {
                 "href": "dengue.html",
                 "text": "Ver el pronóstico de Dengue",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
-            },
-            "historico": true,
-            "nota_historica": "Información histórica anterior a la ronda con corte de modelos en la semana 37 de 2026. Se retiraron de esta nota sus cifras y afirmaciones de desempeño, que no se verificaron con la asignación vigente; el original se conserva archivado."
+            }
         },
         {
-            "date": "29 de mayo de 2026",
+            "id": "nota-2026-05-29-epiforecast-mx-estrena-dominio-propio-epiforecas",
             "iso": "2026-05-29",
+            "date": "29 de mayo de 2026",
             "type": "plataforma",
             "tag": "Plataforma",
-            "featured": false,
             "title": "EpiForecast-MX estrena dominio propio: epiforecast.mx",
             "body": [
                 "El proyecto migra a su dominio definitivo. Toda la plataforma (dashboard, pronósticos, reportes y el asistente EpiBot) queda disponible bajo <strong>epiforecast.mx</strong>. El chatbot ahora vive en <strong>epiforecast.mx/epibot/</strong> y los enlaces previos redirigen de forma automática."
@@ -844,60 +876,60 @@
             }
         },
         {
-            "date": "28 de mayo de 2026",
+            "id": "nota-2026-05-28-epibot-ahora-responde-con-rag-real",
             "iso": "2026-05-28",
-            "type": "epibot",
-            "tag": "EpiBot",
-            "featured": false,
-            "title": "EpiBot ahora responde con RAG real",
+            "date": "28 de mayo de 2026",
+            "type": "plataforma",
+            "tag": "Plataforma",
+            "title": "EpiBot responde con citas de las fuentes del proyecto",
             "body": [
-                "El asistente incorpora Retrieval-Augmented Generation con grounding y citas sobre el corpus del proyecto (embeddings de Gemini, reindexado en cada despliegue). Suma gráficas en vivo dentro del chat y voz (reconocimiento y síntesis)."
+                "El asistente incorpora búsqueda en los documentos del proyecto: cada respuesta se apoya en ellos y los cita, y el índice se reconstruye en cada despliegue. Suma gráficas en vivo dentro del chat y voz (reconocimiento y síntesis)."
             ],
             "link": {
                 "href": "epibot/index.html",
-                "text": "Hablar con EPI",
+                "text": "Hablar con EpiBot",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z\"/></svg>"
             }
         },
         {
-            "date": "21 de mayo de 2026",
+            "id": "nota-2026-05-21-epiforecast-mx-aceptado-para-presentacion-oral-e",
             "iso": "2026-05-21",
-            "type": "future",
-            "tag": "Internacional",
-            "featured": false,
+            "date": "21 de mayo de 2026",
+            "type": "congreso",
+            "tag": "Congresos y premios",
             "title": "EpiForecast-MX, aceptado para presentación oral en Europa",
             "body": [
                 "El enfoque del proyecto fue <strong>aceptado como ponencia oral</strong> en la <strong>2nd Public Health Conference</strong> (Public Health Futures), con la 2nd HSG Europe Preconference, celebrada en <strong>Skopje, Macedonia del Norte</strong>. El mismo trabajo que ganó el primer lugar en HELIX México llega así a un foro europeo de salud pública."
             ],
             "link": {
                 "href": "future_health.html",
-                "text": "Ver noticia",
+                "text": "Leer la crónica",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
             }
         },
         {
-            "date": "20 de mayo de 2026",
+            "id": "nota-2026-05-20-primer-lugar-en-el-international-summit-helix-20",
             "iso": "2026-05-20",
-            "type": "helix",
-            "tag": "Reconocimiento",
-            "featured": false,
+            "date": "20 de mayo de 2026",
+            "type": "congreso",
+            "tag": "Congresos y premios",
             "title": "Primer lugar en el International Summit HELIX 2026 México",
             "body": [
                 "EpiForecast-MX obtuvo el <strong>primer lugar</strong> en el International Summit HELIX 2026 México, foro internacional de innovación y educación continua en salud. La <strong>Dra. Ruth Manuela Pérez Hernández</strong> y <strong>Juan Carlos Pérez Nava</strong> expusieron en Cuernavaca el enfoque del equipo para transitar de la vigilancia epidemiológica clásica al pronóstico con inteligencia artificial."
             ],
             "link": {
                 "href": "helix.html",
-                "text": "Ver noticia",
+                "text": "Leer la crónica",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
             }
         },
         {
-            "date": "30 de abril de 2026",
+            "id": "nota-2026-04-30-re-seleccion-de-motores-con-realidad-2026",
             "iso": "2026-04-30",
-            "type": "modelos",
-            "tag": "Modelos",
-            "featured": false,
-            "title": "Re-selección de motores con realidad 2026",
+            "date": "30 de abril de 2026",
+            "type": "investigacion",
+            "tag": "Investigación",
+            "title": "Nueva selección de modelos con los datos observados de 2026",
             "body": [
                 "Los 333 modelos de producción de la cohorte neurológica se reevaluaron contra los datos reales del Boletín SINAVE 2026 (SMAPE 2026 como criterio primario, MASE como desempate). El resultado: 227 reasignaciones y una redistribución de los motores productivos."
             ],
@@ -908,18 +940,18 @@
             }
         },
         {
-            "date": "Actualización semanal",
+            "id": "nota-sin-fecha-boletin-sinave-integrado-automaticamente",
             "iso": "",
-            "type": "datos",
-            "tag": "Datos",
-            "featured": false,
-            "title": "Boletín SINAVE integrado automáticamente",
+            "date": "Actualización semanal",
+            "type": "plataforma",
+            "tag": "Plataforma",
+            "title": "Cómo llegan los boletines del SINAVE al sitio",
             "body": [
-                "Un pipeline de scraping diario incorpora cada boletín nuevo y regenera el conocimiento del sitio, manteniendo los pronósticos al día con el corte epidemiológico más reciente del Boletín SINAVE."
+                "Un proceso automático revisa cada día el portal del SINAVE y descarga cada boletín nuevo en cuanto se publica. Antes de llegar al sitio, cada semana se integra y se revisa: los pronósticos, la validación y el radar se actualizan con el corte más reciente."
             ],
             "link": {
                 "href": "validacion_semanal.html",
-                "text": "Validación semanal",
+                "text": "Ver la validación semanal",
                 "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M22 11.08V12a10 10 0 1 1-5.93-9.14\"/><polyline points=\"22 4 12 14.01 9 11.01\"/></svg>"
             }
         }

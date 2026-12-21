@@ -59,13 +59,14 @@ test('Obesidad no entra en la lista contractual DATA ni pinta métricas en la ga
 
 test('la noticia de Obesidad y su acceso siguen disponibles en el diseño actual', () => {
   const news = JSON.parse(leer('news.json'));
-  const nota = news.items.find((it) => it.type === 'obesidad');
+  const nota = news.items.find((it) => it.link?.href === 'obesidad.html');
   assert.ok(nota, 'falta la nota de Obesidad');
   assert.equal(nota.link.href, 'obesidad.html');
   const portada = leer('index.html');
   assert.match(portada, /href="home\.css\?v=/);
   assert.match(leer('home.css'), /\.news-tag[\s{]/);
-  assert.match(leer('novedades.html'), /\.news-tag--obesidad/);
+  assert.equal(nota.type, 'cobertura');
+  assert.match(leer('novedades.html'), new RegExp(`id="${nota.id}"`));
   assert.equal((portada.match(/class="condition-card"/g) || []).length, 146);
   assert.match(portada, /<h3><a href="obesidad\.html">Obesidad/);
 });

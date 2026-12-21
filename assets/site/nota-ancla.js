@@ -5,6 +5,9 @@
  * (EpiForecast-MX scripts/build_news_weekly.py:nota_ancla); los vectores de prueba son los mismos
  * en ambos repositorios (tests/home.test.mjs y tests/unit/test_build_news_weekly_destino.py).
  * Si dos notas comparten iso y título, la segunda lleva "-2" (orden de news.json).
+ *
+ * Desde el 20-dic-2026 cada nota guarda su ancla en `id`, fijada al publicarse: corregir el título
+ * ya no rompe los enlaces. La fórmula sólo se usa para una nota que aún no trae `id`.
  */
 (function (g) {
   'use strict';
@@ -13,7 +16,9 @@
       .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
     return t.slice(0, 48).replace(/-+$/, '');
   }
+  var ID_VALIDO = /^nota-[a-z0-9-]+$/;
   function notaAncla(it) {
+    if (it && ID_VALIDO.test(String(it.id || ''))) return it.id;
     var iso = /^\d{4}-\d{2}-\d{2}$/.test(String(it && it.iso)) ? it.iso : 'sin-fecha';
     return 'nota-' + iso + '-' + (slug(it && it.title) || 'sin-titulo');
   }
@@ -22,16 +27,22 @@
     var vistos = {};
     return (items || []).map(function (it) {
       var a = notaAncla(it);
+      if (it && ID_VALIDO.test(String(it.id || ''))) return a;
       vistos[a] = (vistos[a] || 0) + 1;
       return vistos[a] > 1 ? a + '-' + vistos[a] : a;
     });
   }
+  /** ¿Es la nota de un boletín semanal? (`datos` es el tipo anterior a la taxonomía del 20-dic-2026). */
+  function esSemanal(it) {
+    var t = (it && it.type) || 'semanal';
+    return t === 'semanal' || t === 'datos';
+  }
   /** Índices de las tres notas de la portada: la primera y las siguientes en orden, con a lo sumo
-   *  UNA nota de datos semanales. Espejo de indices_portada() de build_news_weekly.py. */
+   *  UNA nota semanal. Espejo de indices_portada() de build_news_weekly.py. */
   function portada(items) {
     var out = [], hayDatos = false;
     (items || []).some(function (it, i) {
-      var esDatos = ((it && it.type) || 'datos') === 'datos';
+      var esDatos = esSemanal(it);
       if (esDatos && hayDatos) return false;
       out.push(i);
       hayDatos = hayDatos || esDatos;
@@ -53,5 +64,5 @@
     var vigente = anclaVigente(actual);
     if (vigente && vigente !== actual) g.history.replaceState(null, '', '#' + vigente);
   }
-  g.EpiNotas = { slug: slug, notaAncla: notaAncla, anclas: anclas, portada: portada, anclaVigente: anclaVigente, ALIAS: ALIAS };
+  g.EpiNotas = { slug: slug, notaAncla: notaAncla, anclas: anclas, portada: portada, esSemanal: esSemanal, anclaVigente: anclaVigente, ALIAS: ALIAS };
 })(typeof window !== 'undefined' ? window : globalThis);

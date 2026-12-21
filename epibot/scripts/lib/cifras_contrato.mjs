@@ -394,7 +394,8 @@ export function indicesPortada(items) {
   const out = [];
   let hayDatos = false;
   for (const [i, it] of (items || []).entries()) {
-    const esDatos = ((it && it.type) || 'datos') === 'datos';
+    const t = (it && it.type) || 'semanal';
+    const esDatos = t === 'semanal' || t === 'datos';
     if (esDatos && hayDatos) continue;
     out.push(i);
     hayDatos = hayDatos || esDatos;
@@ -415,7 +416,7 @@ export function problemasDelBannerEstatico(indexHtml, news) {
     ['title', lead.title],
     ['date', lead.date],
     ['tag', lead.tag],
-    ['type', lead.type || 'datos'],
+    ['type', lead.type || 'semanal'],
   ]) {
     if (est.lead[campo] !== desent(esperado)) {
       problemas.push(

@@ -36,8 +36,8 @@ test('la noticia distingue siete validaciones prospectivas de dos controles sin 
   assert.match(cuerpo, /Los siete aceptados empiezan de nuevo su validación prospectiva/);
   assert.match(cuerpo, /los dos controles no tienen validación prospectiva/);
   assert.match(n.summary, /siete aceptados y dos con el control estacional/);
-  // Ya salió del banner de la portada (sólo muestra las tres más recientes); sigue en novedades.
-  assert.ok(n.featured);
+  // Es la única nota de la categoría «Corrección» del archivo de noticias.
+  assert.equal(n.type, 'correccion');
 });
 
 test('cada página reevaluada explica la sustitución del release y su carácter retrospectivo', () => {

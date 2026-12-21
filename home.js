@@ -23,7 +23,7 @@
       var t = plain((it.body || [])[0] || '');
       return esc(t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t);
     }
-    var tipo = function (it) { return esc(it.type) || 'datos'; };
+    var tipo = function (it) { return esc(it.type) || 'semanal'; };
     fetch('news.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {

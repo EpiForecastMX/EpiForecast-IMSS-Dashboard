@@ -196,7 +196,7 @@ test('F50 se declara como control, nunca como validación en curso', async () =>
 });
 
 test('la noticia de F50 declara el control y no da métricas', () => {
-  const nota = JSON.parse(leer('news.json')).items.find((it) => it.type === 'f50');
+  const nota = JSON.parse(leer('news.json')).items.find((it) => it.link?.href === 'anorexia_f50.html');
   assert.equal(nota.link.href, 'anorexia_f50.html');
   assert.match(nota.summary, /no superó la prueba de 2025/);
   assert.doesNotMatch(JSON.stringify(nota), /sMAPE|MASE/);
