@@ -68,7 +68,7 @@ export function fraseMezcla(p) {
   const fallidos = p.fallidos
     ? `, ${NF.format(p.fallidos)} con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas</strong> (publicados con esa advertencia)`
     : '';
-  return `De los ${NF.format(p.total)}: ${palabra(p.originales)} originales, ${NF.format(p.modelo)} con un modelo que superó su prueba de 2025${fallidos} y <strong>${NF.format(p.control)} controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.`;
+  return `De los ${NF.format(p.total)}: ${palabra(p.originales)} originales, ${NF.format(p.modelo)} con un modelo que superó su evaluación retrospectiva${fallidos} y <strong>${NF.format(p.control)} controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.`;
 }
 
 function estadoDe(d, raiz = RAIZ) {

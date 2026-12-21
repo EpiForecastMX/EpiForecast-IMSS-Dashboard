@@ -24,7 +24,8 @@
       return esc(t.length > 150 ? t.slice(0, 147).replace(/\s+\S*$/, '') + '…' : t);
     }
     var tipo = function (it) { return esc(it.type) || 'semanal'; };
-    fetch('news.json', { cache: 'no-store' })
+    // Caché con revalidación: el respaldo estático ya trae estas tres notas (auditoría de Astra).
+    fetch('news.json', { cache: 'no-cache' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !Array.isArray(d.items) || !d.items.length) return;
@@ -33,8 +34,12 @@
         var top = elegidos.map(function (i) { return d.items[i]; });
         var ids = elegidos.map(function (i) { return todas[i]; });
         var lead = top[0];
+        // Si el respaldo estático ya enlaza las mismas tres notas, no se repinta (no se pierde el foco).
+        var actuales = Array.prototype.map.call(row.querySelectorAll('a[href^="novedades.html#"]'), function (a) { return a.getAttribute('href'); });
+        if (actuales.join('|') === ids.map(function (id) { return 'novedades.html#' + id; }).join('|')) return;
+        var fecha = function (it, clase) { return '<time class="' + clase + '" datetime="' + esc(it.iso) + '">' + esc(it.date) + '</time>'; };
         row.innerHTML = '<a href="novedades.html#' + ids[0] + '" class="news-lead">' +
-          '<div class="news-lead-meta"><span class="news-date">' + esc(lead.date) + '</span>' +
+          '<div class="news-lead-meta">' + fecha(lead, 'news-date') +
           '<span class="news-tag news-tag--' + tipo(lead) + '">' + esc(lead.tag) + '</span></div>' +
           '<div class="news-lead-title">' + esc(lead.title) + '</div>' +
           '<div class="news-lead-sub">' + summary(lead) + '</div></a>' +
@@ -42,7 +47,7 @@
             return '<a href="novedades.html#' + ids[i + 1] + '" class="news-mini">' +
               '<span class="news-tag news-tag--' + tipo(it) + '">' + esc(it.tag) + '</span>' +
               '<span class="news-mini-title">' + esc(it.title) + '</span>' +
-              '<span class="news-mini-date">' + esc(it.date) + '</span></a>';
+              fecha(it, 'news-mini-date') + '</a>';
           }).join('') + '</div>';
       })
       .catch(function () { /* queda el respaldo estático */ });

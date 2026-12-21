@@ -123,7 +123,7 @@ test('la página está en el shell, el sitemap, la portada, el pie y las noticia
   assert.match(home, new RegExp(`href="no_modelables\\.html">Ver las ${nm.length} categorías del boletín sin modelo validado`));
   const news = JSON.parse(leer('news.json')).items.find((n) => n.link?.href === 'no_modelables.html');
   assert.ok(news, 'la nota de no modelables sigue en news.json');
-  assert.match(news.title, /Treinta y dos categorías/);
+  assert.match(news.title, /32 categorías del boletín no tienen un modelo validado/);
   assert.match(news.body.join(' '), /ciento cincuenta y dos padecimientos con pronóstico/);
   // La nota vive en el archivo de noticias con su ancla. La portada muestra las tres de `indicesPortada`
   // (la primera de news.json y las siguientes, con a lo sumo una nota semanal; build_news_weekly.py).

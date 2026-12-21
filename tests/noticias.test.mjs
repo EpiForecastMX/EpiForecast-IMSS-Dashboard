@@ -106,3 +106,36 @@ test('#hero: alias semántico de la ruta antigua hacia la cabecera real del arch
   const cabecera = PAGINA.slice(PAGINA.indexOf('id="hero"'), PAGINA.indexOf('id="newsGrid"'));
   assert.match(cabecera, /<h1 class="edl-headline">Noticias<\/h1>/, 'el alias apunta a la cabecera con título, no a una lista vacía');
 });
+
+// ── enmiendas de la auditoría de Astra (20-dic-2026) ──
+
+function cargaArchivo() {
+  const ctx = { globalThis: {} };
+  ctx.window = ctx.globalThis;
+  vm.runInNewContext(leer('assets/site/noticias-archivo.js'), ctx);
+  return ctx.globalThis.EpiArchivo;
+}
+
+test('filtros: cuentan bien, anuncian el resultado en singular y plural y decodifican el ancla', () => {
+  const A = cargaArchivo();
+  const notas = [{ tipo: 'semanal', grupo: 0 }, { tipo: 'cobertura', grupo: 1 }, { tipo: 'cobertura', grupo: 1 }];
+  const v = A.visibles(notas, 'cobertura');
+  assert.deepEqual([...v.notas], [false, true, true]);
+  assert.equal(v.grupos[0], false);
+  assert.equal(A.mensaje(1, 'correccion'), 'Se muestra una corrección.');
+  assert.equal(A.mensaje(24, 'cobertura'), 'Se muestran 24 noticias de padecimientos.');
+  assert.equal(A.idDelFragmento('#nota-%E0%A4'), 'nota-%E0%A4');
+  assert.equal(A.idDelFragmento('#nota-a%20b'), 'nota-a b');
+});
+
+test('archivo: aviso de vigencia, título accesible en «Leer la nota» y encabezado de semanales', () => {
+  const news = JSON.parse(leer('news.json')).items;
+  const cob = news.filter((n) => n.type === 'cobertura' || n.type === 'correccion').length;
+  assert.equal((PAGINA.match(/class="arch-vigente"/g) || []).length, cob);
+  assert.match(PAGINA, /<h2 class="arch-semanas-titulo" id="arch-h-semanas">Boletines semanales anteriores<\/h2>/);
+  assert.match(PAGINA, /Leer la nota completa<span class="sr-only">/);
+  assert.match(PAGINA, /\.sr-only \{/);
+  // sin el interceptor viejo de enlaces internos, que rompía «Saltar al contenido»
+  assert.doesNotMatch(PAGINA, /Smooth scroll for nav links/);
+  for (const n of news) assert.ok(!n.summary || n.summary.length <= 150, n.title);
+});
