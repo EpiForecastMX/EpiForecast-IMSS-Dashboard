@@ -31,11 +31,11 @@ test('las cifras estáticas de cada página coinciden con su vista antes de carg
 });
 
 test('la noticia distingue siete validaciones prospectivas de dos controles sin contraste', () => {
-  const n = JSON.parse(leer('news.json')).items.find((i) => i.title.startsWith('Nueve tipos de cáncer'));
+  const n = JSON.parse(leer('news.json')).items.find((i) => i.title.startsWith('Se corrigieron datos de cuatro boletines'));
   const cuerpo = n.body.join(' ');
-  assert.match(cuerpo, /Los siete aceptados empiezan de nuevo su validación prospectiva/);
+  assert.match(cuerpo, /Los siete aceptados empezaron de nuevo su validación prospectiva/);
   assert.match(cuerpo, /los dos controles no tienen validación prospectiva/);
-  assert.match(n.summary, /siete aceptados y dos con el control estacional/);
+  assert.match(n.summary, /siete conservaron su modelo y dos, el control/);
   // Es la única nota de la categoría «Corrección» del archivo de noticias.
   assert.equal(n.type, 'correccion');
 });

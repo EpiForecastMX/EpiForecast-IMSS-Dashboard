@@ -37,18 +37,24 @@
     var t = (it && it.type) || 'semanal';
     return t === 'semanal' || t === 'datos';
   }
-  /** Índices de las tres notas de la portada: la primera y las siguientes en orden, con a lo sumo
-   *  UNA nota semanal. Espejo de indices_portada() de build_news_weekly.py. */
+  /** Índices de las tres notas de la portada, en el orden de news.json: la nota semanal vigente
+   *  tiene su lugar reservado; las demás, de la más reciente a la más antigua, prefiriendo una
+   *  categoría que aún no esté; las notas sin fecha nunca entran. Espejo de indices_portada() de
+   *  build_news_weekly.py (mismos vectores en ambos repositorios). */
   function portada(items) {
-    var out = [], hayDatos = false;
-    (items || []).some(function (it, i) {
-      var esDatos = esSemanal(it);
-      if (esDatos && hayDatos) return false;
-      out.push(i);
-      hayDatos = hayDatos || esDatos;
-      return out.length === 3;
+    var lista = items || [];
+    var fechadas = [];
+    lista.forEach(function (it, i) { if (/^\d{4}-\d{2}-\d{2}$/.test(String(it && it.iso))) fechadas.push(i); });
+    var elegidos = [];
+    var semanal = fechadas.filter(function (i) { return esSemanal(lista[i]); })[0];
+    if (semanal !== undefined) elegidos.push(semanal);
+    var otras = fechadas.filter(function (i) { return !esSemanal(lista[i]); });
+    var tipos = {};
+    otras.forEach(function (i) {
+      if (elegidos.length < 3 && !tipos[lista[i].type]) { elegidos.push(i); tipos[lista[i].type] = true; }
     });
-    return out;
+    otras.forEach(function (i) { if (elegidos.length < 3 && elegidos.indexOf(i) < 0) elegidos.push(i); });
+    return elegidos.sort(function (x, y) { return x - y; });
   }
   /** Anclas antiguas de notas cuyo título cambió: el enlace guardado sigue llevando a la nota. */
   var ALIAS = {

@@ -51,10 +51,10 @@ const ALINEADO = `<html><body>
 
 const NEWS = {
   items: [
-    { date: '2 de septiembre de 2026', type: 'datos', tag: 'Datos', title: 'Ya contamos con la semana epidemiológica 33 de 2026' },
-    { date: '27 de agosto de 2026', type: 'calass', tag: 'Internacional', title: 'EpiForecast-MX se presentó en el CALASS 2026, en Montréal' },
-    { date: '18 de agosto de 2026', type: 'datos', tag: 'Datos', title: 'Ya contamos con la semana epidemiológica 31 de 2026' },
-    { date: '4 de junio de 2026', type: 'dengue', tag: 'Nueva línea', title: 'El Dengue ya está en producción' },
+    { iso: '2026-09-02', date: '2 de septiembre de 2026', type: 'datos', tag: 'Datos', title: 'Ya contamos con la semana epidemiológica 33 de 2026' },
+    { iso: '2026-08-27', date: '27 de agosto de 2026', type: 'calass', tag: 'Internacional', title: 'EpiForecast-MX se presentó en el CALASS 2026, en Montréal' },
+    { iso: '2026-08-18', date: '18 de agosto de 2026', type: 'datos', tag: 'Datos', title: 'Ya contamos con la semana epidemiológica 31 de 2026' },
+    { iso: '2026-06-04', date: '4 de junio de 2026', type: 'dengue', tag: 'Nueva línea', title: 'El Dengue ya está en producción' },
   ],
 };
 
@@ -81,11 +81,14 @@ test('sin bloque estático o sin items, el gate falla en vez de callar', () => {
 
 test('la portada lleva a lo sumo una nota de datos semanales (no tres semanas seguidas)', async () => {
   const { indicesPortada } = await import('../scripts/lib/cifras_contrato.mjs');
-  const sem = (n) => ({ type: 'datos', title: `Ya contamos con la semana epidemiológica ${n} de 2026` });
-  const otra = (t) => ({ type: 'radar', title: t });
+  const sem = (n) => ({ iso: '2026-12-01', type: 'datos', title: `Ya contamos con la semana epidemiológica ${n} de 2026` });
+  const otra = (t) => ({ iso: '2026-12-01', type: 'radar', title: t });
   assert.deepEqual(indicesPortada([sem(48), sem(47), sem(46), otra('a'), sem(45), otra('b')]), [0, 3, 5]);
   assert.deepEqual(indicesPortada([otra('a'), sem(48), sem(47), otra('b')]), [0, 1, 3]);
   assert.deepEqual(indicesPortada([sem(48), sem(47)]), [0]);
+  // la semanal vigente tiene su lugar aunque no vaya entre las tres primeras; sin fecha no entra
+  assert.deepEqual(indicesPortada([otra('a'), otra('b'), otra('c'), sem(48)]), [0, 1, 3]);
+  assert.deepEqual(indicesPortada([{ ...otra('x'), iso: '' }, sem(48)]), [1]);
   // El banner que repite tres semanas, aunque sean las tres primeras de news.json, se detecta.
   const p = problemasDelBannerEstatico(INCOHERENTE, { items: [sem(33), sem(31), otra('x')] });
   assert.ok(p.some((s) => s.includes('minis')), p.join('\n'));

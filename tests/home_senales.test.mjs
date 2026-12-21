@@ -23,15 +23,15 @@ test('proporción: originales + con modelo + NO superadas + controles = publicad
   assert.equal(p.originales + p.modelo + p.fallidos + p.control, p.total);
   assert.equal(p.control, 97);
   const medio = p.fallidos ? `, ${p.fallidos} con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas</strong> \\(publicados con esa advertencia\\)` : '';
-  assert.match(html, new RegExp(`${p.modelo} con un modelo que superó su prueba de 2025${medio} y <strong>${p.control} controles estacionales, no validados</strong>`));
+  assert.match(html, new RegExp(`${p.modelo} con un modelo que superó su evaluación retrospectiva${medio} y <strong>${p.control} controles estacionales, no validados</strong>`));
 });
 
 // Orden del autor (9-dic-2026, «Publicar con FAIL»): los FAIL se cuentan aparte en la portada.
 test('mezcla: con FAIL publicados la frase los cuenta aparte; sin ellos no cambia', () => {
   const sin = fraseMezcla({ total: 146, originales: 4, modelo: 45, control: 97, fallidos: 0 });
-  assert.equal(sin, 'De los 146: cuatro originales, 45 con un modelo que superó su prueba de 2025 y <strong>97 controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.');
+  assert.equal(sin, 'De los 146: cuatro originales, 45 con un modelo que superó su evaluación retrospectiva y <strong>97 controles estacionales, no validados</strong>, que repiten los casos de 52 semanas antes.');
   const con = fraseMezcla({ total: 146, originales: 4, modelo: 35, control: 97, fallidos: 10 });
-  assert.match(con, /35 con un modelo que superó su prueba de 2025, 10 con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas<\/strong>/);
+  assert.match(con, /35 con un modelo que superó su evaluación retrospectiva, 10 con un modelo que la superó pero <strong>no pasó su validación prospectiva de cuatro semanas<\/strong>/);
   assert.doesNotMatch(con, /en curso/);
 });
 

@@ -116,7 +116,7 @@
 .news-lead:hover .news-lead-title, .news-mini:hover .news-mini-title { text-decoration: underline; }
 .news-lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .news-date, .news-mini-date { font-size: 14px; color: var(--muted); }
-.news-tag { width: fit-content; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--green-dark); font-size: 12px; font-weight: 700; }
+.news-tag { width: fit-content; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--green-dark); font-size: 13px; font-weight: 700; }
 .news-tag--semanal, .news-tag--datos { background: #e4f1ea; color: #1f5c47; border-color: #c4e0d1; }
 .news-tag--cobertura, .news-tag--radar { background: #e8eef8; color: #2a5590; border-color: #cbd8ee; }
 .news-tag--correccion { background: #fbe8e2; color: #93361d; border-color: #f0cabd; }

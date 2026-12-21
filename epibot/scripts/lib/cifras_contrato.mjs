@@ -379,7 +379,7 @@ export function bannerEstatico(indexHtml) {
   return {
     lead: {
       title: uno(/<div class="news-lead-title">([\s\S]*?)<\/div>/, lead),
-      date: uno(/<span class="news-date">([\s\S]*?)<\/span>/, lead),
+      date: uno(/<(?:time|span) class="news-date"[^>]*>([\s\S]*?)<\/(?:time|span)>/, lead),
       tag: uno(/<span class="news-tag news-tag--[^"]*">([\s\S]*?)<\/span>/, lead),
       type: uno(/<span class="news-tag news-tag--([^"]*)">/, lead),
     },
@@ -391,17 +391,21 @@ export function bannerEstatico(indexHtml) {
 
 /** Espejo de `portada()` de assets/site/nota-ancla.js y de `indices_portada()` del backend. */
 export function indicesPortada(items) {
-  const out = [];
-  let hayDatos = false;
-  for (const [i, it] of (items || []).entries()) {
-    const t = (it && it.type) || 'semanal';
-    const esDatos = t === 'semanal' || t === 'datos';
-    if (esDatos && hayDatos) continue;
-    out.push(i);
-    hayDatos = hayDatos || esDatos;
-    if (out.length === 3) break;
+  // Espejo de portada() de assets/site/nota-ancla.js e indices_portada() del backend: la semanal
+  // vigente reservada, después la categoría que falte, sin notas sin fecha.
+  const lista = items || [];
+  const esSemanal = (it) => ['semanal', 'datos'].includes((it && it.type) || 'semanal');
+  const fechadas = [...lista.keys()].filter((i) => /^\d{4}-\d{2}-\d{2}$/.test(String(lista[i]?.iso)));
+  const elegidos = [];
+  const semanal = fechadas.find((i) => esSemanal(lista[i]));
+  if (semanal !== undefined) elegidos.push(semanal);
+  const otras = fechadas.filter((i) => !esSemanal(lista[i]));
+  const tipos = new Set();
+  for (const i of otras) {
+    if (elegidos.length < 3 && !tipos.has(lista[i].type)) { elegidos.push(i); tipos.add(lista[i].type); }
   }
-  return out;
+  for (const i of otras) if (elegidos.length < 3 && !elegidos.includes(i)) elegidos.push(i);
+  return elegidos.sort((x, y) => x - y);
 }
 
 export function problemasDelBannerEstatico(indexHtml, news) {
