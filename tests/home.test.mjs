@@ -126,7 +126,7 @@ test('anclas de noticias: mismos vectores que el backend y el banner estático a
   const news = JSON.parse(leer('news.json')).items;
   const ids = N.anclas(news);
   const bloque = HOME.match(/<div class="news-banner-row" id="newsBannerRow">([\s\S]*?)\n {8}<\/div>/)[1];
-  assert.deepEqual([...bloque.matchAll(/href="novedades\.html#([^"]+)"/g)].map((m) => m[1]), ids.slice(0, 3));
+  assert.deepEqual([...bloque.matchAll(/href="novedades\.html#([^"]+)"/g)].map((m) => m[1]), Array.from(N.portada(news), (i) => ids[i]));
   assert.match(leer('novedades.html'), /assets\/site\/nota-ancla\.js/);
   assert.match(leer('novedades.html'), /window\.EpiNotas\.anclas\(d\.items\)/);
 });

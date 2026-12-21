@@ -348,7 +348,8 @@ export function problemasDeSuperficies(raiz, listar, leer) {
 
 // ── Fallback estático del banner de novedades ─────────────────────────────────────────
 // `index.html` lleva un banner estático (`#newsBannerRow`) que se ve cuando falla el fetch
-// de `news.json`; el JS lo sobreescribe con items[0] como lead e items[1..2] como minis.
+// de `news.json`; el JS lo sobreescribe con las tres notas de `EpiNotas.portada` (la primera
+// y las siguientes en orden, con a lo sumo una nota de datos semanales).
 // Si el generador deja el estático desalineado (W33 salió con titular del CALASS, fecha y
 // subtítulo de W33, 2-sep-2026), el sitio miente justo cuando más importa. El gate exige
 // que estático y `news.json` digan lo mismo.
@@ -388,9 +389,24 @@ export function bannerEstatico(indexHtml) {
   };
 }
 
+/** Espejo de `portada()` de assets/site/nota-ancla.js y de `indices_portada()` del backend. */
+export function indicesPortada(items) {
+  const out = [];
+  let hayDatos = false;
+  for (const [i, it] of (items || []).entries()) {
+    const esDatos = ((it && it.type) || 'datos') === 'datos';
+    if (esDatos && hayDatos) continue;
+    out.push(i);
+    hayDatos = hayDatos || esDatos;
+    if (out.length === 3) break;
+  }
+  return out;
+}
+
 export function problemasDelBannerEstatico(indexHtml, news) {
   const problemas = [];
-  const items = (news && Array.isArray(news.items) ? news.items : []).slice(0, 3);
+  const todas = news && Array.isArray(news.items) ? news.items : [];
+  const items = indicesPortada(todas).map((i) => todas[i]);
   if (!items.length) return ['news.json sin items: no hay con qué contrastar el banner estático'];
   const est = bannerEstatico(indexHtml);
   if (!est) return ['index.html sin el bloque estático #newsBannerRow'];
@@ -411,7 +427,7 @@ export function problemasDelBannerEstatico(indexHtml, news) {
   const esperados = items.slice(1).map((it) => desent(it.title));
   if (JSON.stringify(est.minis) !== JSON.stringify(esperados)) {
     problemas.push(
-      `banner estático de index.html: minis ${JSON.stringify(est.minis)} ≠ news.json[1..2] ` +
+      `banner estático de index.html: minis ${JSON.stringify(est.minis)} ≠ portada de news.json ` +
         `${JSON.stringify(esperados)}`
     );
   }

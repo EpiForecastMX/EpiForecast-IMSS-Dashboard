@@ -64,8 +64,11 @@ test('el JS de la página repinta el mismo marcado (mismos id) y enfoca el ancla
 
 test('portada: los 3 destacados estáticos apuntan a notas que existen en el archivo', () => {
   const enlaces = [...HOME.matchAll(/href="novedades\.html#([^"]+)"/g)].map((m) => m[1]);
+  const elegidos = Array.from(ctx.EpiNotas.portada(NEWS.items));
   assert.equal(enlaces.length, 3);
-  assert.deepEqual(enlaces, IDS.slice(0, 3));
+  assert.deepEqual(enlaces, elegidos.map((i) => IDS[i]));
+  assert.equal(elegidos.filter((i) => (NEWS.items[i].type || 'datos') === 'datos').length, 1,
+    'la portada no repite notas semanales');
   for (const id of enlaces) assert.ok(bloque().includes(`id="${id}"`), id);
 });
 

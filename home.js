@@ -9,7 +9,7 @@
     return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   };
 
-  // ── Noticias: 1 principal + 2 secundarias, cada una con el ancla de su nota en novedades.html ──
+  // ── Noticias: 1 principal + 2 secundarias (a lo sumo una semanal, EpiNotas.portada), cada una con el ancla de su nota en novedades.html ──
   (function renderNewsBanner() {
     var row = document.getElementById('newsBannerRow');
     if (!row || !window.EpiNotas) return;
@@ -28,8 +28,10 @@
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !Array.isArray(d.items) || !d.items.length) return;
-        var ids = window.EpiNotas.anclas(d.items);
-        var top = d.items.slice(0, 3);
+        var todas = window.EpiNotas.anclas(d.items);
+        var elegidos = window.EpiNotas.portada(d.items);
+        var top = elegidos.map(function (i) { return d.items[i]; });
+        var ids = elegidos.map(function (i) { return todas[i]; });
         var lead = top[0];
         row.innerHTML = '<a href="novedades.html#' + ids[0] + '" class="news-lead">' +
           '<div class="news-lead-meta"><span class="news-date">' + esc(lead.date) + '</span>' +
