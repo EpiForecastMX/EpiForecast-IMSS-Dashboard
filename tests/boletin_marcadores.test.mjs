@@ -59,17 +59,17 @@ test('archivo histórico 2026-w43-r1: revisión corregida, original sellado y gu
   assert.equal(suma(jal43.values.slice(1, 3)), 763);
 });
 
-test('foto vigente 2026-w48: digest del PDF, páginas y simbología verificados', () => {
-  assert.match(actual.carpeta, /^assets\/boletin\/2026-w48$/);
+test('foto vigente 2026-w49: digest del PDF, páginas y simbología verificados', () => {
+  assert.match(actual.carpeta, /^assets\/boletin\/2026-w49$/);
   assert.equal(data.meta.year, 2026);
-  assert.equal(data.meta.week, 48);
-  assert.equal(data.meta.pdf_sha256, '29be83f6f498a4749fb6624e7b83214e7cea42972d459f6a570ce03aa52dbc10');
+  assert.equal(data.meta.week, 49);
+  assert.equal(data.meta.pdf_sha256, '07b2123ef2f2531c0ea27c1af3169694649da365dae421fd4be14128934c40bd');
   assert.equal(data.meta.platform_published, 146);
-  // Primera captura verificable propia: 2026-12-15T11:33:30Z, 15-dic 05:33 en Ciudad de México (DISPONIBILIDAD.json).
-  assert.equal(data.meta.publication, '15 de diciembre de 2026');
+  // Primera captura verificable propia: 2026-12-21T22:08:41Z, 21-dic 16:08 en Ciudad de México (DISPONIBILIDAD.json).
+  assert.equal(data.meta.publication, '21 de diciembre de 2026');
   assert.equal(data.meta.publication_date_basis, 'first_verified_availability', 'fecha de primera disponibilidad comprobada, no de publicación');
   assert.equal(data.meta.symbols.simbolos['-'], 'no se presentaron casos');
-  // El boletín 48 imprime su simbología (p. 4 y 5): no se hereda de la foto anterior.
+  // El boletín 49 imprime su simbología (p. 4 y 5): no se hereda de la foto anterior.
   assert.deepEqual(data.meta.symbols.paginas, [4, 5]);
   assert.equal(data.meta.symbols.origen, undefined);
   assert.equal(data.meta.symbols.heredada_de, undefined);
@@ -96,21 +96,21 @@ test('sarampión y falciparum: guiones conservados y sin valor numérico', () =>
 
 test('una fila con guion y cifras conserva cada celda impresa y distingue semanas con casos', () => {
   const tb = ids.p21b1;
-  // Boletín 48, p. 21 (Cuadro 5, tuberculosis respiratoria hasta la semana 48): Sem., Acum. H, Acum. M, Acum. 2025.
+  // Boletín 49, p. 21 (Cuadro 5, tuberculosis respiratoria hasta la semana 49): Sem., Acum. H, Acum. M, Acum. 2025.
   const son = tb.states.find(s => s.state === 'Sonora');
-  assert.deepEqual(son.values, ['-', 554, 236, 1032]);
+  assert.deepEqual(son.values, ['-', 554, 236, 1048]);
   assert.equal(suma(son.values.slice(1, 3)), 790);
   const ags = tb.states.find(s => s.state === 'Aguascalientes');
-  assert.deepEqual(ags.values, ['-', 41, 24, 100]);
+  assert.deepEqual(ags.values, ['-', 41, 24, 101]);
   assert.equal(suma(ags.values.slice(1, 3)), 65);
-  // Jalisco imprime guion por segunda semana (5 en el boletín 46) y su acumulado 2026 no se mueve: 525 + 267.
+  // Jalisco vuelve a imprimir casos (6) tras dos semanas con guion, y su acumulado 2026 sube de 525 + 267 a 531 + 267.
   const jal = tb.states.find(s => s.state === 'Jalisco');
-  assert.deepEqual(jal.values, ['-', 525, 267, 882]);
-  assert.equal(suma(jal.values.slice(1, 3)), 792);
-  // Una semana con casos impresos en la misma tabla: Chiapas, 20.
+  assert.deepEqual(jal.values, [6, 531, 267, 901]);
+  assert.equal(suma(jal.values.slice(1, 3)), 798);
+  // Una semana con casos impresos en la misma tabla: Chiapas, 27.
   const chi = tb.states.find(s => s.state === 'Chiapas');
-  assert.deepEqual(chi.values, [20, 888, 572, 1379]);
-  assert.equal(suma(chi.values.slice(1, 3)), 1460);
+  assert.deepEqual(chi.values, [27, 903, 584, 1408]);
+  assert.equal(suma(chi.values.slice(1, 3)), 1487);
 });
 
 test('ordenar y graficar no producen NaN ni ceros inventados', () => {
@@ -141,14 +141,14 @@ test('curvas: los puntos migrados son guiones y el sarampión no dibuja ceros', 
   assert.equal(numero(w43.e[jal][0], cat.p21b1.guion, w43.y), 0, 'bajo la simbología, el guion se grafica en 0 y se rotula «–»');
   const ultimo = tb.points.at(-1);
   assert.equal(ultimo.y, 2026);
-  assert.equal(ultimo.w, 48);
+  assert.equal(ultimo.w, 49);
   const chi = index.states.indexOf('Chiapas');
-  assert.deepEqual(ultimo.e[chi], [20, 1460]);
-  assert.equal(numero(ultimo.e[chi][0], cat.p21b1.guion, ultimo.y), 20);
-  assert.deepEqual(ultimo.e[jal], ['-', 792]);
-  assert.equal(numero(ultimo.e[jal][0], cat.p21b1.guion, ultimo.y), 0);
+  assert.deepEqual(ultimo.e[chi], [27, 1487]);
+  assert.equal(numero(ultimo.e[chi][0], cat.p21b1.guion, ultimo.y), 27);
+  assert.deepEqual(ultimo.e[jal], [6, 798]);
+  assert.equal(numero(ultimo.e[jal][0], cat.p21b1.guion, ultimo.y), 6);
   assert.deepEqual(ultimo.e[son], ['-', 790]);
-  assert.equal(numero(ultimo.e[son][0], cat.p21b1.guion, ultimo.y), 0, 'en 2026-W47 los estados con guion siguen graficándose en 0 con rótulo «–»');
+  assert.equal(numero(ultimo.e[son][0], cat.p21b1.guion, ultimo.y), 0, 'en 2026-W49 los estados con guion siguen graficándose en 0 con rótulo «–»');
   for (const id of Object.keys(index.series)) {
     const sh = leer(`assets/boletin/history/${id}.json`);
     for (const p of [...sh.points, ...sh.revisions, ...sh.unplaced]) {
