@@ -26,6 +26,19 @@
       return vistos[a] > 1 ? a + '-' + vistos[a] : a;
     });
   }
+  /** Índices de las tres notas de la portada: la primera y las siguientes en orden, con a lo sumo
+   *  UNA nota de datos semanales. Espejo de indices_portada() de build_news_weekly.py. */
+  function portada(items) {
+    var out = [], hayDatos = false;
+    (items || []).some(function (it, i) {
+      var esDatos = ((it && it.type) || 'datos') === 'datos';
+      if (esDatos && hayDatos) return false;
+      out.push(i);
+      hayDatos = hayDatos || esDatos;
+      return out.length === 3;
+    });
+    return out;
+  }
   /** Anclas antiguas de notas cuyo título cambió: el enlace guardado sigue llevando a la nota. */
   var ALIAS = {
     'nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-pronost':
@@ -40,5 +53,5 @@
     var vigente = anclaVigente(actual);
     if (vigente && vigente !== actual) g.history.replaceState(null, '', '#' + vigente);
   }
-  g.EpiNotas = { slug: slug, notaAncla: notaAncla, anclas: anclas, anclaVigente: anclaVigente, ALIAS: ALIAS };
+  g.EpiNotas = { slug: slug, notaAncla: notaAncla, anclas: anclas, portada: portada, anclaVigente: anclaVigente, ALIAS: ALIAS };
 })(typeof window !== 'undefined' ? window : globalThis);

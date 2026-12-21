@@ -3,6 +3,7 @@
 // Con 4a9fdba1 fallan: las 32 seguían «Por incorporar» y no existían ni la página ni el módulo.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { indicesPortada } from '../epibot/scripts/lib/cifras_contrato.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -124,13 +125,13 @@ test('la página está en el shell, el sitemap, la portada, el pie y las noticia
   assert.ok(news, 'la nota de no modelables sigue en news.json');
   assert.match(news.title, /Treinta y dos categorías/);
   assert.match(news.body.join(' '), /ciento cincuenta y dos padecimientos con pronóstico/);
-  // La nota vive en el archivo de noticias con su ancla. La portada sólo muestra la principal y las dos siguientes
-  // de news.json (build_news_weekly.py: lead = items[0], minis = items[1:3]); con la nota del boletín 47 ésta
-  // quedó cuarta y salió del bloque de la portada, que sigue enlazando a novedades.html.
-  const pos = JSON.parse(leer('news.json')).items.findIndex((n) => n.link?.href === 'no_modelables.html');
+  // La nota vive en el archivo de noticias con su ancla. La portada muestra las tres de `indicesPortada`
+  // (la primera de news.json y las siguientes, con a lo sumo una nota semanal; build_news_weekly.py).
+  const todas = JSON.parse(leer('news.json')).items;
+  const pos = todas.findIndex((n) => n.link?.href === 'no_modelables.html');
   assert.match(leer('novedades.html'), /<article class="arch-item[^"]*" id="nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo"/);
   const enPortada = /novedades\.html#nota-2026-11-19-treinta-y-dos-categorias-del-boletin-sin-modelo/.test(home);
-  assert.equal(enPortada, pos < 3, `posición ${pos} en news.json: en la portada sólo si está entre las tres primeras`);
+  assert.equal(enPortada, indicesPortada(todas).includes(pos), `posición ${pos} en news.json: en la portada sólo si la elige indicesPortada`);
   assert.match(home, /<a href="novedades\.html" class="text-link news-banner-all">Todas las noticias/);
   assert.ok(existsSync(resolve(root, 'assets/boletin/no_modelables.mjs')));
 });

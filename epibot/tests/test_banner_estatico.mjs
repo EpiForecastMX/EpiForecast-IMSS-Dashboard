@@ -41,9 +41,9 @@ const ALINEADO = `<html><body>
               <span class="news-mini-date">27 de agosto de 2026</span>
             </a>
             <a href="novedades.html" class="news-mini">
-              <span class="news-tag news-tag--datos">Datos</span>
-              <span class="news-mini-title">Ya contamos con la semana epidemiológica 31 de 2026</span>
-              <span class="news-mini-date">18 de agosto de 2026</span>
+              <span class="news-tag news-tag--dengue">Nueva línea</span>
+              <span class="news-mini-title">El Dengue ya está en producción</span>
+              <span class="news-mini-date">4 de junio de 2026</span>
             </a>
           </div>
         </div>
@@ -77,4 +77,16 @@ test('el banner incoherente de W33 (titular del CALASS, fecha de W33) se detecta
 test('sin bloque estático o sin items, el gate falla en vez de callar', () => {
   assert.equal(problemasDelBannerEstatico('<html></html>', NEWS).length, 1);
   assert.equal(problemasDelBannerEstatico(ALINEADO, { items: [] }).length, 1);
+});
+
+test('la portada lleva a lo sumo una nota de datos semanales (no tres semanas seguidas)', async () => {
+  const { indicesPortada } = await import('../scripts/lib/cifras_contrato.mjs');
+  const sem = (n) => ({ type: 'datos', title: `Ya contamos con la semana epidemiológica ${n} de 2026` });
+  const otra = (t) => ({ type: 'radar', title: t });
+  assert.deepEqual(indicesPortada([sem(48), sem(47), sem(46), otra('a'), sem(45), otra('b')]), [0, 3, 5]);
+  assert.deepEqual(indicesPortada([otra('a'), sem(48), sem(47), otra('b')]), [0, 1, 3]);
+  assert.deepEqual(indicesPortada([sem(48), sem(47)]), [0]);
+  // El banner que repite tres semanas, aunque sean las tres primeras de news.json, se detecta.
+  const p = problemasDelBannerEstatico(INCOHERENTE, { items: [sem(33), sem(31), otra('x')] });
+  assert.ok(p.some((s) => s.includes('minis')), p.join('\n'));
 });
