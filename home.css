@@ -117,8 +117,12 @@
 .news-lead-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 12px; }
 .news-date, .news-mini-date { font-size: 14px; color: var(--muted); }
 .news-tag { width: fit-content; padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--green-dark); font-size: 12px; font-weight: 700; }
-.news-tag--radar, .news-tag--datos { background: var(--mint); }
-.news-tag--wcp, .news-tag--calass, .news-tag--future, .news-tag--helix, .news-tag--a51 { background: var(--gold-soft); color: var(--gold-ink); border-color: #e3d3a4; }
+.news-tag--semanal, .news-tag--datos { background: #e4f1ea; color: #1f5c47; border-color: #c4e0d1; }
+.news-tag--cobertura, .news-tag--radar { background: #e8eef8; color: #2a5590; border-color: #cbd8ee; }
+.news-tag--correccion { background: #fbe8e2; color: #93361d; border-color: #f0cabd; }
+.news-tag--investigacion { background: #eee8f7; color: #553a85; border-color: #d9cdee; }
+.news-tag--plataforma { background: #e3f0f2; color: #1c5a66; border-color: #c3dfe4; }
+.news-tag--congreso { background: var(--gold-soft); color: var(--gold-ink); border-color: #e3d3a4; }
 .news-lead-title { font-size: 26px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
 .news-lead-sub { margin-top: 12px; font-size: 16px; line-height: 1.65; color: var(--body); }
 .news-mini-list { display: flex; flex-direction: column; gap: 18px; }

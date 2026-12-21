@@ -23,43 +23,65 @@ const bloque = () => {
   assert.ok(m, 'novedades.html sin el bloque noticias:archivo');
   return m[1];
 };
-// El respaldo estático pone una nota por línea; el JS las une sin separador.
-const decode = (s) => s.replace(/&rarr;/g, '→').replace(/<\/article>\n<article/g, '</article><article');
+const desc = (t) => t.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#x27;/g, "'");
+const articulos = () => [...bloque().matchAll(/<article class="arch-item([^"]*)" id="([^"]+)" tabindex="-1" data-tipo="([^"]+)">[\s\S]*?<h3 class="arch-title">([\s\S]*?)<\/h3>/g)]
+  .map((m) => ({ clase: m[1], id: m[2], tipo: m[3], titulo: desc(m[4]), pos: m.index }));
+const esSemanal = (it) => ['semanal', 'datos'].includes(it.type || 'semanal');
 
-test('archivo estático: una nota por item de news.json, en orden, con id estable y título', () => {
+test('archivo estático: cada nota de news.json una sola vez, con su id fijo, título y categoría', () => {
   assert.equal((PAGINA.match(/<!-- noticias:archivo:start -->/g) || []).length, 1);
-  const arts = [...bloque().matchAll(/<article class="arch-item[^"]*" id="([^"]+)" tabindex="-1">[\s\S]*?<h2 class="arch-title"><a href="([^"]*)">([\s\S]*?)<\/a><\/h2>/g)];
-  assert.ok(NEWS.items.length > 0);
+  const arts = articulos();
   assert.equal(arts.length, NEWS.items.length);
-  arts.forEach((a, i) => {
-    assert.equal(a[1], IDS[i]);
-    assert.equal(a[2], (NEWS.items[i].link && NEWS.items[i].link.href) || '#');
-    assert.equal(a[3], NEWS.items[i].title);
+  const porId = new Map(arts.map((a) => [a.id, a]));
+  NEWS.items.forEach((it, i) => {
+    assert.ok(it.id, `nota ${i} sin id fijo`);
+    assert.equal(IDS[i], it.id);
+    const a = porId.get(it.id);
+    assert.ok(a, it.id);
+    assert.equal(a.titulo, it.title);
+    assert.equal(a.tipo, it.type);
   });
   assert.equal(new Set(IDS).size, IDS.length, 'anclas repetidas');
 });
 
-test('el JS de la página repinta el mismo marcado (mismos id) y enfoca el ancla pedida', async () => {
-  const scripts = [...PAGINA.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const fuente = scripts.find((s) => s.includes("fetch('news.json'"));
-  assert.ok(fuente, 'sin el script del archivo');
-  const enfocado = [];
-  const grid = { innerHTML: bloque(), contains: () => true };
-  const env = {
-    window: { EpiNotas: ctx.EpiNotas },
-    location: { hash: '#' + IDS[2] },
-    document: {
-      getElementById: (id) => (id === 'newsGrid' ? grid
-        : IDS.includes(id) ? { scrollIntoView() {}, focus() { enfocado.push(id); } } : null),
-    },
-    fetch: async () => ({ ok: true, json: async () => NEWS }),
-  };
-  vm.createContext(env);
-  vm.runInContext(fuente, env);
-  await new Promise((r) => setTimeout(r, 10));
-  assert.equal(decode(grid.innerHTML).trim(), decode(bloque()).trim());
-  assert.deepEqual(enfocado, [IDS[2]]);
-  assert.match(PAGINA, /<script src="assets\/site\/nota-ancla\.js\?v=\d+"><\/script>\s*<script>\s*\(function\(\)\{function esc/);
+test('archivo agrupado: lo más reciente arriba, semanales anteriores plegadas y meses en orden', () => {
+  const html = bloque();
+  const arts = articulos();
+  assert.equal(arts[0].id, IDS[0]);
+  assert.match(arts[0].clase, /arch-item--featured/);
+  assert.equal(arts.filter((a) => /featured/.test(a.clase)).length, 1, 'un solo titular grande');
+  const ini = html.indexOf('<details class="arch-semanas" id="semanales-anteriores">');
+  const fin = html.indexOf('</details>', html.lastIndexOf('arch-item--semana'));
+  assert.ok(ini > 0 && fin > ini);
+  const semanales = NEWS.items.filter(esSemanal).map((it) => it.id);
+  const dentro = arts.filter((a) => a.pos > ini && a.pos < fin).map((a) => a.id);
+  assert.deepEqual(dentro, semanales.filter((id) => id !== IDS[0]).slice(semanales[0] === IDS[0] ? 0 : 1));
+  const meses = [...html.matchAll(/<h2 class="arch-grupo-titulo" id="arch-h-(\d{4}-\d{2})">/g)].map((m) => m[1]);
+  assert.deepEqual(meses, [...meses].sort().reverse());
+  assert.doesNotMatch(html, /style=/, 'sin estilos en línea en las notas');
+});
+
+test('filtros: ocultos sin JavaScript y con la cuenta de cada categoría', () => {
+  const f = /<div class="arch-filtros" role="group" aria-label="[^"]+" hidden>([\s\S]*?)<\/div>/.exec(bloque());
+  assert.ok(f, 'sin filtros');
+  const cuentas = Object.fromEntries([...f[1].matchAll(/data-tipo="([a-z]+)"[^>]*>[^<]*<span class="arch-filtro-n">(\d+)<\/span>/g)].map((m) => [m[1], Number(m[2])]));
+  assert.equal(cuentas.todas, NEWS.items.length);
+  const suma = Object.entries(cuentas).filter(([k]) => k !== 'todas').reduce((s, [, n]) => s + n, 0);
+  assert.equal(suma, NEWS.items.length);
+});
+
+test('el JS del archivo no vuelve a pintar: filtra y abre el grupo de la nota enlazada', () => {
+  const js = leer('assets/site/noticias-archivo.js');
+  assert.doesNotMatch(js, /fetch\(|innerHTML/);
+  assert.match(PAGINA, /<script src="assets\/site\/nota-ancla\.js\?v=\d+"><\/script>\s*<script src="assets\/site\/noticias-archivo\.js\?v=\d+"><\/script>/);
+  const c = {};
+  vm.createContext(c);
+  vm.runInContext(js, c);
+  const notas = [{ tipo: 'semanal', grupo: 0 }, { tipo: 'semanal', grupo: 1 }, { tipo: 'congreso', grupo: 2 }, { tipo: 'cobertura', grupo: 2 }];
+  const v = c.EpiArchivo.visibles(notas, 'congreso');
+  assert.deepEqual(Array.from(v.notas), [false, false, true, false]);
+  assert.deepEqual({ ...v.grupos }, { 0: false, 1: false, 2: true });
+  assert.ok(Array.from(c.EpiArchivo.visibles(notas, 'todas').notas).every(Boolean));
 });
 
 test('portada: los 3 destacados estáticos apuntan a notas que existen en el archivo', () => {
@@ -67,7 +89,7 @@ test('portada: los 3 destacados estáticos apuntan a notas que existen en el arc
   const elegidos = Array.from(ctx.EpiNotas.portada(NEWS.items));
   assert.equal(enlaces.length, 3);
   assert.deepEqual(enlaces, elegidos.map((i) => IDS[i]));
-  assert.equal(elegidos.filter((i) => (NEWS.items[i].type || 'datos') === 'datos').length, 1,
+  assert.equal(elegidos.filter((i) => ctx.EpiNotas.esSemanal(NEWS.items[i])).length, 1,
     'la portada no repite notas semanales');
   for (const id of enlaces) assert.ok(bloque().includes(`id="${id}"`), id);
 });
@@ -82,28 +104,5 @@ test('#hero: alias semántico de la ruta antigua hacia la cabecera real del arch
   assert.equal((PAGINA.match(/id="hero"/g) || []).length, 1);
   assert.match(PAGINA, /<section class="edl-hero" id="archivo">\s*<div id="hero" class="edl-wrap edl-article-col">/);
   const cabecera = PAGINA.slice(PAGINA.indexOf('id="hero"'), PAGINA.indexOf('id="newsGrid"'));
-  assert.match(cabecera, /<h1 class="edl-headline">Novedades<\/h1>/, 'el alias apunta a la cabecera con título, no a una lista vacía');
-});
-
-test('fallo de red (503) o sin EpiNotas: queda el archivo estático, no se vacía', async () => {
-  const scripts = [...PAGINA.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  const fuente = scripts.find((s) => s.includes("fetch('news.json'"));
-  for (const caso of [
-    { fetch: async () => ({ ok: false, status: 503, json: async () => ({}) }), EpiNotas: ctx.EpiNotas },
-    { fetch: async () => { throw new Error('offline'); }, EpiNotas: ctx.EpiNotas },
-    { fetch: async () => ({ ok: true, json: async () => NEWS }), EpiNotas: undefined },
-  ]) {
-    const grid = { innerHTML: bloque(), contains: () => true };
-    const env = {
-      window: { EpiNotas: caso.EpiNotas },
-      location: { hash: '' },
-      document: { getElementById: (id) => (id === 'newsGrid' ? grid : null) },
-      fetch: caso.fetch,
-    };
-    vm.createContext(env);
-    vm.runInContext(fuente, env);
-    await new Promise((r) => setTimeout(r, 10));
-    assert.equal(grid.innerHTML, bloque());
-    assert.equal((grid.innerHTML.match(/<article /g) || []).length, NEWS.items.length);
-  }
+  assert.match(cabecera, /<h1 class="edl-headline">Noticias<\/h1>/, 'el alias apunta a la cabecera con título, no a una lista vacía');
 });
