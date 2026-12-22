@@ -59,7 +59,8 @@ test('«para nota»: frase citable con fecha, fuente y lo que no dice; el contro
   const t = visible(r.response);
   assert.match(t, /^\*\*Para nota\*\*/);
   assert.match(t, /> Escabiosis en el país: /);
-  assert.match(t, /hasta la semana \d+ \(\d+ al \d+ de [a-z]+ de \d{4}\)/);
+  // La semana puede cruzar de mes (boletín 49: escabiosis con datos hasta la semana 48, «29 de noviembre al 5 de diciembre»).
+  assert.match(t, /hasta la semana \d+ \(\d+ (de [a-z]+ )?al \d+ de [a-z]+ de \d{4}\)/);
   assert.match(t, /\*\*Qué no dice:\*\* son casos notificados al sistema de vigilancia, no todas las personas enfermas; no es una cifra oficial ni una alerta; es el control estacional/);
   assert.match(t, /\*\*Fuente:\*\* EpiForecast-MX \(https:\/\/epiforecast\.mx\), con datos del Boletín Epidemiológico de la Secretaría de Salud\./);
   assert.match(r.response, /<!--SIN_GRAFICA-->/);

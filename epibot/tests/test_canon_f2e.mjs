@@ -128,9 +128,10 @@ test('2.6 «¿cuántos casos habrá?» sin periodo ofrece las 52 semanas y el me
   }
   const [y] = await charla('cuantos casos de asma en Jalisco en diciembre de 2026');
   assert.ok(!sigue(y.t).some((x) => x.t === 'En las 52 semanas'));
-  // El botón del mes da una respuesta del mes.
+  // El botón del mes da una respuesta del mes. Boletín 49: asma tiene datos hasta la W48 y su primera semana de pronóstico
+  // empieza en diciembre, así que el mes siguiente es enero de 2027.
   const [z] = await charla(sigue((await charla('¿cuántos casos de asma habrá?'))[0].t)[1].q);
-  assert.match(llano(z.t), /\*\*En diciembre de 2026\*\* se esperan unos \*\*[\d,]+ casos\*\*/);
+  assert.match(llano(z.t), /\*\*En enero de 2027\*\* se esperan unos \*\*[\d,]+ casos\*\*/);
 });
 
 test('la ficha «Hablando de» escribe el estado con su nombre («Ciudad de México», «Nuevo León»)', async () => {
