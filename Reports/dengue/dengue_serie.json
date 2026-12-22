@@ -1,146 +1,146 @@
 {
   "meta": {
-    "generado": "2026-12-16",
-    "ultima_semana": "2026-W48",
+    "generado": "2026-12-21",
+    "ultima_semana": "2026-W49",
     "anio": 2026,
-    "semana": 48,
+    "semana": 49,
     "cobertura": "2018-2026",
-    "n_boletines": 420,
-    "n_filas": 13440,
-    "casos_semana_nacional": 589,
-    "acum_total_nacional": 12834,
+    "n_boletines": 421,
+    "n_filas": 13472,
+    "casos_semana_nacional": 444,
+    "acum_total_nacional": 13278,
     "nota": "Dengue confirmado agregado (A97.0 + A97.1 + A97.2). Fuente: boletines SINAVE."
   },
   "cuadro_ultima_semana": [
     {
       "entidad": "Sonora",
-      "casos_semana": 196,
-      "acum_hombres": 1524,
-      "acum_mujeres": 1881,
-      "acum_total": 3405
+      "casos_semana": 104,
+      "acum_hombres": 1570,
+      "acum_mujeres": 1939,
+      "acum_total": 3509
     },
     {
       "entidad": "Veracruz",
-      "casos_semana": 24,
-      "acum_hombres": 734,
-      "acum_mujeres": 884,
-      "acum_total": 1618
+      "casos_semana": 10,
+      "acum_hombres": 740,
+      "acum_mujeres": 888,
+      "acum_total": 1628
     },
     {
       "entidad": "Quintana Roo",
-      "casos_semana": 118,
-      "acum_hombres": 533,
-      "acum_mujeres": 583,
-      "acum_total": 1116
-    },
-    {
-      "entidad": "Baja California Sur",
-      "casos_semana": 89,
-      "acum_hombres": 438,
-      "acum_mujeres": 564,
-      "acum_total": 1002
+      "casos_semana": 162,
+      "acum_hombres": 622,
+      "acum_mujeres": 656,
+      "acum_total": 1278
     },
     {
       "entidad": "Tabasco",
-      "casos_semana": 33,
-      "acum_hombres": 443,
-      "acum_mujeres": 547,
-      "acum_total": 990
+      "casos_semana": 47,
+      "acum_hombres": 467,
+      "acum_mujeres": 570,
+      "acum_total": 1037
+    },
+    {
+      "entidad": "Baja California Sur",
+      "casos_semana": 23,
+      "acum_hombres": 451,
+      "acum_mujeres": 574,
+      "acum_total": 1025
     },
     {
       "entidad": "Sinaloa",
-      "casos_semana": 24,
-      "acum_hombres": 454,
-      "acum_mujeres": 524,
-      "acum_total": 978
+      "casos_semana": 20,
+      "acum_hombres": 464,
+      "acum_mujeres": 534,
+      "acum_total": 998
     },
     {
       "entidad": "Chiapas",
-      "casos_semana": 28,
-      "acum_hombres": 324,
-      "acum_mujeres": 388,
-      "acum_total": 712
+      "casos_semana": 31,
+      "acum_hombres": 339,
+      "acum_mujeres": 404,
+      "acum_total": 743
     },
     {
       "entidad": "Aguascalientes",
-      "casos_semana": 5,
-      "acum_hombres": 314,
-      "acum_mujeres": 344,
-      "acum_total": 658
+      "casos_semana": 6,
+      "acum_hombres": 316,
+      "acum_mujeres": 348,
+      "acum_total": 664
     },
     {
       "entidad": "Nayarit",
-      "casos_semana": 9,
-      "acum_hombres": 137,
-      "acum_mujeres": 187,
-      "acum_total": 324
+      "casos_semana": 4,
+      "acum_hombres": 139,
+      "acum_mujeres": 189,
+      "acum_total": 328
     },
     {
       "entidad": "Jalisco",
-      "casos_semana": 7,
-      "acum_hombres": 155,
-      "acum_mujeres": 157,
-      "acum_total": 312
+      "casos_semana": 3,
+      "acum_hombres": 156,
+      "acum_mujeres": 159,
+      "acum_total": 315
     },
     {
       "entidad": "Michoacán",
-      "casos_semana": 0,
-      "acum_hombres": 146,
-      "acum_mujeres": 134,
-      "acum_total": 280
+      "casos_semana": 6,
+      "acum_hombres": 148,
+      "acum_mujeres": 138,
+      "acum_total": 286
     },
     {
       "entidad": "Guanajuato",
-      "casos_semana": 12,
-      "acum_hombres": 136,
-      "acum_mujeres": 141,
-      "acum_total": 277
+      "casos_semana": 3,
+      "acum_hombres": 137,
+      "acum_mujeres": 143,
+      "acum_total": 280
     },
     {
       "entidad": "Yucatán",
-      "casos_semana": 17,
-      "acum_hombres": 96,
-      "acum_mujeres": 99,
-      "acum_total": 195
+      "casos_semana": 13,
+      "acum_hombres": 105,
+      "acum_mujeres": 103,
+      "acum_total": 208
     },
     {
       "entidad": "Estado de México",
-      "casos_semana": 3,
+      "casos_semana": 1,
       "acum_hombres": 72,
-      "acum_mujeres": 97,
-      "acum_total": 169
+      "acum_mujeres": 98,
+      "acum_total": 170
     },
     {
       "entidad": "Campeche",
-      "casos_semana": 10,
-      "acum_hombres": 47,
-      "acum_mujeres": 56,
-      "acum_total": 103
+      "casos_semana": 2,
+      "acum_hombres": 48,
+      "acum_mujeres": 57,
+      "acum_total": 105
     },
     {
       "entidad": "Oaxaca",
       "casos_semana": 4,
-      "acum_hombres": 42,
-      "acum_mujeres": 58,
-      "acum_total": 100
+      "acum_hombres": 44,
+      "acum_mujeres": 60,
+      "acum_total": 104
     },
     {
       "entidad": "Puebla",
       "casos_semana": 2,
       "acum_hombres": 40,
-      "acum_mujeres": 47,
-      "acum_total": 87
+      "acum_mujeres": 49,
+      "acum_total": 89
     },
     {
       "entidad": "Coahuila",
-      "casos_semana": 2,
+      "casos_semana": 0,
       "acum_hombres": 35,
       "acum_mujeres": 45,
       "acum_total": 80
     },
     {
       "entidad": "Hidalgo",
-      "casos_semana": 1,
+      "casos_semana": 0,
       "acum_hombres": 25,
       "acum_mujeres": 45,
       "acum_total": 70
@@ -154,7 +154,7 @@
     },
     {
       "entidad": "San Luis Potosí",
-      "casos_semana": 1,
+      "casos_semana": 0,
       "acum_hombres": 20,
       "acum_mujeres": 33,
       "acum_total": 53
@@ -162,27 +162,27 @@
     {
       "entidad": "Morelos",
       "casos_semana": 1,
-      "acum_hombres": 21,
+      "acum_hombres": 22,
       "acum_mujeres": 31,
-      "acum_total": 52
+      "acum_total": 53
     },
     {
       "entidad": "Chihuahua",
-      "casos_semana": 0,
-      "acum_hombres": 20,
+      "casos_semana": 2,
+      "acum_hombres": 22,
       "acum_mujeres": 26,
-      "acum_total": 46
+      "acum_total": 48
     },
     {
       "entidad": "Nuevo León",
-      "casos_semana": 1,
+      "casos_semana": 0,
       "acum_hombres": 25,
       "acum_mujeres": 18,
       "acum_total": 43
     },
     {
       "entidad": "Guerrero",
-      "casos_semana": 1,
+      "casos_semana": 0,
       "acum_hombres": 21,
       "acum_mujeres": 21,
       "acum_total": 42
@@ -210,7 +210,7 @@
     },
     {
       "entidad": "Colima",
-      "casos_semana": 1,
+      "casos_semana": 0,
       "acum_hombres": 5,
       "acum_mujeres": 4,
       "acum_total": 9
@@ -2337,6 +2337,11 @@
       "anio": 2026,
       "semana": 48,
       "casos": 589
+    },
+    {
+      "anio": 2026,
+      "semana": 49,
+      "casos": 444
     }
   ]
 }
