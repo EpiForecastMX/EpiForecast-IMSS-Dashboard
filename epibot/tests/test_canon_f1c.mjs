@@ -28,9 +28,9 @@ test('1.3 ningún control ni modelo desviado en «lo que más se espera que suba
   for (const n of controles) assert.doesNotMatch(sube, new RegExp(`\\*\\*${n.replace(/[()]/g, '\\$&')}\\*\\*`), `control en el bloque de alzas: ${n}`);
   assert.doesNotMatch(sube, /Leptospirosis|Hepatitis vírica A/);
   assert.match(t, /\*\*Controles estacionales, sin modelo validado:\*\*/);
-  // Boletín 48: los mismos 130 (142 del runner menos 12 temas sensibles); 108 con último observado W47 y 22 con W48
-  // (resumen_padecimientos.json, campo «ultimo»: 2026-11-23 y 2026-11-30).
-  assert.match(t, /Comparo 130 padecimientos, 108 con datos hasta la semana 47 \(22 al 28 de noviembre de 2026\) y 22 con datos hasta la semana 48 \(29 de noviembre al 5 de diciembre de 2026\)\. Dejo fuera/);
+  // Boletín 49: los mismos 130 (142 del runner menos 12 temas sensibles); 108 con último observado W48 y 22 con W49
+  // (resumen_padecimientos.json, campo «ultimo»: 2026-11-30 y 2026-12-07).
+  assert.match(t, /Comparo 130 padecimientos, 108 con datos hasta la semana 48 \(29 de noviembre al 5 de diciembre de 2026\) y 22 con datos hasta la semana 49 \(6 al 12 de diciembre de 2026\)\. Dejo fuera/);
   const g = JSON.parse(t.match(/<!--ALZA:(.*?)-->/)[1]);
   assert.equal(g.modo, 'cambio');
   assert.ok(g.filas.every((x) => x.serie && x.serie.o.length === 12 && x.serie.f.length === 4));
@@ -38,16 +38,17 @@ test('1.3 ningún control ni modelo desviado en «lo que más se espera que suba
 });
 
 test('1.5 confiabilidad coherente: desvío grande con una semana baja la confiabilidad; PASS no dice «acertó»; asma explica su semana no prospectiva', async () => {
-  // Boletín 48: tuberculosis respiratoria y tricomoniasis superaron la regla frente al control (PASS) pero en el nacional se
-  // desviaron (1,476 esperados frente a 503 y 1,162 frente a 889): la confiabilidad baja aquí, sin decir «alta».
+  // Boletín 49: tuberculosis respiratoria y tricomoniasis superaron la regla frente al control (PASS) pero en el nacional se
+  // desviaron (1,847 esperados frente a 631 y 1,469 frente a 1,089): la confiabilidad baja aquí, sin decir «alta».
+  // Con la W48 observada, la tendencia de tricomoniasis pasa de «se mantenga estable» a «disminuya» (754 frente a 898, −16 %).
   assert.match(await pide('tuberculosis respiratoria en el país'), /no hay una señal clara de cambio[\s\S]*en las semanas ya comprobadas se ha pasado[\s\S]*\*\*Confiabilidad: baja aquí\.\*\*/);
-  assert.match(await pide('tricomoniasis en el país'), /se mantenga estable[\s\S]*\*\*Confiabilidad: baja aquí\.\*\* El modelo superó su prueba, pero en esta serie se ha desviado/);
+  assert.match(await pide('tricomoniasis en el país'), /se espera que \*\*disminuya\*\*[\s\S]*\*\*Confiabilidad: baja aquí\.\*\* El modelo superó su prueba, pero en esta serie se ha desviado/);
   const hepA = await pide('hepatitis A en el país');
   assert.match(hepA, /no hay una señal clara de cambio[\s\S]*en las semanas ya comprobadas se ha pasado[\s\S]*\*\*Confiabilidad: baja\.\*\* No superó su validación prospectiva frente al control estacional/);
   assert.doesNotMatch(hepA, /Confiabilidad: baja aquí|superó su prueba, pero|en curso/);
   const ob = await pide('obesidad en el país');
   assert.match(ob, /no fue peor que el control estacional/);
   assert.doesNotMatch(ob, /acertó/);
-  // Boletín 48: asma tiene observadas W42 a W47; la semana 42 sigue declarada como no prospectiva y quedan 5 prospectivas.
-  assert.match(await pide('¿qué tan confiable es el pronóstico de asma?'), /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir el pronóstico: cuenta como observada, no como prospectiva\. Sólo las prospectivas \(5\)/);
+  // Boletín 49: asma tiene observadas W42 a W48; la semana 42 sigue declarada como no prospectiva y quedan 6 prospectivas.
+  assert.match(await pide('¿qué tan confiable es el pronóstico de asma?'), /La semana 42 \(18 al 24 de octubre de 2026\) ya era pública al emitir el pronóstico: cuenta como observada, no como prospectiva\. Sólo las prospectivas \(6\)/);
 });

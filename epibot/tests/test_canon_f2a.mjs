@@ -22,11 +22,11 @@ const pide = async (q) => { kb._resetContext?.(); const r = await kb.answerWithT
 const resumen = JSON.parse(readFileSync(new URL('epibot/resumen_padecimientos.json', raiz), 'utf-8'));
 
 test('2.1 «dónde sube más rápido» ordena por cambio porcentual, con el veredicto en la primera línea', async () => {
-  // Boletín 48: en hepatitis A el único estado con base suficiente (Ciudad de México) baja, así que el
-  // orden se prueba con la amebiasis intestinal (PASS), donde sube más rápido el Estado de México (de 169 a unos 287 casos).
+  // Boletín 49: en hepatitis A el único estado con base suficiente (Ciudad de México) baja, así que el
+  // orden se prueba con la amebiasis intestinal (PASS), donde sube más rápido Chihuahua (de 16 a unos 23 casos).
   const t = await pide('¿dónde sube más rápido la amebiasis intestinal?');
   const primera = t.split('\n').find((l) => l.trim());
-  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Estado de México\*\* \(\+70 %/);
+  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Chihuahua\*\* \(\+43 %/);
   const pcts = [...t.split('\n').filter((l) => l.startsWith('- ')).join('\n').matchAll(/\(([+\u2212]\d+) %\)/g)].map((m) => Number(m[1].replace('\u2212', '-')));
   assert.ok(pcts.length >= 2, 'varias entidades comparables');
   assert.ok(pcts.every((p) => p > 0), 'ningún estado que baja en «sube»');
@@ -40,12 +40,13 @@ test('2.1 «dónde sube» sin ningún estado que suba no dice que falten casos',
   const t = await pide('¿dónde sube más rápido la hepatitis A?');
   const primera = t.split('\n').find((l) => l.trim());
   assert.match(primera, /^\*\*Hepatitis vírica A \(B15\), ambos sexos:\*\* el único estado con casos suficientes para comparar no sube en las próximas 4 semanas frente a las 4 anteriores\./);
-  // La forma plural, con los 32 estados comparables y ninguno que suba: conjuntivitis.
-  assert.match(await pide('¿dónde sube más rápido la conjuntivitis?'), /^\*\*Conjuntivitis \(H10\), ambos sexos:\*\* ninguno de los 32 estados con casos suficientes para comparar sube/);
+  // La forma plural, con los 32 estados comparables y ninguno que suba: infección de vías urinarias. Hasta el boletín 48 era
+  // conjuntivitis; con la W49 Yucatán sube un 2 % (dentro de la variación normal) y la respuesta cambia de forma.
+  assert.match(await pide('¿dónde sube más rápido la infección de vías urinarias?'), /^\*\*Infección de vías urinarias \(N30, N34, N39\.0\), ambos sexos:\*\* ninguno de los 32 estados con casos suficientes para comparar sube/);
   assert.doesNotMatch(t, /ningún estado tiene casos suficientes/);
   assert.doesNotMatch(t.split('<!--DETALLE-->')[0], /^- /m, 'sin filas');
   const baja = await pide('¿dónde baja más la hepatitis A?');
-  assert.match(baja, /- \*\*Ciudad de México\*\*: de 36 a unos 31 casos/);
+  assert.match(baja, /- \*\*Ciudad de México\*\*: de 32 a unos 27 casos/);
   assert.doesNotMatch(baja, /- \*\*Estado de México\*\*/, 'con menos de 10 casos de base no se compara');
 });
 

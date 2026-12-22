@@ -1,6 +1,26 @@
 {
-    "_generated": "2026-12-16",
+    "_generated": "2026-12-21",
     "items": [
+        {
+            "id": "nota-2026-12-21-epiforecast-incorpora-el-boletin-de-la-semana-49",
+            "iso": "2026-12-21",
+            "date": "21 de diciembre de 2026",
+            "type": "semanal",
+            "tag": "Datos semanales",
+            "year": 2026,
+            "week": 49,
+            "title": "EpiForecast incorpora el boletín de la semana 49 de 2026",
+            "summary": "Boletín de la semana 49 (del 6 al 12 de diciembre), integrado en los 146 padecimientos publicados y las 32 entidades.",
+            "body": [
+                "Se incorporaron los datos del Boletín Epidemiológico del SINAVE de la <strong>semana 49 de 2026</strong> (del 6 al 12 de diciembre) en los 146 padecimientos publicados, con las 32 entidades. La última semana con casos notificados puede variar según el padecimiento. Los pronósticos publicados se conservan sin volver a entrenar los modelos.",
+                "Además de los cuatro padecimientos originales, 26 cuentan con modelos que superaron la validación prospectiva, 19 con modelos que no la superaron y 97 se presentan mediante controles estacionales no validados."
+            ],
+            "link": {
+                "href": "Reports/index.html",
+                "text": "Consultar los pronósticos y su estado de validación",
+                "svg": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><path d=\"M5 12h14\"/><path d=\"M12 5l7 7-7 7\"/></svg>"
+            }
+        },
         {
             "id": "nota-2026-12-20-seis-pronosticos-se-retiraron-tras-no-superar-su",
             "iso": "2026-12-20",

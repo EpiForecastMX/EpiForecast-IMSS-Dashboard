@@ -522,5 +522,7 @@ test('decisión 2: crisis, negación, tercera persona y consultas de datos no ca
 
 test('decisión 4: el mes son las semanas que empiezan en él, y la respuesta lo dice', async () => {
   const k = await conversa('casos de diciembre de dengue');
-  assert.match(k.md, /\*\*En diciembre de 2026\*\* se esperan unos \*\*[\d,]+ casos\*\* en el país \(las \d semanas de pronóstico que empiezan en diciembre\)/);
+  // Desde el boletín 49 (datos hasta W49, que empieza el 6 de diciembre) una de las semanas de diciembre ya está notificada:
+  // la respuesta suma sólo las 3 de pronóstico y da aparte la observada.
+  assert.match(k.md, /\*\*En diciembre de 2026\*\* se esperan unos \*\*[\d,]+ casos\*\* en el país \(las 3 semanas de pronóstico que empiezan en diciembre; además, una semana ya notificada con \*\*[\d,]+ casos\*\*\)/);
 });

@@ -462,8 +462,11 @@ function answerRelease(q, ent, s, d, r) {
       '_Casos notificados, sin ajustar por población: un estado más poblado tiene más casos aunque su riesgo no sea mayor._',
       '<!--DETALLE-->', `Total nacional pronosticado en ${v.horizon_weeks} semanas: **${ent0(nac.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`],
     orden.map((y) => y.x.nombre), (() => {
-      const valor = pideAumento ? (y) => Math.round(y.ind.F4 - y.ind.O4) : pideAcum ? (y) => Math.round(y.ind.ytd) : (y) => Math.round(y.ind.F4);
-      const todosOrd = [...todos].sort((a, b) => valor(b) - valor(a));
+      // Mismo orden que el texto: se ordena por el valor sin redondear y sólo se redondea al emitir (con empates al
+      // redondear, el orden redondeado contradecía el texto).
+      const bruto = pideAumento ? (y) => y.ind.F4 - y.ind.O4 : pideAcum ? (y) => y.ind.ytd : (y) => y.ind.F4;
+      const valor = (y) => Math.round(bruto(y));
+      const todosOrd = [...todos].sort((a, b) => bruto(b) - bruto(a));
       return { ventana: pideAumento ? 'aumento' : pideAcum ? 'ytd' : 'f4', anio: orden[0]?.ind.anio, destacados: orden.length,
         valores: todosOrd.map((y) => [y.x.nombre, valor(y)]) };
     })());
