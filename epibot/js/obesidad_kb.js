@@ -14,16 +14,16 @@ import { mencionaNoModelada } from './entities.js?v=90';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=68';
+} from './obesidad_charts.js?v=69';
 import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=63';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
 // Cuadros con guion y acumulado sin avance en el último boletín (scripts/radar_sin_avance.mjs).
-import { avisoSemana } from './sin_cifra.js?v=1';
-import { PIE_LLANO, respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=14';
-import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=9';
+import { avisoSemana } from './sin_cifra.js?v=2';
+import { PIE_LLANO, respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=15';
+import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=10';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
-import { filaLegacyMixta } from './conversacion.js?v=36';
+import { filaLegacyMixta } from './conversacion.js?v=37';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { DEFINICIONES } from './definiciones.js?v=2';
 
@@ -553,7 +553,7 @@ function answerRelease(q, ent, s, d, r) {
     const ind = indicadores(v, x);
     const lugar = x.nivel === 'nacional' ? 'en el país' : `en ${nombreEstado(x.nombre)}`;
     const resto = ind ? ind.fut.filter(([ds]) => ds.startsWith(ind.anio)).reduce((a, [, y]) => a + y, 0) : 0;
-    const vs = ind?.ytdPrevio ? `, ${ind.ytd >= ind.ytdPrevio ? `${Math.round((ind.ytd / ind.ytdPrevio - 1) * 100)} % más` : `${Math.round((1 - ind.ytd / ind.ytdPrevio) * 100)} % menos`} que a la misma fecha de ${Number(ind.anio) - 1}` : '';
+    const vs = ind?.ytdPrevio ? `, ${ind.ytdComun >= ind.ytdPrevio ? `${Math.round((ind.ytdComun / ind.ytdPrevio - 1) * 100)} % más` : `${Math.round((1 - ind.ytdComun / ind.ytdPrevio) * 100)} % menos`} que ${ind.conHueco ? 'en las mismas semanas con cifra' : 'a la misma fecha'} de ${Number(ind.anio) - 1}` : '';
     const tasa = /\b(tasa|por 100 ?mil|incidencia)\b/.test(q) ? ['', '_No calculo tasas por 100 mil habitantes: el boletín reporta casos notificados._'] : [];
     return fin([`**${r.nombre} ${lugar}: ${ent0(ind?.ytd)} casos en lo que va de ${ind?.anio}**${vs}.`,
       ...(resto ? ['', `Para lo que resta del año se esperan unos ${ent0(resto)} casos más.`] : []), ...tasa, '',
@@ -595,7 +595,8 @@ function answerRelease(q, ent, s, d, r) {
       tecnico.push('', `Total pronosticado en las ${v.horizon_weeks} semanas: **${ent0(x.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`);
       const cuerpo = tipo === 'confianza' ? llano.filter((l) => !/^\*\*Confiabilidad/.test(l)) : llano;
       const sinCifra = avisoSemana(v);
-      if (sinCifra) cuerpo.splice(cuerpo.indexOf(PIE_LLANO), 0, `**Sin cifra nueva esta semana.** ${sinCifra}`, '');
+      if (sinCifra?.reciente) cuerpo.splice(cuerpo.indexOf(PIE_LLANO), 0, `**${sinCifra.titulo}** ${sinCifra.texto}`, '');
+      else if (sinCifra) tecnico.push('', `**${sinCifra.titulo}** ${sinCifra.texto}`);
       // Tema sensible: el aviso con la Línea de la Vida va siempre a la vista, nunca plegado en la ficha técnica.
       if (r.sensible) {
         cuerpo.push('', '**Tema sensible.** Esta serie cuenta casos notificados al sistema de vigilancia y no describe métodos ni ' +

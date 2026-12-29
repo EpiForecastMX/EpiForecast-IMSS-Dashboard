@@ -88,9 +88,11 @@ export function indicadores(v, x) {
   const anio = String(anioEpi);
   const ytd = suma(obs.filter(([ds]) => semanaEpi(ds)[0] === anioEpi));
   const tienePrevioCompleto = porSemana.has(`${anioEpi - 1}-1`);
-  const ytdPrevio = tienePrevioCompleto
-    ? suma(obs.filter(([ds]) => { const [a, w] = semanaEpi(ds); return a === anioEpi - 1 && w <= semUlt; }))
-    : null;
+  // Las semanas sin cifra (sin_cifra.js) no están en la serie: el año se compara sólo con las semanas que hay en los dos.
+  const faltan = new Set((x.sin_cifra || []).map((k) => { const [a, w] = k.split('-').map(Number); return a === anioEpi || a === anioEpi - 1 ? w : null; }));
+  const comun = (anioC) => suma(obs.filter(([ds]) => { const [a, w] = semanaEpi(ds); return a === anioC && w <= semUlt && !faltan.has(w); }));
+  const ytdPrevio = tienePrevioCompleto ? comun(anioEpi - 1) : null;
+  const ytdComun = comun(anioEpi);
   let tendencia = 'estable';
   let delta = null;
   if (F4 != null) {
@@ -120,7 +122,7 @@ export function indicadores(v, x) {
   if (F4 != null && Math.max(O4, F4) < 10) tendencia = 'pocos';
   const pico = fut.length ? fut.reduce((a, b) => (b[1] > a[1] ? b : a)) : null;
   const promedioFut = fut.length ? suma(fut) / fut.length : 0;
-  return { ultimo, O4, O4py, F4, ytd, ytdPrevio, anio, tendencia, delta, fut, pico, promedioFut, mapa, habitual };
+  return { ultimo, O4, O4py, F4, ytd, ytdPrevio, ytdComun, conHueco: [...faltan].some((w) => w && w <= semUlt), semanas4: ult4.map(([ds]) => semanaEpi(ds)), anio, tendencia, delta, fut, pico, promedioFut, mapa, habitual };
 }
 
 /**
@@ -200,6 +202,7 @@ function respuestaPeriodo(p, ind, x, lugar0) {
     const o = (x.observado || []).find(enSemana);
     if (o && o[1] != null) return `**En la semana ${p.semana} de ${a}** (${rango}) se notificaron **${casos(o[1])}**${lugar}.`;
     const f = (x.pronostico || []).find(enSemana);
+    if (x.sin_cifra?.includes(`${a}-${String(p.semana).padStart(2, '0')}`)) return `**En la semana ${p.semana} de ${a}** (${rango}) el boletín imprimió guion y no avanzó el acumulado${lugar}, así que **no hay una cifra que contar**.${f ? ` Para esa semana se esperaban unos **${casos(f[1])}**.` : ''}`;
     const ultimo = x.observado.at(-1)[0];
     if (f && f[0] > ultimo) return `**La semana ${p.semana} de ${a}** (${rango}) **aún no tiene dato** en el boletín: la última con datos es la ${semanaTxt(ultimo)}. Para esa semana se esperan unos **${casos(f[1])}**${lugar}.`;
     return null;
@@ -288,7 +291,10 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
   // ficha plegada y a la vista quedan la respuesta, la tendencia y la confiabilidad.
   const inicioVinetas = lineas.length;
   const compactar = compacto || !!periodo;
-  const ventanaTxt = v.observation_cutoff && v.observation_cutoff[1] >= 4
+  const s4 = ind.semanas4;
+  const ventanaTxt = s4.length === 4 && s4[0][0] === s4[3][0] && s4[3][1] - s4[0][1] > 3
+    ? `semanas ${s4[0][1]}, ${s4[1][1]}, ${s4[2][1]} y ${s4[3][1]} de ${s4[0][0]}`
+    : v.observation_cutoff && v.observation_cutoff[1] >= 4
     ? `semanas ${v.observation_cutoff[1] - 3} a ${v.observation_cutoff[1]} de ${v.observation_cutoff[0]}`
     : `4 semanas hasta la ${semanaTxt(ind.ultimo)}`;
   const vsPrevio = ind.O4py != null && ind.O4py > 0
@@ -301,7 +307,7 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
   lineas.push(repite
     ? (ind.O4py > 0 ? `- **Frente a ${Number(ind.anio) - 1}:** ${vsPrevio.replace(/^, /, '').replace('en las mismas semanas', 'en las mismas 4 semanas')}.` : `- **Datos hasta:** la ${semanaTxt(ind.ultimo)}.`)
     : `- **Ahora:** ${casos(ind.O4)} en las ${ventanaTxt}${vsPrevio}.`);
-  const vsYtd = ind.ytdPrevio ? `, ${ind.ytd >= ind.ytdPrevio ? `${pct0((ind.ytd / ind.ytdPrevio - 1) * 100)} más` : `${pct0((1 - ind.ytd / ind.ytdPrevio) * 100)} menos`} que a la misma fecha de ${Number(ind.anio) - 1}` : '';
+  const vsYtd = ind.ytdPrevio ? `, ${ind.ytdComun >= ind.ytdPrevio ? `${pct0((ind.ytdComun / ind.ytdPrevio - 1) * 100)} más` : `${pct0((1 - ind.ytdComun / ind.ytdPrevio) * 100)} menos`} que ${ind.conHueco ? 'en las mismas semanas con cifra' : 'a la misma fecha'} de ${Number(ind.anio) - 1}` : '';
   // Plan canónico 2.4: a la vista, tres viñetas como máximo (ahora, el año y dónde); el pico esperado y la aclaración de que el
   // año es la suma de las semanas de la serie pasan a la ficha plegada (`lineas.aparte`).
   lineas.push(`- **En lo que va de ${ind.anio}:** ${casos(ind.ytd)}${vsYtd}.`);
