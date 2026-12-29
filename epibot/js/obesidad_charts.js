@@ -17,7 +17,7 @@
  */
 import { RELEASES, releaseDeId } from './release_config.js?v=63';
 import { semanaSiguiente } from './calendario_boletin.js?v=2';
-import { semanaTxt } from './resumen_llano.js?v=14';
+import { semanaTxt } from './resumen_llano.js?v=15';
 
 const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const has = (q, ks) => ks.some((k) => q.includes(k));

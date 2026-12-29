@@ -2,14 +2,28 @@
  * sin_cifra.js: semanas que el boletín imprime con guion y el acumulado sin avance (mesa remota, 29-dic-2026).
  *
  * La vista publicada conserva el cero, como lo imprime el boletín. El EpiBot no lo cuenta como dato: con ese cero, el VIH
- * «bajaba» 37 % frente a 2025 cuando con las semanas con cifra baja 9 %. Aquí se recorta la vista a la última semana con cifra
- * y se recalcula con la misma fórmula el desempeño fuera de muestra. El veredicto sellado no se toca.
- * La lista (padecimiento → cuántas semanas finales) sale de scripts/radar_sin_avance.mjs.
+ * «bajaba» 37 % frente a 2025 cuando con las semanas con cifra baja 9 %. Aquí se quitan esas semanas de la serie observada y se
+ * recalcula con la misma fórmula el desempeño fuera de muestra. El veredicto sellado no se toca.
+ * La lista (padecimiento → semanas, por fecha) sale de scripts/radar_sin_avance.mjs y no se borra cuando la cifra vuelve.
  */
 import './aviso_semana.js';
-import { semanaEpi } from './resumen_llano.js?v=14';
+import { semanaEpi } from './resumen_llano.js?v=15';
 
 const r2 = (n) => Math.round(n * 100) / 100;
+/** «2026-50» para la semana epidemiológica que contiene `ds`. */
+const claveDe = (ds) => { const [a, w] = semanaEpi(ds); return `${a}-${String(w).padStart(2, '0')}`; };
+
+/** La serie [[ds, y], …] sin las semanas indicadas. */
+export const sinSemanas = (serie, claves) => { const c = new Set(claves); return serie.filter(([ds]) => !c.has(claveDe(ds))); };
+
+/** «semana 50», «semanas 50 y 51 de 2026» o «semanas 51 y 52 de 2026, y 1 de 2027»; un único año se omite si es `anio`. */
+export function listaSemanas(claves, anio) {
+  const porAnio = new Map();
+  for (const k of claves) { const [a, w] = k.split('-').map(Number); porAnio.set(a, [...(porAnio.get(a) || []), w]); }
+  const lista = (ws) => (ws.length < 2 ? `${ws[0]}` : `${ws.slice(0, -1).join(', ')} y ${ws.at(-1)}`);
+  const partes = [...porAnio].map(([a, ws]) => `${lista(ws)}${porAnio.size === 1 && a === anio ? '' : ` de ${a}`}`);
+  return `${claves.length === 1 ? 'semana' : 'semanas'} ${partes.length < 2 ? partes[0] : `${partes.slice(0, -1).join(', ')}, y ${partes.at(-1)}`}`;
+}
 
 /** Desempeño de las semanas pronosticadas y observadas; mismas definiciones que la vista. */
 export function desempeno(observado, pronostico) {
@@ -26,27 +40,42 @@ export function desempeno(observado, pronostico) {
   };
 }
 
-/** La vista hasta su última semana con cifra; la misma vista si no tiene aviso vigente. */
-export function vistaConCifra(v, a = globalThis.EPI_AVISO_SEMANA) {
-  const n = a?.ids?.[v?.disease_id];
-  const [anio, semana] = v?.observation_cutoff || [];
-  if (!n || anio !== a.anio || semana !== a.semana) return v;
+/** La vista sin las semanas guardadas; la misma vista si no tiene ninguna. */
+export function vistaConCifra(v, guardadas = globalThis.EPI_SIN_CIFRA) {
+  const todas = Object.values(v?.series || {});
+  // Si la fuente corrige después una de esas semanas y la serie trae casos, vuelve a contar.
+  const claves = (guardadas?.[v?.disease_id] || []).filter((k) => {
+    const ys = todas.flatMap((x) => x.observado.filter(([ds]) => claveDe(ds) === k).map(([, y]) => y));
+    return ys.length && ys.every((y) => y === 0);
+  });
+  if (!claves.length) return v;
   const series = {};
   let corte = null;
   for (const [k, x] of Object.entries(v.series)) {
-    if (x.observado.slice(-n).some(([, y]) => y !== 0)) return v;
-    const observado = x.observado.slice(0, -n);
+    const observado = sinSemanas(x.observado, claves);
+    if (!observado.length) return v;
     corte = observado.at(-1)[0];
-    series[k] = { ...x, observado, oos: desempeno(observado, x.pronostico) };
+    series[k] = { ...x, observado, oos: desempeno(observado, x.pronostico), sin_cifra: claves };
   }
-  return { ...v, series, observation_cutoff: semanaEpi(corte), observation_cutoff_ds: corte, sin_cifra: { anio, semana, semanas: n } };
+  return { ...v, series, observation_cutoff: semanaEpi(corte), observation_cutoff_ds: corte,
+    sin_cifra: { claves, boletin: v.observation_cutoff, vigente: claves.at(-1) === claveDe(v.observation_cutoff_ds) } };
 }
 
-/** Frase del EpiBot para una vista recortada; null en las demás. */
+/** Aviso del EpiBot para una vista recortada: {titulo, texto, reciente}; null en las demás. */
 export function avisoSemana(v) {
   const s = v?.sin_cifra;
   if (!s) return null;
-  const [, ultima] = v.observation_cutoff;
-  return `En el boletín ${s.semana} este cuadro imprime guion y el mismo acumulado de ${s.anio} que el boletín anterior, igual que otros cuadros. ` +
-    `Puede ser una actualización pendiente de la fuente y no necesariamente una baja de casos, así que estas cuentas llegan a la semana ${ultima}, la última con cifra.`;
+  const [anio, ultima] = v.observation_cutoff, una = s.claves.length === 1;
+  if (s.vigente) {
+    const otroAnio = s.boletin[0] !== anio;
+    return { titulo: 'Sin cifra nueva esta semana.', reciente: true,
+      texto: `${una ? 'En la' : 'En las'} ${listaSemanas(s.claves, s.boletin[0])} este cuadro imprime guion${otroAnio ? '' : ` y el mismo acumulado de ${anio}`}, igual que otros cuadros. ` +
+        `Puede ser una actualización pendiente de la fuente y no necesariamente una baja de casos, así que estas cuentas llegan a la semana ${ultima}${otroAnio ? ` de ${anio}` : ''}, la última con cifra.` };
+  }
+  const x = Object.values(v.series)[0];
+  // A la vista mientras el hueco caiga entre las últimas ocho semanas con cifra; después basta con la ficha plegada.
+  const reciente = claveDe(x.observado.at(-8)?.[0] ?? x.observado[0][0]) < s.claves.at(-1);
+  return { titulo: una ? 'Una semana sin cifra.' : 'Semanas sin cifra.', reciente,
+    texto: `En ${una ? 'la' : 'las'} ${listaSemanas(s.claves, anio)} este cuadro imprimió guion y no avanzó el acumulado, igual que otros cuadros. ` +
+      `Puede ser una actualización pendiente de la fuente, así que estas cuentas no ${una ? 'la' : 'las'} incluyen como cero.` };
 }
