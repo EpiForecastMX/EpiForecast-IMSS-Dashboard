@@ -18,6 +18,7 @@ const salida = join(aqui, '..', 'resumen_padecimientos.json');
 
 const { RELEASES } = await import('../js/release_config.js');
 const { indicadores, confiabilidad } = await import('../js/resumen_llano.js');
+const { vistaConCifra } = await import('../js/sin_cifra.js');
 
 const filas = [];
 let corte = null;
@@ -37,7 +38,7 @@ for (const r of RELEASES) {
   if (r.sensible) continue;
   const ruta = join(raiz, 'publication', r.id, 'vista.json');
   if (!existsSync(ruta)) continue;
-  const v = JSON.parse(readFileSync(ruta, 'utf-8'));
+  const v = vistaConCifra(JSON.parse(readFileSync(ruta, 'utf-8')));
   const x = v.series?.['nacional|mx|general'];
   if (!x) continue;
   const ind = indicadores(v, x);

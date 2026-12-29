@@ -7,7 +7,7 @@ import { graficoRondas } from './comparacion_rondas.js?v=4';
  * y fallback a Gemini via Netlify Function.
  */
 
-import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=242';
+import { loadKnowledge, getStats, getData, answer, guardaInicial, estadoDesdeHistorial, registraEstadoAyuda, estadoDeRespuesta, metricasRetiradas, rotuloMetricas, semanasConPronostico, semanasDeFase, tituloSeguimiento, tituloSeguimientoMin, periodoBoletin, weeklyV2, contextoActual, reiniciaContexto, cargaZoom } from './kb.js?v=243';
 import { detectEntities, norm } from './entities.js?v=90';
 import { pareceVariosPedidos, respuestaDePlan } from './agente.js?v=4';
 import { fechaEpiLegacy, REZAGO_LEGACY } from './calculo/series.js?v=4';
@@ -17,7 +17,7 @@ import { renderTimelapse } from './timelapse.js?v=6';
 import { renderSemaforo } from './semaforo.js?v=3';
 import { renderComparador } from './comparador.js?v=4';
 import { buildComparadorState } from './comparador_data.js?v=1';
-import { graficaObesidad } from './obesidad_charts.js?v=67';
+import { graficaObesidad } from './obesidad_charts.js?v=68';
 import { UNCERTAINTY_LABEL } from './point_only.js?v=1';
 import { MARCADOR_RELEASE, RELEASES, releaseConAlias, releaseDeMarca, releaseDePad, releasesEnConsulta } from './release_config.js?v=63';
 import { initSTT, TTS_SUPPORTED, setVoiceQuery, wasVoiceQuery, speak, stopSpeaking, toggleMute, isTTSEnabled, onSpeakingStateChange, desbloqueaVoz, botonLeyendo } from './voice.js?v=12';
@@ -3086,7 +3086,7 @@ export function graficaEstadosTexto(m) {
     return {
       type: 'bar', horizontal: true, title: m.titulo, labels, altura: filas.length * 28 + 110,
       datasets: [{ label: etq, data: filas.map(([, p]) => p), backgroundColor: m.baja ? '#17644d' : '#b4541e', borderWidth: 0, borderRadius: 4 }],
-      options: { plugins: { title: { display: true, text: [m.titulo, 'Próximas 4 semanas frente a las 4 anteriores; sólo estados con al menos 10 casos de base'] } },
+      options: { plugins: { title: { display: true, text: [m.titulo, 'Próximas 4 semanas frente a las 4 anteriores; sólo estados con al menos 10 casos de base y 20 en alguna ventana'] } },
         scales: { y: ejeY, x: { title: { display: true, text: etq } } } },
     };
   }

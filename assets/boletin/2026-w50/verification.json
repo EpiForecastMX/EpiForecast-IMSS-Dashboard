@@ -1,0 +1,28 @@
+{
+  "schema": "boletin_radar.v1",
+  "source_pdf_sha256": "b2c6b1d505cb7eddb1a555dc147dba1df9f161d22d7c41bf6f01fbccd9ecf8ec",
+  "source_period": "2026-W50",
+  "checked": "2026-12-29",
+  "state_blocks": 181,
+  "states_per_block": 32,
+  "state_columns_reconciled": true,
+  "national_rows": 77,
+  "national_values_verified": 385,
+  "categories_excluding_aggregate": 187,
+  "published_platform_entries": 146,
+  "scope": "Fixed snapshot of notified cases and incorporation proposal; no new forecast models.",
+  "printed_markers": {
+    "-": 6278,
+    "n.d.": 14
+  },
+  "dash_semantics_overrides": [
+    {
+      "id": "p10b2",
+      "semantica": "no_publicado"
+    },
+    {
+      "id": "p33b1",
+      "semantica": "no_publicado"
+    }
+  ]
+}

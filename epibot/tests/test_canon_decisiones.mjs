@@ -522,7 +522,7 @@ test('decisión 2: crisis, negación, tercera persona y consultas de datos no ca
 
 test('decisión 4: el mes son las semanas que empiezan en él, y la respuesta lo dice', async () => {
   const k = await conversa('casos de diciembre de dengue');
-  // Desde el boletín 49 (datos hasta W49, que empieza el 6 de diciembre) una de las semanas de diciembre ya está notificada:
-  // la respuesta suma sólo las 3 de pronóstico y da aparte la observada.
-  assert.match(k.md, /\*\*En diciembre de 2026\*\* se esperan unos \*\*[\d,]+ casos\*\* en el país \(las 3 semanas de pronóstico que empiezan en diciembre; además, una semana ya notificada con \*\*[\d,]+ casos\*\*\)/);
+  // Boletín 50 (dengue sin rezago, datos hasta W50): de las cuatro semanas que empiezan en diciembre, W49 y W50 ya están
+  // notificadas (444 + 386 = 830) y W51 y W52 son pronóstico (153 + 143 = 296; zoom_series.json, dengue|nacional|general).
+  assert.match(k.md, /\*\*En diciembre de 2026\*\* se esperan unos \*\*296 casos\*\* en el país \(las 2 semanas de pronóstico que empiezan en diciembre; además, 2 semanas ya notificadas con \*\*830 casos\*\*\)/);
 });

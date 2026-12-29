@@ -188,6 +188,12 @@ def activar(raiz: Path, carpeta: str | None = None, pdf: str | None = None,
         if r.returncode != 0:
             raise SystemExit('ERROR: no se pudo generar el pronóstico exploratorio del radar: '
                              + ((r.stderr or r.stdout).strip() or 'sin detalle'))
+        # Aviso de cuadros con guion y acumulado sin avance (scripts/radar_sin_avance.mjs); no cambia cifras.
+        r = subprocess.run(['node', str(RAIZ / 'scripts/radar_sin_avance.mjs'), '--root', str(raiz)],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            raise SystemExit('ERROR: no se pudo actualizar el aviso de cuadros sin avance: '
+                             + ((r.stderr or r.stdout).strip() or 'sin detalle'))
         # Portada: proporción de lo publicado y señales del boletín recién activado (scripts/home_senales.mjs).
         r = subprocess.run(['node', str(RAIZ / 'scripts/home_senales.mjs'), '--root', str(raiz)],
                            capture_output=True, text=True)

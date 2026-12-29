@@ -14,11 +14,13 @@ import { mencionaNoModelada } from './entities.js?v=90';
 import {
   MOTOR_NOMBRE as OBESIDAD_MOTOR, tipoEfectivo, NO_DISPONIBLE,
   serieObesidad, estadosEnConsulta, emisionTxt, noDisponible, alternativas,
-} from './obesidad_charts.js?v=67';
+} from './obesidad_charts.js?v=68';
 import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=63';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
-import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=13';
+// Cuadros con guion y acumulado sin avance en el último boletín (scripts/radar_sin_avance.mjs).
+import { avisoSemana } from './sin_cifra.js?v=1';
+import { PIE_LLANO, respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=14';
 import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=9';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { filaLegacyMixta } from './conversacion.js?v=36';
@@ -60,8 +62,8 @@ function ficha(v, x, encabezado, r) {
     ...(esFail(v) ? [avisoFail(v), ''] : []),
     `**Cómo le ha ido fuera de muestra**, en ${x.oos.semanas === 1 ? '1 semana observada' : `${x.oos.semanas} semanas observadas`} hasta la ${semana(v.observation_cutoff)}:`,
     `- sMAPE: **${num1(x.oos.smape)} %**`,
-    `- Error medio absoluto: ${ent0(x.oos.mae)} casos por semana`,
-    `- Sesgo: ${num1(x.oos.sesgo_pct)} % (observados ${ent0(x.oos.observado_total)} frente a ${ent0(x.oos.pronostico_total)} pronosticados)`,
+    `- Error medio absoluto: ${ent0(x.oos.mae)} ${ent0(x.oos.mae) === '1' ? 'caso' : 'casos'} por semana`,
+    `- Sesgo: ${x.oos.sesgo_pct == null ? 'sin porcentaje, porque no se observaron casos' : `${num1(x.oos.sesgo_pct)} %`} (observados ${ent0(x.oos.observado_total)} frente a ${ent0(x.oos.pronostico_total)} pronosticados)`,
     // Decisión del autor (25-nov-2026): con pocas semanas o pocos casos se muestran ambos, con el aviso.
     ...(pocosOos(x.oos) ? ['- Con menos de 4 semanas o menos de 20 casos, el sMAPE varía mucho: léelo junto a los casos observados y pronosticados.'] : []),
     ...(r?.no_prospectivas?.length ? [lineaProspectivas(v, x, r.no_prospectivas)] : []),
@@ -443,7 +445,7 @@ function answerRelease(q, ent, s, d, r) {
           ? `${cab}** ningún estado ${verbo} de forma clara en las próximas 4 semanas frente a las 4 anteriores.`
           : `${cab} ${verbo} más rápido en ${nombreEstado(primero.x.nombre)}** (${pctR(primero.c.delta)} en las próximas 4 semanas frente a las 4 anteriores).`;
       return fin([veredicto, '', ...ordenR.map(filaR), '',
-        `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con menos de 10 casos de base, donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población.${esControl(v) ? ' Es un control estacional: el cambio que se espera es el que hubo en estas semanas el año pasado.' : ''}_`,
+        `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con muy pocos casos (menos de 10 de base o menos de 20 en ambas ventanas), donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población.${esControl(v) ? ' Es un control estacional: el cambio que se espera es el que hubo en estas semanas el año pasado.' : ''}_`,
         '<!--DETALLE-->', `Total nacional pronosticado en ${v.horizon_weeks} semanas: **${ent0(v.series[`nacional|mx|${sexo}`].pronostico_52_total)} casos**.`, '', etiqueta],
       ordenR.map((y) => y.x.nombre), { ventana: 'ritmo', baja, valores: ordenR.map((y) => [y.x.nombre, Math.round(y.c.delta * 100)]) });
     }
@@ -592,6 +594,8 @@ function answerRelease(q, ent, s, d, r) {
       if (futurasT.length) tecnico.push('', '**Siguientes semanas del pronóstico, aún sin observación publicada:**', ...futurasT.map(([ds, y]) => `- ${Semana(ds)}: ${ent0(y)} ${ent0(y) === '1' ? 'caso' : 'casos'}`));
       tecnico.push('', `Total pronosticado en las ${v.horizon_weeks} semanas: **${ent0(x.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`);
       const cuerpo = tipo === 'confianza' ? llano.filter((l) => !/^\*\*Confiabilidad/.test(l)) : llano;
+      const sinCifra = avisoSemana(v);
+      if (sinCifra) cuerpo.splice(cuerpo.indexOf(PIE_LLANO), 0, `**Sin cifra nueva esta semana.** ${sinCifra}`, '');
       // Tema sensible: el aviso con la Línea de la Vida va siempre a la vista, nunca plegado en la ficha técnica.
       if (r.sensible) {
         cuerpo.push('', '**Tema sensible.** Esta serie cuenta casos notificados al sistema de vigilancia y no describe métodos ni ' +
