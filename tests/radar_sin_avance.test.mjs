@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { analizar, bloque, sinAvance } from '../scripts/radar_sin_avance.mjs';
+import { analizar, bloque, fichaConAviso, sinAvance } from '../scripts/radar_sin_avance.mjs';
 
 const serie = (sem, acu) => sem.map((s, i) => ({ y: 2026, w: 40 + i, n: [s, acu[i]], e: [[s, acu[i]]] }));
 const normal = [5, 4, 6, 3, 5, 4, 2, 7, '-'];
@@ -37,4 +37,12 @@ test('boletin.html lleva el aviso generado y sus categorías existen en la foto'
     assert.equal(d.weekly, '-', id);
     assert.ok(d.states.every(s => s.values[0] === '-'), id);
   }
+});
+
+test('la ficha recibe el aviso y lo pierde sin dejar rastro', () => {
+  const html = '<p>intro</p>\n\n      <div class="controls">\n</div>\n';
+  const con = fichaConAviso(html, 'Texto.');
+  assert.match(con, /data-aviso="sin-avance"[^>]*><strong>Sin cifra nueva esta semana\.<\/strong> Texto\.<\/p>/);
+  assert.equal(fichaConAviso(con, 'Texto.'), con);
+  assert.equal(fichaConAviso(con, null), html);
 });

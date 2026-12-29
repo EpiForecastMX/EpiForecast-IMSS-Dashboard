@@ -18,7 +18,9 @@ import {
 import { releaseConAlias, releaseDePad, releaseDeId } from './release_config.js?v=63';
 // Avisos de la fuente de los doce controles de alta20c (generado por avisos_controles12.py del backend).
 import './avisos_fuente.js?v=5';
-import { respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=13';
+// Cuadros con guion y acumulado sin avance en el último boletín (scripts/radar_sin_avance.mjs).
+import './aviso_semana.js';
+import { PIE_LLANO, respuestaLlana, siguientes, confiabilidad, confiabilidadLegacy, enlaceDefinicion, indicadores, nombreEstado, semanaDeEtiqueta, semanaTxt } from './resumen_llano.js?v=13';
 import { lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=9';
 import { serieDeVista, serieLegacy as serieLegacyCalc } from './calculo/series.js?v=4';
 import { filaLegacyMixta } from './conversacion.js?v=36';
@@ -67,6 +69,13 @@ function ficha(v, x, encabezado, r) {
     ...(r?.no_prospectivas?.length ? [lineaProspectivas(v, x, r.no_prospectivas)] : []),
     ...avisosFuente(v.disease_id),
   ];
+}
+
+/** Aviso del último boletín, sólo si la vista ya incluye esa semana (scripts/radar_sin_avance.mjs). */
+export function avisoSemana(v) {
+  const a = globalThis.EPI_AVISO_SEMANA;
+  const [anio, semana_] = v.observation_cutoff || [];
+  return a?.texto && a.ids.includes(v.disease_id) && anio === a.anio && semana_ === a.semana ? a.texto : null;
 }
 
 /**
@@ -592,6 +601,8 @@ function answerRelease(q, ent, s, d, r) {
       if (futurasT.length) tecnico.push('', '**Siguientes semanas del pronóstico, aún sin observación publicada:**', ...futurasT.map(([ds, y]) => `- ${Semana(ds)}: ${ent0(y)} ${ent0(y) === '1' ? 'caso' : 'casos'}`));
       tecnico.push('', `Total pronosticado en las ${v.horizon_weeks} semanas: **${ent0(x.pronostico_52_total)} casos**.`, '', etiqueta, `_${v.uncertainty_label}._`);
       const cuerpo = tipo === 'confianza' ? llano.filter((l) => !/^\*\*Confiabilidad/.test(l)) : llano;
+      const sinCifra = avisoSemana(v);
+      if (sinCifra) cuerpo.splice(cuerpo.indexOf(PIE_LLANO), 0, `**Sin cifra nueva esta semana.** ${sinCifra}`, '');
       // Tema sensible: el aviso con la Línea de la Vida va siempre a la vista, nunca plegado en la ficha técnica.
       if (r.sensible) {
         cuerpo.push('', '**Tema sensible.** Esta serie cuenta casos notificados al sistema de vigilancia y no describe métodos ni ' +
