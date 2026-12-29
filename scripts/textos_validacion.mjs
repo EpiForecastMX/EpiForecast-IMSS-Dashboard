@@ -12,10 +12,21 @@ const raiz = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Reescribe el texto de un padecimiento según su veredicto; devuelve el mismo texto si no hay nada que cambiar. */
 export function textoConVeredicto(texto, vista) {
   const { verdict, weeks_available: wa, weeks_required: wr } = vista;
+  // Con las semanas completas, los boletines que las traerían ya llegaron (también en los controles).
+  if (verdict !== 'INCOMPLETE' && wa >= wr) {
+    texto = texto.replaceAll('de 2026) llegan con los boletines', 'de 2026) llegaron con los boletines')
+      .replaceAll('Esas semanas llegan con los boletines', 'Esas semanas llegaron con los boletines')
+      .replaceAll('Cada boletín añadirá su error observado', 'Cada boletín añade su error observado')
+      .replaceAll('con dato observado, así que estará vacío hasta que lleguen.', 'con dato observado.')
+      .replaceAll('franja sombreada marcará', 'franja sombreada marca')
+      .replaceAll('; ahí se medirá el desempeño fuera de muestra.', '; ahí se mide el desempeño fuera de muestra.')
+      .replaceAll('que traerán esas semanas, aún no existían', 'que trajeron esas semanas, aún no existían');
+  }
   if (verdict !== 'PASS' && verdict !== 'FAIL') return texto;
   const ok = verdict === 'PASS';
   const n = `${wa} de ${wr} semanas`;
   return texto
+    .replaceAll('Hasta completarlas no se afirma que haya superado la validación.', `Con las semanas completas, ${ok ? 'superó' : 'no superó'} la validación.`)
     .replaceAll('su validación prospectiva está en curso.', `su validación prospectiva ${ok ? 'se superó' : 'no se superó'} (${n}).`)
     .replaceAll('Validación prospectiva en curso.', `Validación prospectiva ${ok ? 'superada' : 'NO superada'} (${n}).`)
     .replaceAll('Validación prospectiva en curso, sin intervalos', `Validación prospectiva ${ok ? 'superada' : 'NO superada (se publica con esa advertencia)'}, sin intervalos`)

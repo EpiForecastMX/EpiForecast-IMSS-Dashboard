@@ -17,7 +17,7 @@
  */
 import { RELEASES, releaseDeId } from './release_config.js?v=63';
 import { semanaSiguiente } from './calendario_boletin.js?v=2';
-import { semanaTxt } from './resumen_llano.js?v=13';
+import { semanaTxt } from './resumen_llano.js?v=14';
 
 const strip = (s) => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const has = (q, ks) => ks.some((k) => q.includes(k));
@@ -234,7 +234,7 @@ function barrasDelTexto(v, sexo, m) {
       labels: filas.map(([n]) => nombre(n)),
       datasets: [{ label: 'Cambio esperado (%)', data: filas.map(([, p]) => p), backgroundColor: esControlV(v) ? '#6b6f73' : (m.baja ? '#17644d' : '#b4541e'), borderWidth: 0, borderRadius: 4 }],
       altura: filas.length * 28 + 110,
-      options: { plugins: titulo([`${et(v)}: ${enc}`, 'Próximas 4 semanas frente a las 4 anteriores; sólo estados con al menos 10 casos de base']),
+      options: { plugins: titulo([`${et(v)}: ${enc}`, 'Próximas 4 semanas frente a las 4 anteriores; sólo estados con al menos 10 casos de base y 20 en alguna ventana']),
         scales: { y: { ticks: { autoSkip: false } }, x: { title: { display: true, text: 'Cambio esperado (%)' } } } },
     };
   }

@@ -10,11 +10,12 @@ import { norm, detectEntities, canonEstado, ENFERMEDADES_NO_MODELADAS, mencionaN
 import { comparacionRondasMd } from './comparacion_rondas.js?v=4';
 import { semanaBoletin, estadoHorizonte, rezagoBoletin } from './calendario_boletin.js?v=2';
 import { cargaRadar, buscaEnRadar, nombreCompletoEnRadar, respuestaRadar, resumenRadar } from './radar_boletin.js?v=16';
+import { vistaConCifra } from './sin_cifra.js?v=1';
 import { answerObesidad, answerDiabetes, answerReleasesMixtos, MACRORREGIONES, regionPedida } from './obesidad_kb.js?v=91';
 import { corrigeTexto } from './corrector.js?v=1';
 import { any, needsGeminiReasoning, needsGeneralKnowledge, needsMedicalAdvice, answerInjectionGuard, INJECTION_RESPONSE, answerEquipo, isOffTopic } from './rutas_fijas.js?v=7';
 import { answerCharla, palabraConocida, answerSintomas, answerRankingPadecimientos, answerConfianzaGeneral, TOTAL_PUBLICADOS, saludo as saludoConversacional, answerLegacyLlano as legacyLlano, reescribeConsulta, answerEstadoLlano, answerQueja, answerFAQ, answerFueraDeAlcance, answerVago, answerNoReportado, notaSintomas, answerSemanaFutura, lineaUltimoBoletin, answerViaje, answerAmbiguoColoquial, answerFamiliar, ESTADOS_NOMBRE, answerLegacyComparacion as legacyComparacion, answerConsejoMedico, DUDA_MEDICAMENTO, VIAJE_SEGURIDAD, NOTA_VIAJE } from './conversacion.js?v=36';
-import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=13';
+import { respuestaLlana, confiabilidadLegacy, indicadores as indicadoresLlano, semanaTxt } from './resumen_llano.js?v=14';
 import { answerNegativaRazonada, answerEstacionalidad, answerExplicaGrafica, lineaRitmo, RAPIDEZ, RAPIDEZ_BAJA } from './compuesta.js?v=9';
 import { crecimiento } from './calculo/operaciones.js?v=2';
 import { notasDeLegitimidad } from './calculo/legitimidad.js?v=2';
@@ -62,7 +63,7 @@ function rankingRitmoLegacy(q, ent, d) {
     : `${cab} ${verbo} más rápido en ${primero.nombre}** (${pct(primero.c.delta)} en las próximas 4 semanas frente a las 4 anteriores).`;
   return [veredicto, '',
     ...orden.map(({ nombre, c }) => `- **${nombre}**: de ${fmt(Math.round(c.O4))} a unos ${fmt(Math.round(c.F4))} casos en las próximas 4 semanas (${pct(c.delta)})${c.dentroDelRuido ? ', dentro de la variación normal de los conteos' : ''}.`), '',
-    `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con menos de 10 casos de base, donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población. Cada estado tiene su propio modelo: un salto grande es lo que proyecta ese modelo, sin validación propia de esta semana._`,
+    `_Ordeno por cambio porcentual, no por número de casos${fuera ? `; quedan fuera ${fuera} ${fuera === 1 ? 'estado' : 'estados'} con muy pocos casos (menos de 10 de base o menos de 20 en ambas ventanas), donde un porcentaje engaña` : ''}. Casos notificados, sin ajustar por población. Cada estado tiene su propio modelo: un salto grande es lo que proyecta ese modelo, sin validación propia de esta semana._`,
     '', '_Es información estadística, no consejo médico._',
     // Plan canónico 2.2: la gráfica dibuja estas mismas filas, en este orden.
     marcaEstados({ modo: 'ritmo', baja, titulo: `${LEGACY_TITULO[pad]}: dónde ${verbo} más rápido, ${sexoTxt}`, filas: orden.map(({ nombre, c }) => [nombre, Math.round(c.delta * 100)]) })].join('\n');
@@ -116,7 +117,7 @@ export function cargaZoom() {
 export function cargaVista(rel) {
   if (!rel || !DATA) return Promise.resolve();
   return compartida(`vista:${rel.id}`, () => pideJson(`../publication/${rel.id}/vista.json?v=${DATA_VERSION}`)
-    .then((v) => { if (v && v.schema === 'publication_view.v1') { DATA[rel.dataKey] = v; return true; } return null; }));
+    .then((v) => { if (v && v.schema === 'publication_view.v1') { DATA[rel.dataKey] = vistaConCifra(v); return true; } return null; }));
 }
 /** La foto vigente del radar del boletín (la misma de boletin.html): cifras notificadas de lo que no se modela. */
 export function cargaRadarDatos() {

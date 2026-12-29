@@ -13,7 +13,8 @@
             "summary": "Boletín de la semana 50 (del 13 al 19 de diciembre), integrado en los 146 padecimientos publicados y las 32 entidades.",
             "body": [
                 "Se incorporaron los datos del Boletín Epidemiológico del SINAVE de la <strong>semana 50 de 2026</strong> (del 13 al 19 de diciembre) en los 146 padecimientos publicados, con las 32 entidades. La última semana con casos notificados puede variar según el padecimiento. Los pronósticos publicados se conservan sin volver a entrenar los modelos.",
-                "Además de los cuatro padecimientos originales, 26 cuentan con modelos que superaron la validación prospectiva, 19 con modelos que no la superaron y 97 se presentan mediante controles estacionales no validados."
+                "Además de los cuatro padecimientos originales, 26 cuentan con modelos que superaron la validación prospectiva, 19 con modelos que no la superaron y 97 se presentan mediante controles estacionales no validados.",
+                "Quince categorías que suelen registrar casos, entre ellas las de tuberculosis, infección por VIH, tos ferina y ESAVI, traen guion en las 32 entidades y el mismo acumulado que el boletín anterior. Se conserva lo impreso, pero puede ser una actualización pendiente de la fuente: <a href=\"boletin.html#avisoSinAvance\">no conviene leerlo como una baja de casos</a>."
             ],
             "link": {
                 "href": "Reports/index.html",

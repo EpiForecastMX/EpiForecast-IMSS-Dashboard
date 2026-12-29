@@ -33,7 +33,7 @@ test('el catálogo lleva el desvío reciente de cada release igual a su vista; l
   }
   assert.ok(con > 50, `${con} con semanas medidas`);
   const asma = catalog.diseases.find((d) => d.id === 'asma_j45').national.general.recent;
-  assert.deepEqual([asma.weeks, asma.observed, asma.expected], [7, 19478, 22094.7]); // boletín 49: siete semanas medidas
+  assert.deepEqual([asma.weeks, asma.observed, asma.expected], [8, 22476, 25428.3]); // boletín 50: ocho semanas medidas
 });
 
 test('el tablero ofrece el orden, lo explica en cada tarjeta y en la tabla, y deja al final lo que no tiene semanas', () => {

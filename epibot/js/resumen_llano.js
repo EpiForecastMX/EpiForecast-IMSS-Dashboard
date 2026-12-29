@@ -128,7 +128,7 @@ export function indicadores(v, x) {
  * 68 y llegaron 2»), porque un porcentaje así no se entiende.
  */
 export function comprobadoTxt(o, cuando) {
-  const p = Math.abs(o.sesgo_pct);
+  const p = o.sesgo_pct == null ? Infinity : Math.abs(o.sesgo_pct); // sin casos observados no hay porcentaje
   const cola = o.observado_total < 10 && o.pronostico_total < 10 ? '.'
     : p > 300 ? '.'
       : p >= 1 ? ` (${o.sesgo_pct > 0 ? 'se pasó' : 'se quedó corto'} ${pct0(o.sesgo_pct)}).` : ', prácticamente lo mismo.';
@@ -265,7 +265,7 @@ export function respuestaLlana({ v, x, r, q, esControl, estados, sinSexo, confia
     estable: `${si}se espera que **se mantenga estable**: unos ${casos(ind.F4)} en las próximas 4 semanas, frente a ${ent0(ind.O4)} en las 4 anteriores.`,
     pocos: `hay **muy pocos casos**: ${casos(ind.O4)} en las últimas 4 semanas y ${Math.round(ind.F4) === 0 ? 'ninguno esperado' : `unos ${casos(ind.F4)} esperados`} en las próximas 4; con números tan pequeños no se puede hablar de una tendencia.`,
     atipico: `las últimas 4 semanas vienen **muy por debajo de lo habitual** (${ent0(ind.O4)} casos frente a unos ${ent0(ind.habitual)} en las 4 semanas típicas previas); puede deberse a un retraso o a un cambio en la notificación, así que no afirmo una tendencia. El pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas, más cerca de lo habitual.`,
-    incierto: `no hay una señal clara de cambio: el pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas (${d >= 0 ? '+' : '−'}${pct0((d ?? 0) * 100)}), pero en ${x.oos.semanas === 1 ? 'la semana ya comprobada' : 'las semanas ya comprobadas'} ${Math.abs(x.oos.sesgo_pct) > 300 ? `esperaba ${casos(x.oos.pronostico_total)} y llegaron ${ent0(x.oos.observado_total)}, un desvío mayor que ese cambio` : `se ha ${x.oos.sesgo_pct > 0 ? 'pasado' : 'quedado corto'} por ${pct0(x.oos.sesgo_pct)}, tanto como ese cambio`}.`,
+    incierto: `no hay una señal clara de cambio: el pronóstico espera unos ${casos(ind.F4)} en las próximas 4 semanas (${d >= 0 ? '+' : '−'}${pct0((d ?? 0) * 100)}), pero en ${x.oos.semanas === 1 ? 'la semana ya comprobada' : 'las semanas ya comprobadas'} ${Math.abs(x.oos.sesgo_pct) > 300 ? `esperaba ${casos(x.oos.pronostico_total)} y llegaron ${ent0(x.oos.observado_total)}, un desvío mayor que ese cambio` : `se ha ${x.oos.sesgo_pct > 0 ? 'pasado' : 'quedado corto'} por ${pct0(x.oos.sesgo_pct)}, un desvío ${Math.abs(x.oos.sesgo_pct) > Math.abs((d ?? 0) * 100) * 1.5 ? 'mayor que' : 'tan grande como'} ese cambio`}.`,
   }[ind.tendencia];
   let sino = '';
   // Plan canónico 1.1 (26-nov-2026): «Sí.» o «No.» sólo contesta una pregunta de sí o no («¿sube…?»), nunca «¿dónde…?»,

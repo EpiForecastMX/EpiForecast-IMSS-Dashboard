@@ -53,7 +53,7 @@ test('2.2 releases: el ranking de estados dibuja las próximas 4 semanas, en el 
 });
 
 test('2.2 releases: «dónde sube más rápido» dibuja el cambio porcentual de los mismos estados', async () => {
-  // Boletín 47: hepatitis A ya no tiene estados que suban con base suficiente; se usa la amebiasis intestinal.
+  // Desde el boletín 47 se usa la amebiasis intestinal: hepatitis A no tiene varios estados que suban con base suficiente.
   const { t, m, g } = await grafRelease('¿dónde sube más rápido la amebiasis intestinal?');
   assert.equal(m.ventana, 'ritmo');
   assert.ok(filasTexto(t).length >= 2);
@@ -61,7 +61,8 @@ test('2.2 releases: «dónde sube más rápido» dibuja el cambio porcentual de 
   const pcts = [...t.matchAll(/^- .*\(([+−]\d+) %\)/gm)].map((x) => Number(x[1].replace('−', '-')));
   assert.deepEqual(g.datasets[0].data, pcts);
   // Sin ningún estado en el texto no hay gráfica (antes salía el total de 52 semanas de los 32 estados).
-  const vacio = await grafRelease('¿dónde sube más rápido la hepatitis A?');
+  // Boletín 50: en hepatitis A ya sube la Ciudad de México; en escarlatina el único estado comparable baja (de 21 a 13).
+  const vacio = await grafRelease('¿dónde sube más rápido la escarlatina?');
   assert.equal(vacio.m.ventana, 'ritmo');
   assert.deepEqual(filasTexto(vacio.t), []);
   assert.equal(vacio.g, null);

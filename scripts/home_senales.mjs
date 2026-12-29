@@ -32,6 +32,7 @@ const { numero } = await import(resolve(CODIGO, 'assets/boletin/celdas.mjs'));
 const { platformPage } = await import(resolve(CODIGO, 'assets/boletin/coverage.mjs'));
 const { nombreVisible } = await import(resolve(CODIGO, 'assets/boletin/nombres.mjs'));
 await import(resolve(CODIGO, 'epibot/js/release_catalog.js'));
+const { vigente } = await import(resolve(CODIGO, 'scripts/radar_sin_avance.mjs'));
 const RELEASES = globalThis.EPI_CATALOGO.releases;
 const ctx = vm.createContext({});
 vm.runInContext(readFileSync(resolve(CODIGO, 'assets/site/estado-ficha.js'), 'utf8'), ctx);
@@ -96,19 +97,26 @@ export function bloques(raiz = RAIZ) {
   const anioDe = (d) => (d && d.observed_week > week ? year - 1 : year);
   const num = (v, d) => numero(v, d?.guion, anioDe(d));
   const s = senales(data.diseases, num);
-  let sensibles = 0;
+  // Categorías con guion y acumulado detenido en este boletín (radar_sin_avance.mjs): su variación se rotula.
+  const detenidas = new Set(vigente(raiz).r.ids);
+  let sensibles = 0, marcadas = 0;
   const fila = (x) => {
     const e = estadoDe(x.d, raiz);
     if (e.sens) sensibles++;
+    const parada = detenidas.has(x.d.id);
+    if (parada) marcadas++;
     return `      <li><a class="home-senales__nombre" href="${esc(e.href)}">${esc(nombreVisible(x.d.id, x.d.name))}</a>`
       + `<span class="home-senales__cambio home-senales__cambio--${x.pct > 0 ? 'sube' : 'baja'}">${esc(textoCambio(x.pct))}</span>`
-      + `<span class="home-senales__cifras">${esc(x.d.code)} · ${NF.format(num(x.d.cumulative, x.d))} frente a ${NF.format(num(x.d.previous, x.d))}</span>`
+      + `<span class="home-senales__cifras">${esc(x.d.code)} · ${NF.format(num(x.d.cumulative, x.d))} frente a ${NF.format(num(x.d.previous, x.d))}${parada ? ' · sin cifra nueva*' : ''}</span>`
       + `<span class="home-senales__estado home-senales__estado--${e.kind}">${esc(e.texto)}</span></li>`;
   };
   const lista = (titulo, xs) => `    <div class="home-senales__col">\n      <h3>${titulo}</h3>\n      <ol>\n${xs.map(fila).join('\n')}\n      </ol>\n    </div>`;
   const cols = [lista('Aumentan', s.suben), lista('Disminuyen', s.bajan)].join('\n');
   const ayuda = sensibles
     ? `\n    <p class="home-senales__ayuda"><strong>Si tú o alguien cercano necesita apoyo:</strong> la <strong>Línea de la Vida</strong> atiende gratis, las 24 horas, en el <a href="tel:8009112000">800 911 2000</a>. Si alguien está en peligro inmediato, llama al <a href="tel:911">911</a>.</p>`
+    : '';
+  const nota = marcadas
+    ? `\n    <p class="home-senales__nota">* El boletín ${week} imprime guion y el mismo acumulado de ${year} que el anterior: puede ser una actualización pendiente y su variación no es concluyente. <a href="boletin.html#avisoSinAvance">Ver el aviso</a>.</p>`
     : '';
   const radar = `<!-- home:radar:start -->
 <section class="home-radar" aria-label="Radar del boletín">
@@ -124,7 +132,7 @@ export function bloques(raiz = RAIZ) {
     <p class="home-senales__nota">Notificaciones acumuladas de ${year} frente al mismo periodo de ${year - 1}, en las categorías con al menos 1,000 el año anterior. Son casos notificados, no tasas. Cada fila dice si tiene pronóstico publicado, si es un control estacional o si no tiene modelo validado. <a href="boletin.html#senales">Ver en el radar</a>.</p>
     <div class="home-senales__cols">
 ${cols}
-    </div>${ayuda}
+    </div>${nota}${ayuda}
     </div>
   </div>
 </section>

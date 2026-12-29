@@ -22,36 +22,42 @@ const pide = async (q) => { kb._resetContext?.(); const r = await kb.answerWithT
 const resumen = JSON.parse(readFileSync(new URL('epibot/resumen_padecimientos.json', raiz), 'utf-8'));
 
 test('2.1 «dónde sube más rápido» ordena por cambio porcentual, con el veredicto en la primera línea', async () => {
-  // Boletín 49: en hepatitis A el único estado con base suficiente (Ciudad de México) baja, así que el
-  // orden se prueba con la amebiasis intestinal (PASS), donde sube más rápido Chihuahua (de 16 a unos 23 casos).
+  // Boletín 50: en hepatitis A sólo hay un estado con base suficiente (Ciudad de México), así que el orden se
+  // prueba con la amebiasis intestinal (PASS), donde sube más rápido Tabasco (de 213 a unos 288 casos).
   const t = await pide('¿dónde sube más rápido la amebiasis intestinal?');
   const primera = t.split('\n').find((l) => l.trim());
-  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Chihuahua\*\* \(\+43 %/);
+  assert.match(primera, /^\*\*Amebiasis intestinal \(A06\.0-A06\.3, A06\.9\), ambos sexos: sube más rápido en Tabasco\*\* \(\+35 %/);
   const pcts = [...t.split('\n').filter((l) => l.startsWith('- ')).join('\n').matchAll(/\(([+\u2212]\d+) %\)/g)].map((m) => Number(m[1].replace('\u2212', '-')));
   assert.ok(pcts.length >= 2, 'varias entidades comparables');
   assert.ok(pcts.every((p) => p > 0), 'ningún estado que baja en «sube»');
   for (let i = 1; i < pcts.length; i++) assert.ok(pcts[i] <= pcts[i - 1], 'orden descendente');
-  assert.match(t, /menos de 10 casos/);
+  assert.match(t, /con muy pocos casos \(menos de 10 de base o menos de 20 en ambas ventanas\)/);
 });
 
 test('2.1 «dónde sube» sin ningún estado que suba no dice que falten casos', async () => {
   // Defecto hallado en el boletín 47: con estados comparables que bajan todos, la respuesta decía «ningún estado tiene casos
   // suficientes para comparar porcentajes», falso: dos estados tienen base suficiente y ninguno sube.
-  const t = await pide('¿dónde sube más rápido la hepatitis A?');
+  // Boletín 50: en hepatitis A la Ciudad de México ya sube (de 22 a unos 26 casos); el supuesto lo cumple hoy la escarlatina, cuyo
+  // único estado comparable (Ciudad de México, con 10 casos de base y 20 en alguna ventana) baja de 21 a 13.
+  const t = await pide('¿dónde sube más rápido la escarlatina?');
   const primera = t.split('\n').find((l) => l.trim());
-  assert.match(primera, /^\*\*Hepatitis vírica A \(B15\), ambos sexos:\*\* el único estado con casos suficientes para comparar no sube en las próximas 4 semanas frente a las 4 anteriores\./);
+  assert.match(primera, /^\*\*Escarlatina \(A38\), ambos sexos:\*\* el único estado con casos suficientes para comparar no sube en las próximas 4 semanas frente a las 4 anteriores\./);
   // La forma plural, con los 32 estados comparables y ninguno que suba: infección de vías urinarias. Hasta el boletín 48 era
-  // conjuntivitis; con la W49 Yucatán sube un 2 % (dentro de la variación normal) y la respuesta cambia de forma.
+  // conjuntivitis; con la W49 Yucatán subió un 2 % (dentro de la variación normal) y la respuesta cambió de forma. Con el
+  // boletín 50 siguen bajando los 32 estados en vías urinarias.
   assert.match(await pide('¿dónde sube más rápido la infección de vías urinarias?'), /^\*\*Infección de vías urinarias \(N30, N34, N39\.0\), ambos sexos:\*\* ninguno de los 32 estados con casos suficientes para comparar sube/);
   assert.doesNotMatch(t, /ningún estado tiene casos suficientes/);
   assert.doesNotMatch(t.split('<!--DETALLE-->')[0], /^- /m, 'sin filas');
-  const baja = await pide('¿dónde baja más la hepatitis A?');
-  assert.match(baja, /- \*\*Ciudad de México\*\*: de 32 a unos 27 casos/);
-  assert.doesNotMatch(baja, /- \*\*Estado de México\*\*/, 'con menos de 10 casos de base no se compara');
+  const baja = await pide('¿dónde baja más la escarlatina?');
+  assert.match(baja, /- \*\*Ciudad de México\*\*: de 21 a unos 13 casos/);
+  assert.doesNotMatch(baja, /- \*\*Guerrero\*\*/, 'con menos de 10 casos de base no se compara (de 5 a 2)');
+  // La forma simétrica: en hepatitis A el único estado comparable sube, así que «¿dónde baja más?» no tiene filas.
+  assert.match(await pide('¿dónde baja más la hepatitis A?'), /^\*\*Hepatitis vírica A \(B15\), ambos sexos:\*\* el único estado con casos suficientes para comparar no baja en las próximas 4 semanas frente a las 4 anteriores\./);
 });
 
 test('2.1 «dónde baja» sólo trae estados que bajan', async () => {
-  const t = await pide('¿dónde baja más la hepatitis A?');
+  // Boletín 50: en hepatitis A ya no baja ningún estado comparable; en escarlatina baja la Ciudad de México (−38 %).
+  const t = await pide('¿dónde baja más la escarlatina?');
   const pcts = [...t.split('\n').filter((l) => l.startsWith('- ')).join('\n').matchAll(/\(([+\u2212]\d+) %\)/g)].map((m) => Number(m[1].replace('\u2212', '-')));
   assert.ok(pcts.length >= 1);
   assert.ok(pcts.every((p) => p < 0), 'ningún estado que sube en «baja»');

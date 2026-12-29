@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { analizar, bloque, fichaConAviso, sinAvance } from '../scripts/radar_sin_avance.mjs';
 
-const serie = (sem, acu) => sem.map((s, i) => ({ y: 2026, w: 40 + i, n: [s, acu[i]], e: [[s, acu[i]]] }));
+const serie = (sem, acu) => sem.map((s, i) => ({ y: 2026, w: 40 + i, n: [s, acu[i]], e: Array(32).fill([s, acu[i]]) }));
 const normal = [5, 4, 6, 3, 5, 4, 2, 7, '-'];
 const acum = [5, 9, 15, 18, 23, 27, 29, 36, 36];
 
@@ -12,8 +12,27 @@ test('sin avance: exige guion, acumulado idéntico y casos habituales', () => {
   assert.equal(sinAvance(serie(normal, [...acum.slice(0, 8), 38]), 8), false, 'el acumulado avanzó');
   assert.equal(sinAvance(serie([...normal.slice(0, 8), 0], acum), 8), false, 'un cero impreso no es guion');
   assert.equal(sinAvance(serie(['-', '-', '-', '-', 5, 4, 2, 7, '-'], acum), 8), false, 'categoría de pocos casos');
-  const e = serie(normal, acum); e[8].e = [['-', 35]];
+  const e = serie(normal, acum); e[8].e = [...Array(31).fill(['-', 36]), ['-', 35]];
   assert.equal(sinAvance(e, 8), false, 'una entidad cambió');
+  e[8].e = [...Array(31).fill(['-', 36]), [1, 36]];
+  assert.equal(sinAvance(e, 8), false, 'una entidad imprime casos');
+  e[8].e = [];
+  assert.equal(sinAvance(e, 8), false, 'faltan entidades');
+});
+
+test('un cuadro detenido junto con otros conserva el aviso si sigue parado; uno aislado no', () => {
+  const s = serie([5, '-', '-', 3, 5, 4, 2, 7, '-', '-'], [5, 5, 5, 8, 13, 17, 19, 26, 26, 26]);
+  assert.equal(sinAvance(s, 9), false, 'por sí sola, la segunda semana ya no cumple');
+  const n = k => Object.fromEntries(Array.from({ length: k }, (_, i) => [`s${i}`, s]));
+  const r = analizar(n(10), 2026, 49);
+  assert.equal(r.ids.length, 10);
+  assert.equal(r.semanas.s0, 2);
+  assert.deepEqual(r.previas, [], 'el mismo episodio no es un antecedente');
+  assert.deepEqual(analizar(n(9), 2026, 49).ids, []);
+  // Tercera semana seguida: la cuenta de la anterior incluye a las que continúan.
+  const t = serie([5, '-', '-', 3, 5, 4, 2, 7, '-', '-', '-'], [5, 5, 5, 8, 13, 17, 19, 26, 26, 26, 26]);
+  const r3 = analizar(Object.fromEntries(Array.from({ length: 10 }, (_, i) => [`t${i}`, t])), 2026, 50);
+  assert.equal(r3.semanas.t0, 3);
 });
 
 test('unos pocos cuadros no producen aviso', () => {

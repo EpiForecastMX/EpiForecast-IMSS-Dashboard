@@ -67,10 +67,11 @@ test('«para nota»: frase citable con fecha, fuente y lo que no dice; el contro
 });
 
 test('«para junta»: qué mirar, qué tan firme es y qué no decidir; «en corto» en tres líneas', async () => {
-  // Boletín 46: la diabetes tipo II se retiró; la obesidad en Nuevo León conserva una confiabilidad baja aquí.
-  const [, j] = await conversa('obesidad en Nuevo León', 'para junta');
+  // Boletín 50: en Nuevo León el sesgo de obesidad baja a 18 % (17,352 esperados frente a 14,649) y ya no pasa del 20 % que marca
+  // «baja aquí»; en Puebla sigue desviada (11,687 esperados frente a 8,956 en 23 semanas, 30 %).
+  const [, j] = await conversa('obesidad en Puebla', 'para junta');
   const t = visible(j.response);
-  assert.match(t, /^\*\*Para junta: Obesidad en Nuevo León\*\*/);
+  assert.match(t, /^\*\*Para junta: Obesidad en Puebla\*\*/);
   assert.match(t, /- \*\*Qué mirar:\*\* /);
   assert.match(t, /- \*\*Qué tan firme es:\*\* confiabilidad baja aquí\./);
   assert.match(t, /- \*\*Qué no decidir con esto:\*\* .*Contrástalo con la información de tu jurisdicción/);

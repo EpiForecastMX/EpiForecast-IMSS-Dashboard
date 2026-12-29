@@ -114,7 +114,7 @@
     <div class="wrap">
       <div class="label">Explorador</div>
       <h2>Pronóstico congelado frente a lo observado</h2>
-      <p>Elige una geografía. La línea gris es lo observado en el boletín; la línea verde discontinua, el pronóstico emitido con datos hasta la semana de origen. La franja sombreada marcará las semanas del pronóstico que <strong>ya se observaron</strong>; ahí se medirá el desempeño fuera de muestra.</p>
+      <p>Elige una geografía. La línea gris es lo observado en el boletín; la línea verde discontinua, el pronóstico emitido con datos hasta la semana de origen. La franja sombreada marca las semanas del pronóstico que <strong>ya se observaron</strong>; ahí se mide el desempeño fuera de muestra.</p>
 
       <div class="controls">
         <label class="ctl">
@@ -150,7 +150,7 @@
     <div class="wrap">
       <div class="label">Por entidad</div>
       <h2>Las 32 entidades</h2>
-      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado, así que estará vacío hasta que lleguen. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Las entidades van de más a menos casos. Haz clic en una fila, o elígela con el teclado, para verla en el explorador.</p>
+      <p>Serie General de cada entidad. El sMAPE fuera de muestra se calcula sólo sobre las semanas posteriores al origen con dato observado. Un sesgo negativo indica que el pronóstico quedó por debajo de lo observado. Las entidades van de más a menos casos. Haz clic en una fila, o elígela con el teclado, para verla en el explorador.</p>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Entidad</th><th>Motor</th><th>sMAPE</th><th>Sesgo</th><th>Observado</th><th>Pronosticado</th></tr></thead>
@@ -169,7 +169,7 @@
         <div class="step"><div class="n">01 · Datos</div><h4>Cuadro 7.4 del boletín</h4><p>La serie semanal de paludismo por Plasmodium vivax por entidad se extrae del Boletín Epidemiológico del SINAVE desde 2015; hasta 2020 el boletín imprime sólo el total por entidad y desde 2021 la serie suma hombres y mujeres, así que se modela sin desglose por sexo.</p></div>
         <div class="step"><div class="n">02 · Modelos</div><h4>32 modelos, uno por entidad</h4><p>Cada entidad tiene su propio modelo. Las <span id="mtProducts">37</span> series publicadas (32 entidades, 4 regiones y el nacional) incluyen las regiones y el nacional, que se derivan sumando las entidades y nunca se modelan por separado.</p></div>
         <div class="step"><div class="n">03 · Selección y rechazo</div><h4>El portafolio no pasó la prueba de 2025</h4><p>Con la política <code>rolling_cv_baja_incidencia_v1</code> compitieron naive estacional, media estacional de 3 años, mediana estacional de 3 años, media estacional de 5 años y mediana estacional de 5 años (por autorización del autor del 19 de noviembre de 2026) en pliegues de desarrollo de 2021 a 2024. En la prueba (las 53 semanas de 2025), con la selección ya congelada, el portafolio empeoró las series por estado (sMAPE mediano de 0.0 en ambos: la regla lo cuenta como empeoramiento porque el cambio relativo frente a un control de cero no está definido) y el conjunto de las series publicadas (sMAPE mediano de 0.0 en ambos: la regla lo cuenta como empeoramiento porque el cambio relativo frente a un control de cero no está definido) más de lo que permite la regla (5 % en las series base y en el conjunto, 10 % en el total nacional). Basta un ámbito reprobado para rechazar el portafolio, y la regla, fijada antes de abrir la prueba, deja entonces el motor de control: <span id="mtEngines">naive estacional</span>. Error en esa prueba (sMAPE), portafolio frente a control: 0.0 frente a 0.0 en las series por estado, 0.0 frente a 0.0 en el conjunto de las series publicadas y 119.5 frente a 118.0 en el total nacional. El autor autorizó por nombre publicar el control; nunca queda validado.</p></div>
-        <div class="step"><div class="n">04 · Seguimiento</div><h4>Sin validación prospectiva propia</h4><p>En los demás padecimientos, el pronóstico se compara con un control estacional en las cuatro semanas siguientes al origen. Aquí el pronóstico es ese control, y compararlo consigo mismo no demostraría nada. Cada boletín añadirá su error observado; lleva <span id="mtWeeks">0 de 4</span> semanas registradas. Esas semanas (W45 a W48 de 2026) llegan con los boletines 45 a 48.</p></div>
+        <div class="step"><div class="n">04 · Seguimiento</div><h4>Sin validación prospectiva propia</h4><p>En los demás padecimientos, el pronóstico se compara con un control estacional en las cuatro semanas siguientes al origen. Aquí el pronóstico es ese control, y compararlo consigo mismo no demostraría nada. Cada boletín añade su error observado; lleva <span id="mtWeeks">0 de 4</span> semanas registradas. Esas semanas (W45 a W48 de 2026) llegaron con los boletines 45 a 48.</p></div>
       </div>
       <div class="callout">
         <h3>Qué significa y qué no</h3>
